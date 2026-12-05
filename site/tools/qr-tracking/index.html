@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<link rel="stylesheet" href="/tools/qr-code/styles.css">
+<script defer src="./tracking.js"></script><title>FGS Tracked QR Links</title></head>
+<body><main>
+<a href="/tools/qr-code/">Back to QR Code Generator</a>
+<header><h1>Tracked QR Links</h1><p>Make one link for each flyer, sign or placement. Use the same short link when reprinting that placement.</p></header>
+<form id="tracking-form">
+<label for="key">FGS tracking access key</label><input id="key" type="password" autocomplete="off" spellcheck="false" maxlength="256">
+<p class="hint">Used for this session only. Never publish or share the key.</p>
+<button type="button" id="refresh">Load report</button>
+<label for="label">Placement name</label><input id="label" maxlength="120" placeholder="December open house flyer" required>
+<label for="url">Destination on an approved domain</label><input id="url" type="url" maxlength="2048" placeholder="https://www.fernandezgrowthsystems.com/" required>
+<p><button class="primary" type="submit">Create tracked link</button></p>
+</form>
+<p role="status" id="tracking-status"></p>
+<section aria-labelledby="report-title"><h2 id="report-title">Campaign links</h2><p class="hint">Visits are approximate, not unique people. Preview requests and common bots are filtered, but not every automated request can be detected. Date totals use UTC.</p>
+<ul id="links"></ul></section>
+</main></body></html>

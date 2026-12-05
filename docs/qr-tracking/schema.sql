@@ -1,0 +1,13 @@
+CREATE TABLE IF NOT EXISTS qr_links (
+  code TEXT PRIMARY KEY CHECK(length(code) BETWEEN 12 AND 32),
+  label TEXT NOT NULL CHECK(length(label) BETWEEN 1 AND 120),
+  destination TEXT NOT NULL CHECK(length(destination) BETWEEN 1 AND 2048),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1))
+) STRICT;
+CREATE TABLE IF NOT EXISTS qr_daily (
+  code TEXT NOT NULL REFERENCES qr_links(code),
+  day TEXT NOT NULL,
+  opens INTEGER NOT NULL DEFAULT 0 CHECK(opens >= 0),
+  PRIMARY KEY(code, day)
+) STRICT;

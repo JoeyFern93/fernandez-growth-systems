@@ -70,3 +70,9 @@ el('copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(generated); message.textContent = 'Link copied.'; }
   catch { el('qr-link').focus(); el('qr-link').select(); message.textContent = 'Link selected. Copy it from the field.'; }
 });
+
+const trackedCode = new URLSearchParams(location.search).get('tracked');
+if (trackedCode && /^[a-f0-9]{16}$/.test(trackedCode)) {
+  el('destination').value = 'https://www.fernandezgrowthsystems.com/r/' + trackedCode;
+  form.requestSubmit();
+}
