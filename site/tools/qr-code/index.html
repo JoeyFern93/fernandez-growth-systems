@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f563b">
+<meta name="robots" content="noindex, follow">
+<meta name="description" content="Make free QR codes for website links and print campaigns in your browser. Download PNG or SVG.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="manifest" href="./manifest.webmanifest" data-tool-install-resource>
+<link rel="stylesheet" href="/assets/tool-install-v1.css" data-tool-install-resource>
+<link rel="stylesheet" href="./styles.css">
+<script defer src="./qrcode-generator.js"></script>
+<script defer src="./app.js"></script>
+<script defer src="/assets/tool-install-v1.js"></script>
+<title>Free QR Code Generator | Fernandez Growth Systems</title>
+</head>
+<body data-tool-name="FGS QR Code Generator">
+<main>
+<a href="/tools">← All FGS Tools</a>
+<header>
+<p class="eyebrow">FERNANDEZ GROWTH SYSTEMS</p>
+<h1>QR Code Generator</h1>
+<p>Turn a website link into a QR code you can print or share. No account needed. Your link is processed in your browser.</p>
+<button type="button" data-tool-install data-tool-install-ui>Add as app</button>
+</header>
+<div class="grid">
+<form id="qr-form">
+<label for="destination">Website address</label>
+<input type="text" inputmode="url" autocapitalize="none" spellcheck="false" id="destination" placeholder="example.com/page" required maxlength="1024">
+<details>
+<summary>Optional campaign tracking</summary>
+<p>Add tags to see visits from your QR campaign in analytics on the destination website.</p>
+<label for="source">Source</label><input id="source" placeholder="flyer" maxlength="100">
+<label for="medium">Medium</label><input id="medium" placeholder="qr" maxlength="100">
+<label for="campaign">Campaign</label><input id="campaign" placeholder="open-house" maxlength="100">
+</details>
+<button type="submit" class="primary">Generate QR code</button>
+</form>
+<div>
+<p role="status" id="qr-status">Your QR code will appear here.</p>
+<section id="qr-result" aria-label="Generated QR code" hidden>
+<canvas id="qr-image" role="img" aria-label="QR code for the generated link"></canvas>
+<div class="buttons"><button type="button" id="png">Download PNG</button><button type="button" id="svg">Download SVG</button></div>
+<label for="qr-link">Link in your QR code</label>
+<input id="qr-link" readonly>
+<button type="button" id="copy">Copy link</button>
+<p class="hint">Scan the code before printing. Use SVG for large signs.</p>
+</section>
+</div>
+</div>
+<p class="hint">The code opens your link directly and doesn’t expire here. Campaign tags measure visits recorded by the destination’s analytics, not every scan.</p>
+</main>
+</body>
+</html>
