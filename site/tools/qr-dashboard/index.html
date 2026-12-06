@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="stylesheet" href="/tools/qr-code/styles.css">
+<link rel="stylesheet" href="./dashboard.css">
+<script defer src="./dashboard.js"></script>
+<title>My QR Dashboard | Fernandez Growth Systems</title>
+</head>
+<body>
+<main>
+<a href="/tools/qr-code/">← QR Code Generator</a>
+<header>
+<p class="eyebrow">FERNANDEZ GROWTH SYSTEMS</p>
+<h1>My QR Dashboard</h1>
+<p>See which of your tracked links people open. Standard QR codes still work without an account, but they don’t collect stats.</p>
+</header>
+<p id="demo-note" class="notice" hidden><strong>Sample dashboard.</strong> These numbers are fictional. No email or scan data is collected here.</p>
+<p id="status" role="status"></p>
+<p id="sample-link" hidden><a href="?demo=1">Open a sample dashboard</a></p>
+<form id="signin" hidden>
+<h2>Sign in by email</h2>
+<label for="email">Email address</label><input id="email" type="email" autocomplete="email" maxlength="254" required>
+<p class="helper">We’ll email you a short-lived link. Use the same address to find your QR codes again on any device.</p>
+<button>Send sign-in link</button>
+</form>
+<section id="confirm" hidden class="pane"><h2>Finish signing in</h2><p>Continue with the one-time link you opened.</p><button id="verify" type="button">Continue to dashboard</button></section>
+<section id="workspace" hidden>
+<div class="toolbar"><h2>Your tracked QR codes</h2><button type="button" id="logout">Sign out</button></div>
+<p id="preview-note" class="notice" hidden>Test links from this preview are not for print or distribution.</p>
+<ul id="links" class="link-list"></ul>
+<section id="report" class="pane" hidden aria-labelledby="report-title">
+<div class="toolbar"><h2 id="report-title"></h2><div><label for="days">Date range</label><select id="days"><option value="30">Last 30 days</option><option value="7">Last 7 days</option></select></div></div>
+<p id="total"></p>
+<div id="breakdowns" class="breakdowns"></div>
+<p class="helper">Times are UTC. Location is approximate. Opens are not unique visitors or completed purchases.</p>
+</section>
+<form id="new-link">
+<h2>Create a tracked code</h2>
+<label for="label">Label</label><input id="label" type="text" maxlength="120" placeholder="e.g. Front desk flyer" required>
+<label for="destination">Destination</label><input id="destination" type="url" placeholder="https://www.fernandezgrowthsystems.com/" maxlength="2048" required>
+<p class="helper">Tracked links are limited to approved HTTPS websites. Use the direct QR generator for other links.</p>
+<button>Create tracked code</button>
+</form>
+</section>
+<footer><a href="/qr-link-privacy/">About QR tracking and privacy</a></footer>
+</main>
+</body>
+</html>
