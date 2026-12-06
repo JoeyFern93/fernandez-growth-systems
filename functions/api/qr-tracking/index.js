@@ -8,7 +8,32 @@ function equalSecret(a, b) {
 export async function onRequest({env, request}) {
   if (!equalSecret(request.headers.get('Authorization'), env.QR_ADMIN_TOKEN && 'Bearer '+env.QR_ADMIN_TOKEN)) return json({error:'Not authorized.'},401);
   if (!env.QR_DB) return json({error:'Tracking is unavailable.'},503);
-  const linkBase='https://www.fernandezgrowthsystems.com/r/';
+  const url = new URL(request.url);
+  const project = 'fernandez-growth-systems.pages.dev';
+  const isPreview = url.protocol === 'https:' && !url.port && (url.hostname === project || url.hostname.endsWith('.' + project));
+  const linkBase = (isPreview ? url.origin : 'https://www.fernandezgrowthsystems.com') + '/r/';
+  if (request.method==='GET' && url.searchParams.has('code')) {
+    const code = url.searchParams.get('code');
+    const days = Number(url.searchParams.get('days') || 30);
+    if (!/^[a-f0-9]{16}$/.test(code) || ![7,30].includes(days)) return json({error:'Choose a valid link and a 7- or 30-day report.'},400);
+    if (!(await env.QR_DB.prepare('SELECT 1 AS found FROM qr_links WHERE code = ?').bind(code).first('found'))) {
+      return json({error:'Tracked link not found.'},404);
+    }
+    if (env.QR_DETAIL_ENABLED !== 'true') return json({enabled:false,days,buckets:[]});
+    try {
+      const [, {results}] = await env.QR_DB.batch([
+        env.QR_DB.prepare("DELETE FROM qr_detail_daily WHERE day < date('now','-29 days')"),
+        env.QR_DB.prepare(`
+          SELECT dimension,bucket,SUM(opens) AS opens
+          FROM qr_detail_daily WHERE code = ? AND day >= date('now', ?)
+          GROUP BY dimension,bucket ORDER BY dimension,opens DESC,bucket ASC
+        `).bind(code, '-' + (days - 1) + ' days')
+      ]);
+      return json({enabled:true,days,buckets:results});
+    } catch {
+      return json({error:'Visit details are temporarily unavailable. Basic visit counting is unchanged.'},503);
+    }
+  }
   if (request.method==='GET') {
     const {results} = await env.QR_DB.prepare(`
       SELECT l.code, l.label, l.destination, l.active, l.created_at,
@@ -17,7 +42,7 @@ export async function onRequest({env, request}) {
       FROM qr_links l LEFT JOIN qr_daily d ON d.code=l.code
       GROUP BY l.code ORDER BY l.created_at DESC LIMIT 500
     `).all();
-    return json({links:results.map(r=>({...r, short_url:linkBase+r.code}))});
+    return json({is_preview:isPreview,links:results.map(r=>({...r, short_url:linkBase+r.code}))});
   }
   if (request.method !== 'POST') return json({error:'Method not allowed.'},405);
   if (!(request.headers.get('content-type') || '').startsWith('application/json')) return json({error:'JSON required.'},415);
