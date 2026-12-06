@@ -1,0 +1,6 @@
+# FGS Tools owner preview
+Separate owner-only view at /tools/owner/. Read-only to visitors until configured. It does not log direct/local QR generations or other tools.
+- Use separate preview database and HTTPS origin. Apply schema.sql, analytics-v2.sql, dashboard.sql, then owner.sql. Do not apply to production without approval.
+- Enable the existing verified email sign-in and set FGS_TOOLS_OWNER_ID to HMAC-SHA256(QR_DASHBOARD_HASH_KEY, "owner:" + trim(lowercase(verified owner email))) in lowercase hex. Do not expose the key or owner ID in frontend code. Then set FGS_TOOLS_OWNER_ENABLED=true for the preview only.
+- Verify ordinary accounts cannot view or edit links; verify signed-out, expired and cross-origin sessions fail. On a disposable link check disable -> 404, restore -> 302, disable then typed-confirmation deletion -> 404. Verify ownership mapping and aggregated stats are removed and that the audit row holds only code, action and timestamp.
+- Never use a printed link for testing. Disable keeps reports. Deletion removes the redirect and linked stats permanently and prevents reuse of the code. Sign-in is via the QR dashboard, then return to the owner page.
