@@ -18,6 +18,29 @@ function luminance(value) {
   });
   return 0.2126*r + 0.7152*g + 0.0722*b;
 }
+function visibleLogoBounds(img) {
+  // A thumbnail is enough to find the visible artwork without reading a full-size image.
+  const probe = document.createElement('canvas');
+  const scale = Math.min(1, 512 / Math.max(img.naturalWidth, img.naturalHeight));
+  probe.width = Math.max(1, Math.round(img.naturalWidth * scale));
+  probe.height = Math.max(1, Math.round(img.naturalHeight * scale));
+  const ctx = probe.getContext('2d', {willReadFrequently:true});
+  ctx.drawImage(img, 0, 0, probe.width, probe.height);
+  const {data} = ctx.getImageData(0, 0, probe.width, probe.height);
+  let left = probe.width, top = probe.height, right = -1, bottom = -1;
+  for (let y=0; y<probe.height; y++) for (let x=0; x<probe.width; x++) {
+    // Ignore almost transparent pixels left by some PNG export tools.
+    if (data[(y*probe.width+x)*4+3] < 12) continue;
+    left=Math.min(left,x); top=Math.min(top,y); right=Math.max(right,x); bottom=Math.max(bottom,y);
+  }
+  if (right < left) throw new Error('This image is blank.');
+  // Retain antialiasing along the visible edges, without keeping empty outer margins.
+  const sx = Math.floor(Math.max(0,left-1) * img.naturalWidth / probe.width);
+  const sy = Math.floor(Math.max(0,top-1) * img.naturalHeight / probe.height);
+  const ex = Math.ceil(Math.min(probe.width,right+2) * img.naturalWidth / probe.width);
+  const ey = Math.ceil(Math.min(probe.height,bottom+2) * img.naturalHeight / probe.height);
+  return [sx,sy,ex-sx,ey-sy];
+}
 function readLogo(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -30,12 +53,13 @@ function readLogo(file) {
           reject(new Error('Image too large'));
           return;
         }
-        const copy = document.createElement('canvas');
-        const ratio = Math.min(1, 384 / Math.max(img.naturalWidth, img.naturalHeight));
-        copy.width = Math.max(1, Math.round(img.naturalWidth * ratio));
-        copy.height = Math.max(1, Math.round(img.naturalHeight * ratio));
         try {
-          copy.getContext('2d').drawImage(img, 0, 0, copy.width, copy.height);
+          const [x,y,w,h] = visibleLogoBounds(img);
+          const copy = document.createElement('canvas');
+          const ratio = Math.min(1, 384 / Math.max(w,h));
+          copy.width = Math.max(1, Math.round(w * ratio));
+          copy.height = Math.max(1, Math.round(h * ratio));
+          copy.getContext('2d').drawImage(img, x, y, w, h, 0, 0, copy.width, copy.height);
           resolve({copy, url:copy.toDataURL('image/png')});
         } catch (error) { reject(error); }
       };
@@ -72,9 +96,15 @@ form.addEventListener('submit', event => {
         (luminance(paper) + 0.05) / (luminance(ink) + 0.05) < 7) {
       throw new Error('Choose a darker QR color and a lighter background for better scanning.');
     }
-    const qr = qrcode(0, logo ? 'H' : 'M');
+    let qr = qrcode(0, logo ? 'H' : 'M');
     qr.addData(generated);
     qr.make();
+    // Use a small minimum grid for logo badges so size presets stay distinct on short links.
+    if (logo && qr.getModuleCount() < 29) {
+      qr = qrcode(3, 'H');
+      qr.addData(generated);
+      qr.make();
+    }
     const n = qr.getModuleCount();
     const size = n + 8;
     const output = Number(el('qr-resolution').value);
@@ -96,10 +126,10 @@ form.addEventListener('submit', event => {
     let badge = '';
     if (logo) {
       // Align the backing to module boundaries and cap its area.
-      const rawSize = Math.min(Math.floor(n * 0.19), Math.max(3, Math.floor(n * Number(el('qr-logo-size').value))));
+      const rawSize = Math.min(Math.floor(n * 0.25), Math.max(3, Math.floor(n * Number(el('qr-logo-size').value))));
       const badgeSize = rawSize % 2 === 0 ? rawSize - 1 : rawSize;
       const at = (n - badgeSize) / 2;
-      const pad = badgeSize < 5 ? 0.45 : 0.65;
+      const pad = badgeSize < 5 ? 0.35 : 0.5;
       const inner = badgeSize - 2 * pad;
       const ratio = inner / Math.max(logo.copy.width, logo.copy.height);
       const w = logo.copy.width * ratio, h = logo.copy.height * ratio;
@@ -182,7 +212,7 @@ el('reset-appearance').addEventListener('click', () => {
   [el('qr-ink').value, el('qr-paper').value] = colors.classic;
   el('qr-preset').value = 'classic';
   el('qr-resolution').value = '1024';
-  el('qr-logo-size').value = '0.15';
+  el('qr-logo-size').value = '0.18';
   el('qr-logo').value = '';
   el('logo-options').hidden = true;
   el('logo-info').textContent = defaultLogoHint;
@@ -191,4 +221,5 @@ el('reset-appearance').addEventListener('click', () => {
   loading = false;
   rerender();
 });
+
 
