@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="stylesheet" href="/tools/qr-code/styles.css">
+<link rel="stylesheet" href="/tools/qr-dashboard/dashboard.css">
+<script defer src="./app.js"></script>
+<title>Branded Link Shortener | Fernandez Growth Systems</title>
+</head>
+<body><main>
+<a href="/tools/">FGS Tools</a>
+<header><p class="eyebrow">FERNANDEZ GROWTH SYSTEMS</p><h1>Branded Link Shortener</h1>
+<p>Make a short FGS link for an approved website. See link opens in the same dashboard as your tracked QR codes.</p></header>
+<p id="mode" class="notice">Checking whether live link creation is available…</p>
+<p id="status" role="status" aria-live="polite"></p>
+<nav aria-label="Related tools"><a href="/tools/qr-dashboard/">Sign in or open your dashboard</a> · <a href="/tools/qr-code/">Make a QR code</a></nav>
+<button type="button" id="demo" hidden>Try a sample</button>
+<form id="create" hidden>
+<label for="label">Link label</label><input id="label" required maxlength="120" placeholder="e.g. Website launch flyer">
+<label for="destination">Destination URL</label><input id="destination" type="url" autocomplete="off" required maxlength="2048" placeholder="https://www.fernandezgrowthsystems.com/">
+<p class="helper">For approved HTTPS domains only. Do not enter links with private tokens or personal information.</p>
+<button type="submit" id="submit">Create short link</button>
+</form>
+<section id="result" class="pane" aria-labelledby="result-heading" hidden>
+<h2 id="result-heading" tabindex="-1">Your short link</h2>
+<label for="short-link">Link</label><input id="short-link" readonly>
+<button type="button" id="copy" hidden>Copy link</button>
+<p id="result-note" class="helper"></p>
+</section>
+<footer><a href="/qr-link-privacy/">Tracking and privacy</a></footer>
+</main></body></html>
