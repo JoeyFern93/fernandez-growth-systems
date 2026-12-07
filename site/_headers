@@ -61,3 +61,10 @@ https://:version.:project.pages.dev/*
 /tools*
   X-Robots-Tag: noindex, follow
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/p/1dadf9e599f0ab706c9c/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+  Cache-Control: private, no-store
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; connect-src 'self'; img-src data: blob:; style-src 'unsafe-inline'; font-src blob:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'

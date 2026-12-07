@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f563b">
+<link rel="icon" href="data:,">
+<title>Shared page</title>
+<style>body{margin:0;color:#14241d;font:18px/1.5 system-ui,sans-serif}#notice{margin:18vh auto;max-width:30em;padding:24px}#notice h1{font-size:28px;color:#123d2b}</style>
+</head><body>
+<main id="notice"><h1>Shared page</h1><p id="message" role="status">Use the complete link you received to open this page.</p><noscript>Turn on JavaScript to open this link.</noscript></main>
+<script>
+(async()=>{
+ 'use strict';
+ const [code,part]=location.hash.slice(1).split('/');
+ const message=document.getElementById('message');
+ const decode=str=>Uint8Array.from(atob(str),c=>c.charCodeAt(0));
+ const isResume=part==='resume';
+ if(!/^[a-zA-Z0-9_-]{43}$/.test(code||'')){
+   window.addEventListener('hashchange',()=>location.reload());return;
+ }
+ const prefix='#'+code;
+ window.addEventListener('hashchange',e=>{
+   const [key,section]=location.hash.slice(1).split('/');
+   if(key!==code||isResume!==(section==='resume')){e.stopImmediatePropagation();location.reload()}
+ });
+ message.textContent='Opening shared page…';
+ try{
+   const raw=decode(code.replace(/-/g,'+').replace(/_/g,'/')+'=');
+   const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+   const res=await fetch('./content.bin',{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
+   if(!res.ok)throw Error();
+   const bytes=new Uint8Array(await res.arrayBuffer());
+   const decrypted=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
+   const pack=JSON.parse(new TextDecoder().decode(decrypted));
+   const fileURLs={};
+   for(const [name,[mime,body]] of Object.entries(pack.files)){
+     fileURLs[name]=URL.createObjectURL(new Blob([decode(body)],{type:mime}));
+   }
+   const page=isResume?pack.resume:pack.profile;
+   const style=document.createElement('style');
+   style.textContent=pack.css.replace(/url\(([^)]+)\)/g,(_,f)=>'url('+fileURLs[f]+')');
+   document.head.append(style);
+   const template=document.createElement('template');
+   template.innerHTML=page.body;
+   for(const el of template.content.querySelectorAll('[src],a[href]')){
+     const attr=el.hasAttribute('src')?'src':'href',v=el.getAttribute(attr);
+     if(v.startsWith('assets/joe-profile/')){
+       const href=fileURLs[v.split('/').pop()];
+       if(!href)throw Error();
+       el.setAttribute(attr,href);
+       if(attr==='href'&&!el.hasAttribute('download')){el.target='_blank';el.rel='noopener noreferrer'}
+     }else if(v==='joe-fernandez-resume.html')el.href=prefix+'/resume';
+     else if(v==='joe-fernandez.html')el.href=prefix;
+   }
+   document.title=page.title;
+   document.body.id=isResume?'':'top';
+   document.body.className=isResume?'resume':'';
+   document.body.replaceChildren(template.content);
+   window.sharePrefix=prefix;
+   const script=document.createElement('script');script.textContent=pack.js;document.head.append(script);
+ }catch{
+   message.textContent='This link could not be opened. Check that you copied the entire link, including everything after the #, and try again.';
+ }
+})();
+</script></body></html>
