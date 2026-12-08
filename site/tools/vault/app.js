@@ -1,20 +1,33 @@
 import {makeGym,contact,handIcon,map,clamp,ease,mix} from './gym.js';
+import {judgeDraw,loaded} from './judge.js';
 const $=id=>document.getElementById(id), stage=$('stage'), hud=$('guide'), ctx=hud.getContext('2d'), modal=$('sheet'), body=$('sheetBody'), pads=$('pads'),action=$('action');
 const vaults=['Front Handspring','Half-On / No Twist Off','Half-On / Half Twist Off','Half-On / Full Twist Off'];
 const patterns=['Both toward the runway','Both sideways · 90°','One sideways, one back · T'];
 const names={ready:'Coach preview',signal:'Judge signal',salute:'Return salute',run:'Approach',circle:'Hurdle',board:'Board & reach',contact:'Table contact',block:'Block',wrap:'Wrap',flight:'Flight',stick:'Stick the landing',turn:'Find a judge',finish:'Final salute',done:'Rep complete'};
 const order=['signal','salute','run','circle','board','contact','block','wrap','flight','stick','turn','finish'];
-const opts={id:0,grip:0,turn:1,dir:1,full:false,assist:false,speed:1,level:0};
-try{const saved=JSON.parse(localStorage.getItem('vault.pov.settings')||'{}');for(const k of ['full','speed','assist','level','dir'])if(typeof saved[k]===typeof opts[k])opts[k]=saved[k]}catch{}
+const opts={id:0,grip:0,turn:1,dir:1,judge:-1,full:false,assist:false,speed:1,level:0};
+try{const saved=JSON.parse(localStorage.getItem('vault.pov.settings')||'{}');for(const k of ['full','speed','assist','level','dir','judge'])if(typeof saved[k]===typeof opts[k])opts[k]=saved[k]}catch{}
 let gym,W=0,H=0,phase='ready',age=0,distance=0,speed=0,lastBeat=-10,lastSide=0,beats=0,paused=false,miss=false,misses=0,assisted=false,angle=0,desk=0,aim=0,timer=0,offset=0,startAt='signal',frozen=false,installed=false,promptInstall,feedback='',timeTip=0,accepted=[false,false],points=[],fingers=new Map(),discard=new Set(),pairStart=-5,contactAt=[0,0],blockTime=0,wrapTime=0,stuck=0,drawn=false;
 const half=()=>opts.id!==0,off=()=>[0,0,180,360][opts.id],entry=()=>half()?(opts.grip?90:180)*opts.turn:0,landing=()=>[0,180,0,180][opts.id],progress=()=>order.filter(k=>k!=='wrap'||off());
 const help={signal:'Watch the judge on the left raise the green paddle.',salute:'Swipe both fingers up, one on each side.',run:'Tap left and right in turn to run.',circle:'Trace a circle with each finger at the same time.',board:'Arms by the head. Reach toward the table.',contact:'Tap both handprints on the table together.',block:'Lift your fingers. Swipe both up to block.',wrap:'Swipe both fingers together ',flight:'Watch for the mat.',stick:'Hold both sides together to extend your arms in front.',turn:'Tap either side to turn toward that judge.',finish:'Swipe both fingers up to salute the judge.',ready:'Stay still. Use only your fingers to rehearse.',done:'Both salutes complete.'};
 const padText={salute:['Raise ↑','Raise ↑'],run:['Tap','Tap'],circle:['Circle','Circle'],block:['Block ↑','Block ↑'],stick:['Hold','Hold'],turn:['Turn left','Turn right'],finish:['Salute ↑','Salute ↑']};
-function store(){try{const {full,assist,speed,level,dir}=opts;localStorage.setItem('vault.pov.settings',JSON.stringify({full,assist,speed,level,dir}))}catch{}}
+function store(){try{const {full,assist,speed,level,dir,judge}=opts;localStorage.setItem('vault.pov.settings',JSON.stringify({full,assist,speed,level,dir,judge}))}catch{}}
+const sideText=d=>d<0?'Left':'Right';
+function displayJudge(){
+ if(![-1,0,1].includes(opts.judge))opts.judge=-1;
+ $('judge').hidden=!opts.judge;
+ $('sideName').textContent=sideText(opts.judge)+' judge';
+ $('switchJudge').setAttribute('aria-label',sideText(opts.judge)+' judge view. Switch to '+sideText(-opts.judge).toLowerCase()+' judge');
+ drawn=false
+}
+displayJudge();
+loaded.then(()=>{drawn=false}).catch(()=>{$('judge').hidden=true});
+$('switchJudge').addEventListener('pointerdown',e=>e.stopPropagation());
+$('switchJudge').onclick=()=>{opts.judge*=-1;displayJudge();store()};
 function say(s){feedback=s;timeTip=1.8;$('tip').textContent=s}
 function clear(){for(const k of fingers.keys())discard.add(k);fingers.clear();accepted=[false,false];pairStart=-5;stuck=0}
 function go(p){
- clear();age=0;phase=p;miss=false;timeTip=0;feedback='';$('tip').textContent='';
+ clear();age=0;phase=p;stage.dataset.phase=p;drawn=false;miss=false;timeTip=0;feedback='';$('tip').textContent='';
  if(p==='contact')contactAt=[-5,-5];
  if(p==='turn'){angle=landing();aim=angle;desk=0}
  if(p==='done')summary();
@@ -23,7 +36,7 @@ function go(p){
 function labels(){
  $('title').textContent=vaults[opts.id];$('phase').textContent=names[phase];
  $('badge').textContent=(opts.full?'Body view':'Stable view')+' · '+(opts.assist?'Assist on':'Preview');
- $('hint').textContent=phase==='wrap'?help.wrap+(opts.dir===1?'to the right →':'to the left ←'):help[phase];
+ $('hint').textContent=phase==='wrap'?off()+'° '+sideText(opts.dir).toLowerCase()+' twist · '+help.wrap+(opts.dir===1?'to the right →':'to the left ←'):help[phase];
  let pad=phase==='wrap'?Array(2).fill(opts.dir===1?'Wrap →':'← Wrap'):padText[phase];
  pads.hidden=!pad;Array.from(pads.children).forEach((el,i)=>el.lastElementChild.textContent=pad?.[i]||'');
  let can=opts.assist&&['salute','circle','contact','block','wrap','stick','finish','run'].includes(phase);
@@ -44,23 +57,26 @@ function select(k,title,items,value=opts[k]){
 }
 const directions=[[1,'Right'],[-1,'Left']];
 function choose(p){
- let direction=opts.turn;
- show('<small>'+vaults[opts.id]+'</small><h2>How do you place your hands?</h2><p>Choose your entry for this rep. Each picture looks down from the runway, with the landing mat at the top.</p>'+select('turn','Turn onto table',directions)+'<div class="grips">'+patterns.map((name,i)=>'<button type="button" data-grip="'+i+'"><canvas></canvas><span>'+name+'</span></button>').join('')+'</div><p class="note">Mint is your left hand. Gold is your right. These are options to review with your coach. A tap checks position only.</p><div class="foot">'+btn('back','Back')+'</div>');
+ let direction=opts.turn,spin=opts.dir;
+ const twist=off()?'<div class="row twist"><span>Twist off · '+off()+'°</span><div role="group" aria-label="Twist off direction"><button type="button" data-spin="-1">← Left</button><button type="button" data-spin="1">Right →</button></div></div>':'';
+ show('<small>'+vaults[opts.id]+'</small><h2>How do you place your hands?</h2><p>Choose your entry for this rep. Each picture looks down from the runway, with the landing mat at the top.</p>'+select('turn','Turn onto table',directions)+twist+'<div class="grips">'+patterns.map((name,i)=>'<button type="button" data-grip="'+i+'"><canvas></canvas><span>'+name+'</span></button>').join('')+'</div><p class="note">Mint is your left hand. Gold is your right. These are options to review with your coach. A tap checks position only.</p><div class="foot">'+btn('back','Back')+'</div>');
  function draw(){body.querySelectorAll('.grips canvas').forEach((c,i)=>map(c,{...opts,turn:direction,grip:i}))}
+ function pickSpin(d){spin=d;body.querySelectorAll('[data-spin]').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.spin===d)))}
+ body.querySelectorAll('[data-spin]').forEach(el=>el.onclick=()=>pickSpin(+el.dataset.spin));pickSpin(spin);
  draw();$('set-turn').onchange=e=>{direction=+e.target.value;draw()};
- body.querySelectorAll('[data-grip]').forEach(el=>el.onclick=()=>{opts.grip=+el.dataset.grip;opts.turn=direction;begin(p,false)});
+ body.querySelectorAll('[data-grip]').forEach(el=>el.onclick=()=>{opts.grip=+el.dataset.grip;opts.turn=direction;opts.dir=spin;store();begin(p,false)});
  $('back').onclick=()=>settings(opts.id)
 }
 function settings(id=opts.id){
  const temp={...opts,id};
- show('<small>Vault POV · Coach preview</small><h2>Choose a vault</h2><div class="vaults">'+vaults.map((v,i)=>'<button type="button" data-vault="'+i+'" aria-pressed="'+(id===i)+'">'+v+'</button>').join('')+'</div><p id="placement" class="note"></p>'+select('part','Practice', [['signal','Full rep'],['circle','Hurdle & board'],['contact','Contact & block'],['stick','Landing & salute']],'signal')+select('full','Camera',[[false,'Stable'],[true,'Full rotation']])+select('speed','Playback',[[.65,'Slow'],[1,'Standard'],[1.25,'Quick']])+select('level','Response time',[[0,'No timer'],[5,'5 seconds'],[3,'3 seconds']])+select('assist','Controls',[[false,'Two fingers'],[true,'Allow assist']])+select('dir','Wrap direction',directions)+'<p class="note">For stationary rehearsal with a coach. Never run or jump with a device. Full rotation can cause discomfort. No camera, account or athlete information required.</p><div class="foot">'+btn('back','Cancel')+btn('play','Start rep',true)+'</div><div class="foot"><a href="/tools">FGS Tools</a>'+btn('how','Touch guide')+'</div>');
- function pick(i){temp.id=i;body.querySelectorAll('[data-vault]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.vault===i));$('placement').textContent=i?'You’ll choose your hand placement before each rep.':'Both palms point down the runway toward the landing mat.';$('play').textContent=i?'Choose hands':'Start rep';$('set-dir').disabled=i<2}
+ show('<small>Vault POV · Coach preview</small><h2>Choose a vault</h2><div class="vaults">'+vaults.map((v,i)=>'<button type="button" data-vault="'+i+'" aria-pressed="'+(id===i)+'">'+v+'</button>').join('')+'</div><p id="placement" class="note"></p>'+select('part','Practice', [['signal','Full rep'],['circle','Hurdle & board'],['contact','Contact & block'],['stick','Landing & salute']],'signal')+select('full','Camera',[[false,'Stable'],[true,'Full rotation']])+select('speed','Playback',[[.65,'Slow'],[1,'Standard'],[1.25,'Quick']])+select('level','Response time',[[0,'No timer'],[5,'5 seconds'],[3,'3 seconds']])+select('assist','Controls',[[false,'Two fingers'],[true,'Allow assist']])+select('judge','Judge view',[[-1,'Left judge'],[1,'Right judge'],[0,'Off']])+'<p class="note">For stationary rehearsal with a coach. Never run or jump with a device. Full rotation can cause discomfort. No camera, account or athlete information required.</p><div class="foot">'+btn('back','Cancel')+btn('play','Start rep',true)+'</div><div class="foot"><a href="/tools">FGS Tools</a>'+btn('how','Touch guide')+'</div>');
+ function pick(i){temp.id=i;body.querySelectorAll('[data-vault]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.vault===i));$('placement').textContent=i?'You’ll choose your hand placement before each rep.':'Both palms point down the runway toward the landing mat.';$('play').textContent=i?'Choose hands':'Start rep';if(i>=2)$('placement').textContent='Choose your entry, twist direction and hands on the next screen.'}
  pick(id);body.querySelectorAll('[data-vault]').forEach(el=>el.onclick=()=>pick(+el.dataset.vault));
- $('play').onclick=()=>{for(let k of ['full','speed','level','assist','dir'])temp[k]=JSON.parse($('set-'+k).value);Object.assign(opts,temp);store();let p=$('set-part').value;go('ready');begin(p)};
+ $('play').onclick=()=>{for(let k of ['full','speed','level','assist','judge'])temp[k]=JSON.parse($('set-'+k).value);Object.assign(opts,temp);displayJudge();store();let p=$('set-part').value;go('ready');begin(p)};
  $('back').onclick=()=>miss?stop(true):close();$('how').onclick=()=>instructions(false)
 }
 function instructions(install=true){
- show('<small>Vault POV</small><h2>'+(install?'Add to Home Screen':'Touch guide')+'</h2>'+(install?'<p><b>iPhone or iPad</b> · Open this page in Safari. Tap Share, then Add to Home Screen. Choose Open as Web App if shown, then Add.</p><p class="note"><b>Android</b> · Use the Chrome menu and choose Install app or Add to Home screen.</p><p class="note" id="offline">'+($('app').dataset.cached==='yes'?'Ready offline on this browser.':'Open once online and let the app finish saving before going offline.')+'</p>':'')+'<ol><li>Swipe up on both sides to salute after the judge signals.</li><li>Alternate left and right taps. Trace one circle per side simultaneously at the marker.</li><li>Tap the two palm targets together. Lift, then swipe up with both fingers for the block.</li><li>For a twist, lift and swipe both fingers in the indicated direction.</li><li>Hold both sides to stick, tap a side to turn, then swipe up with both fingers.</li></ol><p>Choose Allow assist to practice with a single finger. Assisted actions are marked in the recap.</p><div class="foot">'+btn('back','Done',true)+(promptInstall?btn('add','Install app'):'')+'</div>');
+ show('<small>Vault POV</small><h2>'+(install?'Add to Home Screen':'Touch guide')+'</h2>'+(install?'<p><b>iPhone or iPad</b> · Open this page in Safari. Tap Share, then Add to Home Screen. Choose Open as Web App if shown, then Add.</p><p class="note"><b>Android</b> · Use the Chrome menu and choose Install app or Add to Home screen.</p><p class="note" id="offline">'+($('app').dataset.cached==='yes'?'Ready offline on this browser.':'Open once online and let the app finish saving before going offline.')+'</p>':'')+'<p>Tap the judge label to switch sides. Choose Off in the vault menu to hide the inset. Choose your twist separately from your entry.</p><ol><li>Swipe up on both sides to salute after the judge signals.</li><li>Alternate left and right taps. Trace one circle per side simultaneously at the marker.</li><li>Tap the two palm targets together. Lift, then swipe up with both fingers for the block.</li><li>For a twist, lift and swipe both fingers in the indicated direction.</li><li>Hold both sides to stick, tap a side to turn, then swipe up with both fingers.</li></ol><p>Choose Allow assist to practice with a single finger. Assisted actions are marked in the recap.</p><div class="foot">'+btn('back','Done',true)+(promptInstall?btn('add','Install app'):'')+'</div>');
  $('back').onclick=()=>install?close():settings();if($('add'))$('add').onclick=()=>{promptInstall.prompt();promptInstall=null}
 }
 function stop(failed=false){
@@ -71,7 +87,7 @@ function stop(failed=false){
 }
 function summary(){
  let side=desk<0?'Left':'Right';
- show('<small>'+(assisted?'Button assisted':'Touch gestures')+' · '+misses+' missed</small><h2>'+(startAt==='signal'?'Rep':'Practice')+' complete</h2><p>'+vaults[opts.id]+'</p><div class="map"><canvas id="recap"></canvas><p>'+(half()?patterns[opts.grip]:'Hands toward the mat')+'<br>'+beats+' alternating beats<br>'+side+' judge · Final salute</p></div><p>'+(blockTime?'Block after '+blockTime.toFixed(1)+' s. ':'')+(wrapTime?'Wrap after '+wrapTime.toFixed(1)+' s. '+off()+'° twist.':'')+'</p><div class="foot">'+btn('repeat','Repeat',true)+btn('change','Choose vault')+'</div>');
+ show('<small>'+(assisted?'Button assisted':'Touch gestures')+' · '+misses+' missed</small><h2>'+(startAt==='signal'?'Rep':'Practice')+' complete</h2><p>'+vaults[opts.id]+'</p><div class="map"><canvas id="recap"></canvas><p>'+(half()?sideText(opts.turn)+' entry · '+patterns[opts.grip]:'Hands toward the mat')+'<br>'+beats+' alternating beats<br>'+side+' judge · Final salute</p></div><p>'+(blockTime?'Block after '+blockTime.toFixed(1)+' s. ':'')+(wrapTime?'Wrap after '+wrapTime.toFixed(1)+' s. '+off()+'° '+sideText(opts.dir).toLowerCase()+' twist.':'')+'</p><div class="foot">'+btn('repeat','Repeat',true)+btn('change','Choose vault')+'</div>');
  map($('recap'),opts);$('repeat').onclick=()=>begin(startAt);$('change').onclick=()=>settings()
 }
 function beat(i){
@@ -203,7 +219,7 @@ function ring(x,y,r,c,amt=1,weight=4){
 }
 function paint(){
  if(!gym||!W||!H)return;
- let v=view();points=gym(v,opts,W,H);ctx.clearRect(0,0,W,H);
+ let v=view();points=gym(v,opts,W,H);judgeDraw($('coachView'),v,opts,phase,age,angle,desk,lastBeat,lastSide);ctx.clearRect(0,0,W,H);
  if(v.fade){ctx.fillStyle='rgba(8,29,47,'+v.fade+')';ctx.fillRect(0,0,W,H)}
  if(phase==='contact'){
    let r=spotRadius();
@@ -231,7 +247,7 @@ function paint(){
    if(phase==='circle'&&t.trace.length){ctx.beginPath();for(let [x,y] of t.trace)ctx.lineTo(x,y);ctx.strokeStyle=inks[t.i];ctx.lineWidth=3;ctx.stroke()}
    ring(t.x,t.y,18,inks[t.i],1,3)
  }
- let m=phase==='run'?beats+' beats · '+distance.toFixed(1)+' m':phase==='flight'?off()+'° off':phase==='contact'?(half()?['Runway','90° sideways','T placement'][opts.grip]:'Toward mat'):phase==='ready'?'Touch rehearsal':phase==='stick'?'Hold 0.5 s':'';
+ let m=phase==='run'?beats+' beats · '+distance.toFixed(1)+' m':phase==='flight'?(off()?sideText(opts.dir)+' · '+off()+'° off':'No twist'):phase==='contact'?(half()?['Runway','90° sideways','T placement'][opts.grip]:'Toward mat'):phase==='ready'?'Touch rehearsal':phase==='stick'?'Hold 0.5 s':'';
  let label=m+(timer?'  '+timer.toFixed(1)+' s':'');if($('metric').textContent!==label)$('metric').textContent=label
 }
 let last=performance.now();
