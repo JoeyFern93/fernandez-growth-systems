@@ -109,7 +109,8 @@ export async function makeGym(canvas){
     let m=basis(i*(-11+v.wrap*15),-32-20*v.salute);
     if(arm>0||v.circle>=0){
       let beta=(31+(stroke<0?71:29)*stroke),bend=90,turn=1;
-      if(v.circle>=0){let back=ease(v.circle/.188),drive=ease((v.circle-.188)/.235);beta=45-88*back+155*drive;bend=90-69*back-19*drive;turn=1-drive}
+      if(v.gather>0)beta=mix(beta,45,v.gather);
+      if(v.circle>=0){let swing=v.swing??v.circle,back=ease(swing/.188),drive=ease((swing-.188)/.235);beta=45-88*back+155*drive;bend=90-69*back-19*drive;turn=1-drive}
       let u=beta*rad,k=(beta+bend)*rad,z=[0,-cos(k),sin(k)],r=turn*i*1.35;
       let e=[.2*i,-.17-.30*cos(u),.021+.30*sin(u)],x=[cos(r),-sin(k)*sin(r),-cos(k)*sin(r)];
       let f=v.circle>=0?1:arm;

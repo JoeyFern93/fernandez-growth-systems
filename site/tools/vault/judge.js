@@ -7,12 +7,15 @@ export function judgePose(v,s,stage,age,angle,desk,beat,side){
  let key='salute',u=v.salute;
  switch(stage){
  case 'run':if(beat<0||age-beat>.75){key='circle';u=1}else{key='run';u=((side===1?.75:.25)+.5*limit((age-beat)/.31))%1}break;
- case 'circle':key='circle';u=age/.48;break;
- case 'board':key='board'+g;u=v.circle;break;
+ case 'circle':case 'board':
+   if(v.striding){key='run';u=v.cycle}
+   else if(stage==='circle'||v.lead){key='circle';u=v.gather}
+   else{key='board'+g;u=v.circle}
+   break;
  case 'contact':key='contact'+g;u=Math.min(...v.hits);break;
  case 'block':key='block'+g;u=age/.32;break;
  case 'wrap':key='wrap'+s.dir;u=age/.55;break;
- case 'flight':key='flight'+(s.id>=2?s.id*s.dir:s.id);u=age*s.speed/[1.62,1.74,1.92,2.06][s.id];break;
+ case 'flight':key='flight'+(s.id>=2?s.id*s.dir:s.id);u=v.flight;break;
  case 'stick':key='stick'+land;u=age/.44;break;
  case 'turn':
    if(!desk||age<.44){key='relax'+land;u=age/.44}
@@ -25,7 +28,7 @@ export function judgeDraw(canvas,v,s,...args){
  const side=s.judge;if(!side)return;
  const sheet=sheets[side<0?0:1];if(!sheet.naturalWidth)return;
  const [i,z,h,left,right]=judgePose(v,s,...args),c=canvas.getContext('2d'),w=canvas.width,H=canvas.height;
- const approach=args[0]==='run'||args[0]==='circle'||args[0]==='ready'||args[0]==='signal'||args[0]==='salute';
+ const approach=v.lead||args[0]==='run'||args[0]==='circle'||args[0]==='ready'||args[0]==='signal'||args[0]==='salute';
  const pos=approach?v.z:z||22,progress=limit((pos-15)/7),up=limit((pos-15.3)/2.65)*limit((22-pos)/1.7);
  const unit=H/(2.63+1.69*up),base=H*.935,anchor=w*(.5+side*(progress-.5)*.48);
  const loc=x=>anchor+side*(x-Math.max(pos,15))*.96*unit;

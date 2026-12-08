@@ -11,7 +11,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Vault POV · FGS Tools</title>
 <link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./mark.svg"><link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./style.css?build=7">
+<link rel="stylesheet" href="./style.css?build=8">
 </head>
 <body>
 <main id="app">
@@ -31,6 +31,13 @@
 <canvas id="coachView" width="440" height="246" aria-label="Illustrated side view of the same rep"></canvas>
 </aside>
 <div class="status"><span id="badge">COACH PREVIEW</span><span id="metric"></span></div>
+<div id="count" hidden><span id="countCue"></span><b id="seconds"></b><i></i></div>
+<aside id="spinPanel" hidden aria-label="Twist tracking">
+ <div id="spinRead"><strong id="spinAngle"></strong><button type="button" id="rateButton" title="Change twist speed"></button></div>
+ <div id="spinBar"><i></i></div>
+ <canvas id="spinView" aria-label="Slow motion from the gymnast’s turning perspective" width="640" height="360"></canvas>
+ <button type="button" id="spinToggle">Expand turning POV</button>
+</aside>
 <div id="tip" aria-live="polite"></div>
 <div id="pads"><div><b>L</b><span></span></div><div><b>R</b><span></span></div></div>
 </section>
@@ -38,5 +45,5 @@
 </main>
 <dialog id="sheet"><form method="dialog"><div id="sheetBody"></div></form></dialog>
 <noscript>Enable JavaScript to run this local vault simulation.</noscript>
-<script type="module" src="./app.js?build=7"></script>
+<script type="module" src="./app.js?build=8"></script>
 </body></html>

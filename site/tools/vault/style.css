@@ -62,6 +62,33 @@ h2,h3,p{margin:0}h2{font-size:26px;line-height:1.15;margin:4px 0 12px}h3{font-si
 #stage[data-input=mouse][data-phase=wrap]{cursor:ew-resize}
 #stage[data-input=mouse]:is([data-phase=contact],[data-phase=circle]){cursor:crosshair}
 #stage[data-input=mouse]:is([data-phase=stick],[data-phase=turn],[data-phase=run]){cursor:pointer}
+/* The countdown and the twist window stay off the gesture paths. */
+#count,#spinPanel{background:#071e32f5;color:white;box-shadow:0 5px 18px #02142640;border:1px solid #426776;overflow:hidden;border-radius:15px}
+#count{top:8%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;font-size:16px;font-weight:900;padding:7px 16px 10px;white-space:nowrap}
+#seconds{font-size:22px;color:var(--mint);font-variant-numeric:tabular-nums}
+#count i,#spinBar i{display:block;background:var(--mint);height:4px;transform-origin:left}
+#count i{position:absolute;bottom:0;left:0;width:100%}
+#count[data-ready=yes] i{background:var(--gold)}
+#stage[data-phase=circle] #tip{top:25%}
+#spinPanel{position:absolute;left:16px;bottom:16px;width:clamp(264px,32vw,512px);pointer-events:none}
+#spinRead{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 8px 4px 14px;font-variant-numeric:tabular-nums;font-size:clamp(15px,1.5vw,21px)}
+#spinPanel button{pointer-events:auto;color:var(--mint);font-size:14px;padding:5px 10px;min-height:38px}
+#spinView{position:static;display:block;width:100%;height:auto}
+#spinToggle{width:100%;border:none;border-radius:0}
+#spinBar{background:repeating-linear-gradient(90deg,#3c586c 0 calc(var(--tick) - 2px),#b3cad6 calc(var(--tick) - 2px) var(--tick))}
+#spinBar i{height:6px}
+#stage[data-phase=flight] #judge{width:clamp(188px,25vw,380px);top:54px;bottom:auto}
+#spinPanel{top:54px;bottom:auto}
+@media(max-width:740px),(max-height:540px){
+ #count{top:12%;gap:8px;padding:5px 11px 8px;font-size:13px}#seconds{font-size:16px}
+ #spinPanel{width:min(54vw,255px);left:7px;top:42px}
+ #spinRead{padding:3px 4px 3px 7px;font-size:13px;gap:2px}#spinPanel button{min-height:34px;font-size:12px;padding:4px 6px}
+ #stage[data-phase=flight] #judge{width:min(39vw,175px);right:7px;top:42px}
+}
+@media(max-height:540px){#count{top:3%}#spinPanel{width:min(35vw,calc(31vh + 90px))}}
+@media(max-height:360px){#spinPanel,#stage[data-phase=flight] #judge{top:5px}#stage[data-phase=flight] .status{display:none}}
+@media(max-width:390px){#spinRead{font-size:11px;white-space:nowrap}#spinPanel button{font-size:11px;padding:4px}}
+@media(max-width:460px){#count{top:12%}#stage[data-phase=circle] #tip{top:23%}#spinRead{font-size:12px}}
 /* On phones the right thumb starts in the lower quarter of the runway. */
 @media(max-width:720px) and (min-height:521px){
  #stage:is([data-phase=salute],[data-phase=run],[data-phase=block],[data-phase=wrap],[data-phase=turn],[data-phase=finish]) #judge{top:48px;bottom:auto;right:9px;max-width:37vw}
