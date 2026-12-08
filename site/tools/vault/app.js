@@ -1,0 +1,251 @@
+import {makeGym,contact,handIcon,map,clamp,ease,mix} from './gym.js';
+const $=id=>document.getElementById(id), stage=$('stage'), hud=$('guide'), ctx=hud.getContext('2d'), modal=$('sheet'), body=$('sheetBody'), pads=$('pads'),action=$('action');
+const vaults=['Front Handspring','Half-On / No Twist Off','Half-On / Half Twist Off','Half-On / Full Twist Off'];
+const patterns=['Both toward the runway','Both sideways · 90°','One sideways, one back · T'];
+const names={ready:'Coach preview',signal:'Judge signal',salute:'Return salute',run:'Approach',circle:'Hurdle',board:'Board & reach',contact:'Table contact',block:'Block',wrap:'Wrap',flight:'Flight',stick:'Stick the landing',turn:'Find a judge',finish:'Final salute',done:'Rep complete'};
+const order=['signal','salute','run','circle','board','contact','block','wrap','flight','stick','turn','finish'];
+const opts={id:0,grip:0,turn:1,dir:1,full:false,assist:false,speed:1,level:0};
+try{const saved=JSON.parse(localStorage.getItem('vault.pov.settings')||'{}');for(const k of ['full','speed','assist','level','dir'])if(typeof saved[k]===typeof opts[k])opts[k]=saved[k]}catch{}
+let gym,W=0,H=0,phase='ready',age=0,distance=0,speed=0,lastBeat=-10,lastSide=0,beats=0,paused=false,miss=false,misses=0,assisted=false,angle=0,desk=0,aim=0,timer=0,offset=0,startAt='signal',frozen=false,installed=false,promptInstall,feedback='',timeTip=0,accepted=[false,false],points=[],fingers=new Map(),discard=new Set(),pairStart=-5,contactAt=[0,0],blockTime=0,wrapTime=0,stuck=0,drawn=false;
+const half=()=>opts.id!==0,off=()=>[0,0,180,360][opts.id],entry=()=>half()?(opts.grip?90:180)*opts.turn:0,landing=()=>[0,180,0,180][opts.id],progress=()=>order.filter(k=>k!=='wrap'||off());
+const help={signal:'Watch the judge on the left raise the green paddle.',salute:'Swipe both fingers up, one on each side.',run:'Tap left and right in turn to run.',circle:'Trace a circle with each finger at the same time.',board:'Arms by the head. Reach toward the table.',contact:'Tap both handprints on the table together.',block:'Lift your fingers. Swipe both up to block.',wrap:'Swipe both fingers together ',flight:'Watch for the mat.',stick:'Hold both sides together to extend your arms in front.',turn:'Tap either side to turn toward that judge.',finish:'Swipe both fingers up to salute the judge.',ready:'Stay still. Use only your fingers to rehearse.',done:'Both salutes complete.'};
+const padText={salute:['Raise ↑','Raise ↑'],run:['Tap','Tap'],circle:['Circle','Circle'],block:['Block ↑','Block ↑'],stick:['Hold','Hold'],turn:['Turn left','Turn right'],finish:['Salute ↑','Salute ↑']};
+function store(){try{const {full,assist,speed,level,dir}=opts;localStorage.setItem('vault.pov.settings',JSON.stringify({full,assist,speed,level,dir}))}catch{}}
+function say(s){feedback=s;timeTip=1.8;$('tip').textContent=s}
+function clear(){for(const k of fingers.keys())discard.add(k);fingers.clear();accepted=[false,false];pairStart=-5;stuck=0}
+function go(p){
+ clear();age=0;phase=p;miss=false;timeTip=0;feedback='';$('tip').textContent='';
+ if(p==='contact')contactAt=[-5,-5];
+ if(p==='turn'){angle=landing();aim=angle;desk=0}
+ if(p==='done')summary();
+ labels()
+}
+function labels(){
+ $('title').textContent=vaults[opts.id];$('phase').textContent=names[phase];
+ $('badge').textContent=(opts.full?'Body view':'Stable view')+' · '+(opts.assist?'Assist on':'Preview');
+ $('hint').textContent=phase==='wrap'?help.wrap+(opts.dir===1?'to the right →':'to the left ←'):help[phase];
+ let pad=phase==='wrap'?Array(2).fill(opts.dir===1?'Wrap →':'← Wrap'):padText[phase];
+ pads.hidden=!pad;Array.from(pads.children).forEach((el,i)=>el.lastElementChild.textContent=pad?.[i]||'');
+ let can=opts.assist&&['salute','circle','contact','block','wrap','stick','finish','run'].includes(phase);
+ action.hidden=!can&&phase!=='ready'&&phase!=='done';
+ action.textContent=phase==='ready'?(half()?'Choose hands':'Start rep'):phase==='done'?'Repeat':phase==='run'?'Pump':'Assist';
+ $('pause').disabled=['ready','done'].includes(phase);$('pause').style.opacity=$('pause').disabled?.45:1;
+ let steps=progress(),pos=steps.indexOf(phase);$('progress').innerHTML=steps.map((q,i)=>'<i class="'+(q===phase?'active':i<pos||phase==='done'?'done':'')+'"></i>').join('')
+}
+function begin(p='signal',ask=true){
+ if(half()&&ask){choose(p);return}
+ close();startAt=p;distance=p==='circle'?15:0;speed=0;beats=0;lastBeat=-10;lastSide=0;angle=0;aim=0;desk=0;misses=0;assisted=false;blockTime=wrapTime=0;go(p)
+}
+function show(html){paused=true;clear();body.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0}
+function close(){modal.close();paused=false;clear();lastBeat=-10;speed=0;lastSide=0}
+function btn(id,label,primary=false){return '<button type="button" id="'+id+'" class="'+(primary?'solid':'')+'">'+label+'</button>'}
+function select(k,title,items,value=opts[k]){
+ return '<label class="row">'+title+'<select id="set-'+k+'">'+items.map(([v,n])=>'<option value="'+v+'" '+(value===v?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'
+}
+const directions=[[1,'Right'],[-1,'Left']];
+function choose(p){
+ let direction=opts.turn;
+ show('<small>'+vaults[opts.id]+'</small><h2>How do you place your hands?</h2><p>Choose your entry for this rep. Each picture looks down from the runway, with the landing mat at the top.</p>'+select('turn','Turn onto table',directions)+'<div class="grips">'+patterns.map((name,i)=>'<button type="button" data-grip="'+i+'"><canvas></canvas><span>'+name+'</span></button>').join('')+'</div><p class="note">Mint is your left hand. Gold is your right. These are options to review with your coach. A tap checks position only.</p><div class="foot">'+btn('back','Back')+'</div>');
+ function draw(){body.querySelectorAll('.grips canvas').forEach((c,i)=>map(c,{...opts,turn:direction,grip:i}))}
+ draw();$('set-turn').onchange=e=>{direction=+e.target.value;draw()};
+ body.querySelectorAll('[data-grip]').forEach(el=>el.onclick=()=>{opts.grip=+el.dataset.grip;opts.turn=direction;begin(p,false)});
+ $('back').onclick=()=>settings(opts.id)
+}
+function settings(id=opts.id){
+ const temp={...opts,id};
+ show('<small>Vault POV · Coach preview</small><h2>Choose a vault</h2><div class="vaults">'+vaults.map((v,i)=>'<button type="button" data-vault="'+i+'" aria-pressed="'+(id===i)+'">'+v+'</button>').join('')+'</div><p id="placement" class="note"></p>'+select('part','Practice', [['signal','Full rep'],['circle','Hurdle & board'],['contact','Contact & block'],['stick','Landing & salute']],'signal')+select('full','Camera',[[false,'Stable'],[true,'Full rotation']])+select('speed','Playback',[[.65,'Slow'],[1,'Standard'],[1.25,'Quick']])+select('level','Response time',[[0,'No timer'],[5,'5 seconds'],[3,'3 seconds']])+select('assist','Controls',[[false,'Two fingers'],[true,'Allow assist']])+select('dir','Wrap direction',directions)+'<p class="note">For stationary rehearsal with a coach. Never run or jump with a device. Full rotation can cause discomfort. No camera, account or athlete information required.</p><div class="foot">'+btn('back','Cancel')+btn('play','Start rep',true)+'</div><div class="foot"><a href="/tools">FGS Tools</a>'+btn('how','Touch guide')+'</div>');
+ function pick(i){temp.id=i;body.querySelectorAll('[data-vault]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.vault===i));$('placement').textContent=i?'You’ll choose your hand placement before each rep.':'Both palms point down the runway toward the landing mat.';$('play').textContent=i?'Choose hands':'Start rep';$('set-dir').disabled=i<2}
+ pick(id);body.querySelectorAll('[data-vault]').forEach(el=>el.onclick=()=>pick(+el.dataset.vault));
+ $('play').onclick=()=>{for(let k of ['full','speed','level','assist','dir'])temp[k]=JSON.parse($('set-'+k).value);Object.assign(opts,temp);store();let p=$('set-part').value;go('ready');begin(p)};
+ $('back').onclick=()=>miss?stop(true):close();$('how').onclick=()=>instructions(false)
+}
+function instructions(install=true){
+ show('<small>Vault POV</small><h2>'+(install?'Add to Home Screen':'Touch guide')+'</h2>'+(install?'<p><b>iPhone or iPad</b> · Open this page in Safari. Tap Share, then Add to Home Screen. Choose Open as Web App if shown, then Add.</p><p class="note"><b>Android</b> · Use the Chrome menu and choose Install app or Add to Home screen.</p><p class="note" id="offline">'+($('app').dataset.cached==='yes'?'Ready offline on this browser.':'Open once online and let the app finish saving before going offline.')+'</p>':'')+'<ol><li>Swipe up on both sides to salute after the judge signals.</li><li>Alternate left and right taps. Trace one circle per side simultaneously at the marker.</li><li>Tap the two palm targets together. Lift, then swipe up with both fingers for the block.</li><li>For a twist, lift and swipe both fingers in the indicated direction.</li><li>Hold both sides to stick, tap a side to turn, then swipe up with both fingers.</li></ol><p>Choose Allow assist to practice with a single finger. Assisted actions are marked in the recap.</p><div class="foot">'+btn('back','Done',true)+(promptInstall?btn('add','Install app'):'')+'</div>');
+ $('back').onclick=()=>install?close():settings();if($('add'))$('add').onclick=()=>{promptInstall.prompt();promptInstall=null}
+}
+function stop(failed=false){
+ if(phase==='ready'||phase==='done')return;
+ miss=failed;
+ show('<small>'+vaults[opts.id]+'</small><h2>'+(failed?'Missed · '+names[phase]:'Paused')+'</h2><p>'+(failed?'Time ran out. ':'')+$('hint').textContent+'</p><div class="foot">'+btn('resume',failed?'Retry stage':'Resume',true)+btn('reset','Restart')+btn('change','Change vault')+'</div>');
+ $('resume').onclick=()=>{close();if(failed)go(phase)};$('reset').onclick=()=>begin(startAt);$('change').onclick=()=>settings()
+}
+function summary(){
+ let side=desk<0?'Left':'Right';
+ show('<small>'+(assisted?'Button assisted':'Touch gestures')+' · '+misses+' missed</small><h2>'+(startAt==='signal'?'Rep':'Practice')+' complete</h2><p>'+vaults[opts.id]+'</p><div class="map"><canvas id="recap"></canvas><p>'+(half()?patterns[opts.grip]:'Hands toward the mat')+'<br>'+beats+' alternating beats<br>'+side+' judge · Final salute</p></div><p>'+(blockTime?'Block after '+blockTime.toFixed(1)+' s. ':'')+(wrapTime?'Wrap after '+wrapTime.toFixed(1)+' s. '+off()+'° twist.':'')+'</p><div class="foot">'+btn('repeat','Repeat',true)+btn('change','Choose vault')+'</div>');
+ map($('recap'),opts);$('repeat').onclick=()=>begin(startAt);$('change').onclick=()=>settings()
+}
+function beat(i){
+ if(i===lastSide||age-lastBeat<.095){say('Alternate sides');return}
+ if(age-lastBeat>1.15)lastSide=0;
+ if(lastSide){beats++;speed=Math.min(4.75,speed+.69)}
+ lastSide=i;lastBeat=age
+}
+function pass(){
+ if(phase==='salute')go('run');
+ else if(phase==='circle')go('board');
+ else if(phase==='contact'){go('block')}
+ else if(phase==='block'){blockTime=age;go(off()?'wrap':'flight')}
+ else if(phase==='wrap'){wrapTime=age;go('flight')}
+ else if(phase==='stick')go('turn');
+ else if(phase==='finish')go('done')
+}
+action.onclick=()=>{if(phase==='ready'||phase==='done')begin(phase==='done'?startAt:'signal');else if(opts.assist){assisted=true;if(phase==='run')beat(lastSide===-1?1:-1);else pass()}};
+$('install').onclick=()=>instructions();$('menu').onclick=()=>settings();$('pause').onclick=()=>stop();$('restart').onclick=()=>begin(startAt);
+modal.addEventListener('cancel',e=>{e.preventDefault();if(miss)stop(true);else close()});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstall=e});
+addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)stop()});addEventListener('pagehide',()=>{if(!paused)stop()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!paused)stop()});
+function measure(){
+ let r=stage.getBoundingClientRect();W=r.width;H=r.height;let d=Math.min(2,devicePixelRatio||1);
+ hud.width=Math.round(W*d);hud.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);clear();drawn=false
+}
+new ResizeObserver(measure).observe(stage);
+function xy(e){let b=stage.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]}
+function ringRadius(){return Math.min(67,W*.121,H*.21)}
+function center(i){return [W*(i?.74:.26),H*.52]}
+function spotRadius(){return Math.max(27,Math.min(64,W*.101,H*.145))}
+function register(e){
+ if(paused||phase==='ready'||phase==='done'||miss)return;
+ e.preventDefault();discard.delete(e.pointerId);stage.setPointerCapture(e.pointerId);
+ let [x,y]=xy(e),i=x<W/2?0:1;
+ if(phase==='turn'){if(!desk){const side=i?1:-1;desk=(landing()===180?-1:1)*side;aim=angle+side*90;labels()}return}
+ if(phase==='contact'){
+   i=points.findIndex(p=>Math.hypot(p.x-x,p.y-y)<spotRadius()*1.13);
+   if(i<0){say('Tap inside both prints');return}
+ }
+ if([...fingers.values()].some(t=>t.i===i))return;
+ let t={i,x,y,sx:x,sy:y,trace:[],invalid:false,sum:0,angle:null,start:age};fingers.set(e.pointerId,t);
+ if(phase==='run'&&fingers.size>1){for(let q of fingers.values())q.invalid=true;say('One side at a time');return}
+ if(phase==='contact'){accepted[i]=true;contactAt[i]=age}
+ if(fingers.size===2){
+   pairStart=age;
+   if(phase==='circle'){accepted=[false,false];for(const q of fingers.values()){q.sum=0;q.trace=[]}}
+ }
+ drag(e)
+}
+function drag(e){
+ let t=fingers.get(e.pointerId);if(!t||paused)return;
+ let [x,y]=xy(e);t.x=x;t.y=y;
+ let dx=x-t.sx,dy=y-t.sy,threshold=Math.max(26,Math.min(68,H*.112,W*.105));
+ if(phase==='circle'){
+   let [a,b]=center(t.i),m=Math.hypot(x-a,y-b),r=ringRadius();
+   if(m<r*.32||m>r*1.95){t.angle=null;return}
+   let ang=Math.atan2(y-b,x-a);
+   if(t.angle!==null){let delta=Math.atan2(Math.sin(ang-t.angle),Math.cos(ang-t.angle));if(Math.abs(delta)<1.35)t.sum+=delta}
+   t.angle=ang;t.trace.push([x,y]);if(t.trace.length>100)t.trace.shift();accepted[t.i]=Math.abs(t.sum)>Math.PI*1.65
+ }else if(['block','salute','finish'].includes(phase))accepted[t.i]=-dy>threshold&&Math.abs(dx)<-dy*1.35;
+ else if(phase==='wrap')accepted[t.i]=dx*opts.dir>threshold&&Math.abs(dy)<Math.abs(dx)*1.2;
+ if(fingers.size===2&&accepted.every(Boolean)&&['circle','salute','block','wrap','finish'].includes(phase))pass()
+}
+function release(e){
+ discard.delete(e.pointerId);let t=fingers.get(e.pointerId);if(!t)return;
+ if(e.type==='pointercancel'){clear();say('Touch interrupted. Try again.');return}
+ if(phase==='run'&&!t.invalid&&Math.hypot(t.x-t.sx,t.y-t.sy)<42&&age-t.start<.58)beat(t.i?1:-1);
+ if(phase==='contact'&&accepted.every(Boolean)&&fingers.size===2&&Math.abs(contactAt[0]-contactAt[1])<.68){pass();return}
+ fingers.delete(e.pointerId);accepted[t.i]=false;stuck=0;
+ if(phase==='circle'&&fingers.size===0)say('Keep both fingers down until both circles fill')
+}
+stage.addEventListener('pointerdown',register);stage.addEventListener('pointermove',drag);stage.addEventListener('pointerup',release);stage.addEventListener('pointercancel',release);
+stage.addEventListener('contextmenu',e=>e.preventDefault());stage.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+function advance(dt){
+ age+=dt;timeTip-=dt;if(timeTip<=0&&feedback){feedback='';$('tip').textContent=''}
+ const u=opts.speed;
+ if(phase==='signal'&&age*u>=1.65)go('salute');
+ else if(phase==='run'){
+   if(age-lastBeat>.46)speed=Math.max(0,speed-8*dt);
+   distance=Math.min(15,distance+speed*dt*u);if(distance>=15&&age-lastBeat<.42)go('circle')
+ }else if(phase==='board'&&age*u>=[1.34,1.48,1.51,1.56][opts.id])go('contact');
+ else if(phase==='contact'&&fingers.size===2&&accepted.every(Boolean)){
+   if(Math.abs(contactAt[0]-contactAt[1])<.68&&age-pairStart>.115)pass();
+   else if(Math.abs(contactAt[0]-contactAt[1])>=.68){clear();say('Lift and tap both closer together')}
+ }else if(phase==='flight'&&age*u>=[1.62,1.74,1.92,2.06][opts.id])go('stick');
+ else if(phase==='stick'&&fingers.size===2){stuck+=dt;if(stuck>.46)pass()}
+ else if(phase==='turn'&&desk){angle+=Math.sign(aim-angle)*Math.min(Math.abs(aim-angle),dt*115);if(Math.abs(aim-angle)<.01)go('finish')}
+ let timed=opts.level&&['circle','contact','block','wrap','stick','salute','finish'].includes(phase);timer=timed?Math.max(0,opts.level-age):0;
+ if(timed&&age>=opts.level){misses++;stop(true)}
+}
+function view(){
+ let v={z:0,lift:0,pitch:0,yaw:0,twist:0,arm:0,salute:0,stroke:0,run:0,circle:-1,plant:0,hits:[0,0],wrap:0,stick:0,fade:0};
+ let t=age*opts.speed,full=opts.full,a=entry(),h=half(),c=a===0?-.26:Math.abs(a)===90?0:.38;
+ let held=fingers.size/2,raised=[...fingers.values()].reduce((k,p)=>k+clamp((p.sy-p.y)/Math.max(32,H*.1)),0)/2;
+ if(phase==='ready'||phase==='signal'){v.arm=phase==='signal'?ease((t-.32)/.85):0}
+ if(phase==='salute'){v.arm=1;v.salute=raised}
+ if(phase==='run'){v.arm=1-ease(t/.75);v.z=distance;v.salute=1-ease(t/.38);v.run=ease(t/.4);v.stroke=lastSide*(1-2*ease((age-lastBeat)/.38))*clamp(speed+.4);v.pitch=9*ease((distance-8)/7)}
+ if(phase==='circle'){v.z=15;v.pitch=9;v.run=1;v.stroke=0}
+ if(phase==='board'){
+   let u=clamp(t/[1.34,1.48,1.51,1.56][opts.id]),k=clamp((u-.37)/.63),a0=ease(k);
+   v.z=u<.37?mix(15,16.35,u/.37):mix(16.35,18.55+c,k+k*k-k*k*k);
+   v.lift=u<.37?.16*Math.sin(Math.PI*u/.37):.33*a0+.27*Math.sin(Math.PI*k);
+   v.circle=u;v.plant=ease((k-.44)/.56);
+   v.pitch=9+((c===0?84:64)-9)*a0;
+   if(full)v.yaw=a*ease((k-.24)/.76);else{v.fade=clamp(1.5-Math.abs(k-.54)*6);if(k>=.54)v.yaw=a}
+ }
+ if(['contact','block','wrap','flight'].includes(phase)){
+   let support=phase==='contact'?0:phase==='block'?ease(age/.32):1;
+   v.yaw=mix(a,h?180*opts.turn:0,support);v.lift=.33+.04*support;v.z=18.55+mix(c,h?.17:-.02,support);v.pitch=mix(c===0?84:64,84,support);
+   if(!full&&phase==='block'&&Math.abs(a)===90){v.fade=clamp(1.45-Math.abs(support-.5)*3.6);v.yaw=support<.5?a:180*opts.turn}
+   v.plant=1;v.hits=phase==='contact'?accepted.map(Number):[1,1];
+   if(phase==='wrap'){v.plant=1-ease(age/.3);v.lift+=.14*(1-v.plant);v.wrap=held}
+   if(phase==='flight'){
+    let u=clamp(t/[1.62,1.74,1.92,2.06][opts.id]),s=ease(u);v.z=mix(v.z,22,.65*u+.35*s);
+    v.lift=(v.lift+(off()?.14:0))*(1-s)+(full?.91:.38)*Math.sin(u*Math.PI);
+    v.plant=off()?0:1-ease(u/.16);v.wrap=off()?1-ease(u/.23):0;
+    if(full){v.twist=off()*opts.dir*ease((u-.04)/.87);v.yaw+=v.twist;v.pitch=mix(84,h?0:360,ease(u/.885))+28*ease((u-.75)/.135)*(1-ease((u-.885)/.115))}
+    else{v.fade=clamp(1.6-Math.abs(u-.37)*5);if(u>.37){v.pitch=0;v.yaw=landing()}}
+   }
+ }
+ if(['stick','turn','finish','done'].includes(phase)){v.z=22;v.yaw=phase==='stick'?landing():angle;v.stick=phase==='stick'?clamp(stuck/.3):phase==='turn'?1-ease(age/.5):0;v.salute=phase==='finish'?raised:phase==='done'?1:0}
+ return v
+}
+const inks=['#56f0ce','#ffc665'];
+function ring(x,y,r,c,amt=1,weight=4){
+ ctx.lineWidth=weight;ctx.strokeStyle=c;ctx.beginPath();ctx.arc(x,y,r,-Math.PI/2,-Math.PI/2+Math.PI*2*amt);ctx.stroke()
+}
+function paint(){
+ if(!gym||!W||!H)return;
+ let v=view();points=gym(v,opts,W,H);ctx.clearRect(0,0,W,H);
+ if(v.fade){ctx.fillStyle='rgba(8,29,47,'+v.fade+')';ctx.fillRect(0,0,W,H)}
+ if(phase==='contact'){
+   let r=spotRadius();
+   for(let [i,p] of points.entries()){
+    ctx.fillStyle=accepted[i]?'#092638e8':'#142b3bcf';ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();
+    ring(p.x,p.y,r,accepted[i]?'white':inks[i],1,4);
+    handIcon(ctx,p.x,p.y,1.47*r,p.side,p.angle,inks[i],'#07263b');
+    ctx.font='900 15px system-ui';ctx.textAlign='center';ctx.fillStyle='#092638';ctx.fillText(accepted[i]?'✓':i?'R':'L',p.x,p.y+6)
+   }
+ }
+ if(phase==='circle'||phase==='stick'){
+  for(let i of [0,1]){
+   let [x,y]=center(i),r=ringRadius(),t=[...fingers.values()].find(q=>q.i===i);
+   ctx.fillStyle='#071f37ad';ctx.beginPath();ctx.arc(x,y,r+13,0,2*Math.PI);ctx.fill();
+   ring(x,y,r,'#d8f4fc72',1,5);
+   ring(x,y,r,inks[i],phase==='stick'?clamp(stuck/.46):clamp(Math.abs(t?.sum||0)/(Math.PI*1.65)),7);
+   ctx.fillStyle=inks[i];ctx.font='bold '+Math.round(.70*r)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(accepted[i]?'✓':phase==='circle'?'↻':i?'R':'L',x,y);ctx.textBaseline='alphabetic'
+  }
+ }
+ for(let [i,el] of Array.from(pads.children).entries()){
+  let on=phase==='run'?lastSide===(i?1:-1)&&age-lastBeat<.27:accepted[i]||[...fingers.values()].some(t=>i===t.i);
+  el.classList.toggle('hit',on)
+ }
+ for(let t of fingers.values()){
+   if(phase==='circle'&&t.trace.length){ctx.beginPath();for(let [x,y] of t.trace)ctx.lineTo(x,y);ctx.strokeStyle=inks[t.i];ctx.lineWidth=3;ctx.stroke()}
+   ring(t.x,t.y,18,inks[t.i],1,3)
+ }
+ let m=phase==='run'?beats+' beats · '+distance.toFixed(1)+' m':phase==='flight'?off()+'° off':phase==='contact'?(half()?['Runway','90° sideways','T placement'][opts.grip]:'Toward mat'):phase==='ready'?'Touch rehearsal':phase==='stick'?'Hold 0.5 s':'';
+ let label=m+(timer?'  '+timer.toFixed(1)+' s':'');if($('metric').textContent!==label)$('metric').textContent=label
+}
+let last=performance.now();
+function frame(now){
+ let dt=Math.min(.06,(now-last)/1000);last=now;
+ if(!paused&&gym)advance(dt);
+ if(gym&&(!drawn||(!paused&&!['ready','done'].includes(phase)))){paint();drawn=true}
+ requestAnimationFrame(frame)
+}
+function error(e){$('phase').textContent='Unable to open the gym';$('hint').textContent=e.message;action.hidden=true}
+$('gym').addEventListener('webglcontextlost',e=>{e.preventDefault();stop();gym=null});
+$('gym').addEventListener('webglcontextrestored',()=>makeGym($('gym')).then(g=>{gym=g;drawn=false}).catch(error));
+measure();makeGym($('gym')).then(g=>{gym=g;go('ready');paint()}).catch(error);requestAnimationFrame(frame);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(async reg=>{
+ const done=()=>{if(!reg.active||reg.active.state!=='activated')return;$('app').dataset.cached='yes';if($('offline'))$('offline').textContent='Ready offline on this browser.'};
+ done();reg.installing?.addEventListener('statechange',done);reg.waiting?.addEventListener('statechange',done);navigator.serviceWorker.addEventListener('controllerchange',done)
+}).catch(()=>{$('app').dataset.cached='no'});
