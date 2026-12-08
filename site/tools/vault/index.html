@@ -11,7 +11,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Vault POV · FGS Tools</title>
 <link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./mark.svg"><link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./style.css?build=6">
+<link rel="stylesheet" href="./style.css?build=7">
 </head>
 <body>
 <main id="app">
@@ -24,7 +24,7 @@
 </div>
 </header>
 <div id="progress" aria-hidden="true"></div>
-<section id="stage" aria-label="First-person vault and touch controls">
+<section id="stage" aria-label="First-person vault with mouse and touch controls">
 <canvas id="gym"></canvas><canvas id="guide"></canvas>
 <aside id="judge" aria-label="Judge perspective">
 <button id="switchJudge" type="button"><span id="sideName">Left judge</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-4-4m5 12H4l4 4"/></svg></button>
@@ -37,6 +37,6 @@
 <footer><div id="words" aria-live="polite"><small id="phase">Preparing the gym</small><div id="hint">Loading local apparatus…</div></div><button id="action" class="solid" hidden></button></footer>
 </main>
 <dialog id="sheet"><form method="dialog"><div id="sheetBody"></div></form></dialog>
-<noscript>Enable JavaScript to run this local touch simulation.</noscript>
-<script type="module" src="./app.js?build=6"></script>
+<noscript>Enable JavaScript to run this local vault simulation.</noscript>
+<script type="module" src="./app.js?build=7"></script>
 </body></html>
