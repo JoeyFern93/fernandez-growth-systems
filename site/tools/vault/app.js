@@ -261,7 +261,7 @@ function error(e){$('phase').textContent='Unable to open the gym';$('hint').text
 $('gym').addEventListener('webglcontextlost',e=>{e.preventDefault();stop();gym=null});
 $('gym').addEventListener('webglcontextrestored',()=>makeGym($('gym')).then(g=>{gym=g;drawn=false}).catch(error));
 measure();makeGym($('gym')).then(g=>{gym=g;go('ready');paint()}).catch(error);requestAnimationFrame(frame);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=4',{scope:'./',updateViaCache:'none'}).then(async reg=>{
- const done=()=>{if(!reg.active||!reg.active.scriptURL.endsWith('sw.js?build=4')||reg.active.state!=='activated')return;$('app').dataset.cached='yes';if($('offline'))$('offline').textContent='Ready offline on this browser.'};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=5',{scope:'./',updateViaCache:'none'}).then(async reg=>{
+ const done=()=>{if(!reg.active||!reg.active.scriptURL.endsWith('sw.js?build=5')||reg.active.state!=='activated')return;$('app').dataset.cached='yes';if($('offline'))$('offline').textContent='Ready offline on this browser.'};
  done();reg.installing?.addEventListener('statechange',done);reg.waiting?.addEventListener('statechange',done);navigator.serviceWorker.addEventListener('controllerchange',done)
 }).catch(()=>{$('app').dataset.cached='no'});
