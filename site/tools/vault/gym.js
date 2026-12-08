@@ -105,8 +105,8 @@ export async function makeGym(canvas){
    for(let i of [-1,1]){
     let t=contact(s,i),p=t.p,a=t.yaw*rad,pt=project(p),end=project(add(p,[.11*sin(a),0,.11*cos(a)]));
     let hit=v.hits[i<0?0:1];targets.push({x:pt[0],y:pt[1],angle:atan(end,pt),side:i});
-    let b=i<0?0:1,arm=v.run,stroke=v.stroke*i,elbow=[.27*i,-.46,.09],pos=[.195*i+.14*v.wrap*s.dir,-.17+.34*v.salute+.09*v.stick+.025*v.wrap,.485+.12*v.stick];
-    let m=basis(i*(-11+v.wrap*15),-32-20*v.salute+24*v.stick);
+    let b=i<0?0:1,arm=v.run,stroke=v.stroke*i,elbow=[.27*i,-.46,.09],pos=[.195*i+.14*v.wrap*s.dir,-.17+.34*v.salute+.025*v.wrap,.485];
+    let m=basis(i*(-11+v.wrap*15),-32-20*v.salute);
     if(arm>0||v.circle>=0){
       let beta=(31+(stroke<0?71:29)*stroke),bend=90,turn=1;
       if(v.circle>=0){let back=ease(v.circle/.188),drive=ease((v.circle-.188)/.235);beta=45-88*back+155*drive;bend=90-69*back-19*drive;turn=1-drive}
@@ -120,6 +120,15 @@ export async function makeGym(canvas){
     let target=basis(t.yaw,-3*cos(a)),matrix=m.map((q,k)=>norm(lerp(rot(cam,q),target[k],v.plant)));
     let center=lerp(world(pos),pad,v.plant),wrist=sub(center,mul(matrix[2],.061));
     let joint=lerp(world(elbow),lerp(shoulder,wrist,.52),v.plant);
+    if(v.stick>0){
+      // Keep balance in the gymnast's heading, independent of the eye pitch.
+      let level=basis(v.yaw),straight=basis(v.yaw,6),start=at(eye,level,[.205*i,-.17,.021]);
+      shoulder=lerp(shoulder,start,v.stick);
+      center=lerp(center,add(start,mul(straight[2],.648)),v.stick);
+      matrix=matrix.map((q,k)=>norm(lerp(q,straight[k],v.stick)));
+      wrist=sub(center,mul(matrix[2],.061));
+      joint=lerp(joint,lerp(shoulder,wrist,.302/.587),v.stick)
+    }
     limb(5,shoulder,joint);limb(6+b,joint,wrist);draw(1+b+(arm>.6&&v.circle<0?2:0),center,matrix)
    }
    return targets

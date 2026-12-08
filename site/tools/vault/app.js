@@ -1,5 +1,5 @@
-import {makeGym,contact,handIcon,map,clamp,ease,mix} from './gym.js';
-import {judgeDraw,loaded} from './judge.js';
+import {makeGym,contact,handIcon,map,clamp,ease,mix} from './gym.js?build=6';
+import {judgeDraw,loaded} from './judge.js?build=6';
 const $=id=>document.getElementById(id), stage=$('stage'), hud=$('guide'), ctx=hud.getContext('2d'), modal=$('sheet'), body=$('sheetBody'), pads=$('pads'),action=$('action');
 const vaults=['Front Handspring','Half-On / No Twist Off','Half-On / Half Twist Off','Half-On / Full Twist Off'];
 const patterns=['Both toward the runway','Both sideways · 90°','One sideways, one back · T'];
@@ -9,7 +9,7 @@ const opts={id:0,grip:0,turn:1,dir:1,judge:-1,full:false,assist:false,speed:1,le
 try{const saved=JSON.parse(localStorage.getItem('vault.pov.settings')||'{}');for(const k of ['full','speed','assist','level','dir','judge'])if(typeof saved[k]===typeof opts[k])opts[k]=saved[k]}catch{}
 let gym,W=0,H=0,phase='ready',age=0,distance=0,speed=0,lastBeat=-10,lastSide=0,beats=0,paused=false,miss=false,misses=0,assisted=false,angle=0,desk=0,aim=0,timer=0,offset=0,startAt='signal',frozen=false,installed=false,promptInstall,feedback='',timeTip=0,accepted=[false,false],points=[],fingers=new Map(),discard=new Set(),pairStart=-5,contactAt=[0,0],blockTime=0,wrapTime=0,stuck=0,drawn=false;
 const half=()=>opts.id!==0,off=()=>[0,0,180,360][opts.id],entry=()=>half()?(opts.grip?90:180)*opts.turn:0,landing=()=>[0,180,0,180][opts.id],progress=()=>order.filter(k=>k!=='wrap'||off());
-const help={signal:'Watch the judge on the left raise the green paddle.',salute:'Swipe both fingers up, one on each side.',run:'Tap left and right in turn to run.',circle:'Trace a circle with each finger at the same time.',board:'Arms by the head. Reach toward the table.',contact:'Tap both handprints on the table together.',block:'Lift your fingers. Swipe both up to block.',wrap:'Swipe both fingers together ',flight:'Watch for the mat.',stick:'Hold both sides together to extend your arms in front.',turn:'Tap either side to turn toward that judge.',finish:'Swipe both fingers up to salute the judge.',ready:'Stay still. Use only your fingers to rehearse.',done:'Both salutes complete.'};
+const help={signal:'Watch the judge on the left raise the green paddle.',salute:'Swipe both fingers up, one on each side.',run:'Tap left and right in turn to run.',circle:'Trace a circle with each finger at the same time.',board:'Arms by the head. Reach toward the table.',contact:'Tap both handprints on the table together.',block:'Lift your fingers. Swipe both up to block.',wrap:'Swipe both fingers together ',flight:'Spot the mat. Bring both arms forward.',stick:'Arms straight forward at chest height. Hold both sides.',turn:'Tap either side to turn toward that judge.',finish:'Swipe both fingers up to salute the judge.',ready:'Stay still. Use only your fingers to rehearse.',done:'Both salutes complete.'};
 const padText={salute:['Raise ↑','Raise ↑'],run:['Tap','Tap'],circle:['Circle','Circle'],block:['Block ↑','Block ↑'],stick:['Hold','Hold'],turn:['Turn left','Turn right'],finish:['Salute ↑','Salute ↑']};
 function store(){try{const {full,assist,speed,level,dir,judge}=opts;localStorage.setItem('vault.pov.settings',JSON.stringify({full,assist,speed,level,dir,judge}))}catch{}}
 const sideText=d=>d<0?'Left':'Right';
@@ -76,7 +76,7 @@ function settings(id=opts.id){
  $('back').onclick=()=>miss?stop(true):close();$('how').onclick=()=>instructions(false)
 }
 function instructions(install=true){
- show('<small>Vault POV</small><h2>'+(install?'Add to Home Screen':'Touch guide')+'</h2>'+(install?'<p><b>iPhone or iPad</b> · Open this page in Safari. Tap Share, then Add to Home Screen. Choose Open as Web App if shown, then Add.</p><p class="note"><b>Android</b> · Use the Chrome menu and choose Install app or Add to Home screen.</p><p class="note" id="offline">'+($('app').dataset.cached==='yes'?'Ready offline on this browser.':'Open once online and let the app finish saving before going offline.')+'</p>':'')+'<p>Tap the judge label to switch sides. Choose Off in the vault menu to hide the inset. Choose your twist separately from your entry.</p><ol><li>Swipe up on both sides to salute after the judge signals.</li><li>Alternate left and right taps. Trace one circle per side simultaneously at the marker.</li><li>Tap the two palm targets together. Lift, then swipe up with both fingers for the block.</li><li>For a twist, lift and swipe both fingers in the indicated direction.</li><li>Hold both sides to stick, tap a side to turn, then swipe up with both fingers.</li></ol><p>Choose Allow assist to practice with a single finger. Assisted actions are marked in the recap.</p><div class="foot">'+btn('back','Done',true)+(promptInstall?btn('add','Install app'):'')+'</div>');
+ show('<small>Vault POV</small><h2>'+(install?'Add to Home Screen':'Touch guide')+'</h2>'+(install?'<p><b>iPhone or iPad</b> · Open this page in Safari. Tap Share, then Add to Home Screen. Choose Open as Web App if shown, then Add.</p><p class="note"><b>Android</b> · Use the Chrome menu and choose Install app or Add to Home screen.</p><p class="note" id="offline">'+($('app').dataset.cached==='yes'?'Ready offline on this browser.':'Open once online and let the app finish saving before going offline.')+'</p>':'')+'<p>Tap the judge label to switch sides. Choose Off in the vault menu to hide the inset. Choose your twist separately from your entry.</p><ol><li>Swipe up on both sides to salute after the judge signals.</li><li>Alternate left and right taps. Trace one circle per side simultaneously at the marker.</li><li>Tap the two palm targets together. Lift, then swipe up with both fingers for the block.</li><li>For a twist, lift and swipe both fingers in the indicated direction.</li><li>Hold both sides to balance with straight arms forward. Tap a side to turn, then swipe up with both fingers to salute.</li></ol><p>Choose Allow assist to practice with a single finger. Assisted actions are marked in the recap.</p><div class="foot">'+btn('back','Done',true)+(promptInstall?btn('add','Install app'):'')+'</div>');
  $('back').onclick=()=>install?close():settings();if($('add'))$('add').onclick=()=>{promptInstall.prompt();promptInstall=null}
 }
 function stop(failed=false){
@@ -105,7 +105,7 @@ function pass(){
  else if(phase==='stick')go('turn');
  else if(phase==='finish')go('done')
 }
-action.onclick=()=>{if(phase==='ready'||phase==='done')begin(phase==='done'?startAt:'signal');else if(opts.assist){assisted=true;if(phase==='run')beat(lastSide===-1?1:-1);else pass()}};
+action.onclick=()=>{if(phase==='ready'||phase==='done')begin(phase==='done'?startAt:'signal');else if(opts.assist){if(phase==='stick'&&age<.44){say('Let the feet settle first');return}assisted=true;if(phase==='run')beat(lastSide===-1?1:-1);else pass()}};
 $('install').onclick=()=>instructions();$('menu').onclick=()=>settings();$('pause').onclick=()=>stop();$('restart').onclick=()=>begin(startAt);
 modal.addEventListener('cancel',e=>{e.preventDefault();if(miss)stop(true);else close()});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstall=e});
@@ -176,7 +176,7 @@ function advance(dt){
    else if(Math.abs(contactAt[0]-contactAt[1])>=.68){clear();say('Lift and tap both closer together')}
  }else if(phase==='flight'&&age*u>=[1.62,1.74,1.92,2.06][opts.id])go('stick');
  else if(phase==='stick'&&fingers.size===2){stuck+=dt;if(stuck>.46)pass()}
- else if(phase==='turn'&&desk){angle+=Math.sign(aim-angle)*Math.min(Math.abs(aim-angle),dt*115);if(Math.abs(aim-angle)<.01)go('finish')}
+ else if(phase==='turn'&&desk&&age>=.44){angle+=Math.sign(aim-angle)*Math.min(Math.abs(aim-angle),dt*115);if(Math.abs(aim-angle)<.01)go('finish')}
  let timed=opts.level&&['circle','contact','block','wrap','stick','salute','finish'].includes(phase);timer=timed?Math.max(0,opts.level-age):0;
  if(timed&&age>=opts.level){misses++;stop(true)}
 }
@@ -205,12 +205,15 @@ function view(){
    if(phase==='flight'){
     let u=clamp(t/[1.62,1.74,1.92,2.06][opts.id]),s=ease(u);v.z=mix(v.z,22,.65*u+.35*s);
     v.lift=(v.lift+(off()?.14:0))*(1-s)+(full?.91:.38)*Math.sin(u*Math.PI);
+    v.stick=ease(((off()?190:178)+(off()?170:182)*(.6*u+.4*s)-302)/48);
     v.plant=off()?0:1-ease(u/.16);v.wrap=off()?1-ease(u/.23):0;
     if(full){v.twist=off()*opts.dir*ease((u-.04)/.87);v.yaw+=v.twist;v.pitch=mix(84,h?0:360,ease(u/.885))+28*ease((u-.75)/.135)*(1-ease((u-.885)/.115))}
     else{v.fade=clamp(1.6-Math.abs(u-.37)*5);if(u>.37){v.pitch=0;v.yaw=landing()}}
    }
  }
- if(['stick','turn','finish','done'].includes(phase)){v.z=22;v.yaw=phase==='stick'?landing():angle;v.stick=phase==='stick'?clamp(stuck/.3):phase==='turn'?1-ease(age/.5):0;v.salute=phase==='finish'?raised:phase==='done'?1:0}
+ if(['stick','turn','finish','done'].includes(phase)){v.z=22;v.yaw=phase==='stick'?landing():angle;v.stick=phase==='stick'?1:phase==='turn'?1-ease(age/.44):0;
+   if(full&&v.stick){let impact=phase==='stick'?age:.44;v.lift=-.073*(ease(impact/.17)-.36*ease((impact-.17)/.27))*v.stick}
+   v.salute=phase==='finish'?raised:phase==='done'?1:0}
  return v
 }
 const inks=['#56f0ce','#ffc665'];
@@ -261,7 +264,7 @@ function error(e){$('phase').textContent='Unable to open the gym';$('hint').text
 $('gym').addEventListener('webglcontextlost',e=>{e.preventDefault();stop();gym=null});
 $('gym').addEventListener('webglcontextrestored',()=>makeGym($('gym')).then(g=>{gym=g;drawn=false}).catch(error));
 measure();makeGym($('gym')).then(g=>{gym=g;go('ready');paint()}).catch(error);requestAnimationFrame(frame);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=5',{scope:'./',updateViaCache:'none'}).then(async reg=>{
- const done=()=>{if(!reg.active||!reg.active.scriptURL.endsWith('sw.js?build=5')||reg.active.state!=='activated')return;$('app').dataset.cached='yes';if($('offline'))$('offline').textContent='Ready offline on this browser.'};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=6',{scope:'./',updateViaCache:'none'}).then(async reg=>{
+ const done=()=>{if(!reg.active||!reg.active.scriptURL.endsWith('sw.js?build=6')||reg.active.state!=='activated')return;$('app').dataset.cached='yes';if($('offline'))$('offline').textContent='Ready offline on this browser.'};
  done();reg.installing?.addEventListener('statechange',done);reg.waiting?.addEventListener('statechange',done);navigator.serviceWorker.addEventListener('controllerchange',done)
 }).catch(()=>{$('app').dataset.cached='no'});

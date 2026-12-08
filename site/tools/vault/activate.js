@@ -1,7 +1,7 @@
 // This uncached entry is also reachable under a previous cache-first worker.
 (async()=>{
  if(!('serviceWorker' in navigator)){location.replace('./');return}
- const url=new URL('./sw.js?build=5',location.href).href;
+ const url=new URL('./sw.js?build=6',location.href).href;
  const reg=await navigator.serviceWorker.register(url,{scope:'./',updateViaCache:'none'});
  const active=()=>reg.active?.scriptURL===url&&reg.active.state==='activated'&&navigator.serviceWorker.controller?.scriptURL===url;
  for(let i=0;i<200;i++){

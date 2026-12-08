@@ -1,6 +1,6 @@
-import {poses} from './poses.js';
+import {poses} from './poses.js?build=6';
 const limit=x=>Math.max(0,Math.min(1,x));
-const sheets=[-1,1].map(d=>{const img=new Image();img.src=d<0?'./left.webp':'./right.webp';return img});
+const sheets=[-1,1].map(d=>{const img=new Image();img.src=d<0?'./left.webp?build=6':'./right.webp?build=6';return img});
 export const loaded=Promise.all(sheets.map(s=>s.decode()));
 export function judgePose(v,s,stage,age,angle,desk,beat,side){
  const g=s.id?(s.grip?2:1)*s.turn:0,land=s.id%2;
@@ -15,7 +15,7 @@ export function judgePose(v,s,stage,age,angle,desk,beat,side){
  case 'flight':key='flight'+(s.id>=2?s.id*s.dir:s.id);u=age*s.speed/[1.62,1.74,1.92,2.06][s.id];break;
  case 'stick':key='stick'+land;u=age/.44;break;
  case 'turn':
-   if(!desk){key='relax'+land;u=age/.44}
+   if(!desk||age<.44){key='relax'+land;u=age/.44}
    else{let y=((angle+540)%360)-180;key='turn'+(y<0?-1:1);u=Math.abs(y)/180}break;
  case 'finish':case 'done':key='finish'+(desk||1);u=v.salute;break;
  }
