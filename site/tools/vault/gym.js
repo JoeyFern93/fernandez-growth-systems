@@ -105,8 +105,18 @@ export async function makeGym(canvas){
    for(let i of [-1,1]){
     let t=contact(s,i),p=t.p,a=t.yaw*rad,pt=project(p),end=project(add(p,[.11*sin(a),0,.11*cos(a)]));
     let hit=v.hits[i<0?0:1];targets.push({x:pt[0],y:pt[1],angle:atan(end,pt),side:i});
-    let b=i<0?0:1,arm=v.run,stroke=v.stroke*i,elbow=[.27*i,-.46,.09],pos=[.195*i+.14*v.wrap*s.dir,-.17+.34*v.salute+.025*v.wrap,.485];
-    let m=basis(i*(-11+v.wrap*15),-32-20*v.salute);
+    const salute=v.saluteSide===i?v.salute:0;
+    let b=i<0?0:1,arm=v.run,stroke=v.stroke*i,elbow=[.27*i,-.46,.09],pos=[.195*i,-.17+.34*salute,.485];
+    let m=basis(i*(-11),-32-20*salute);
+    if(v.wrap||v.open){
+      // Bring the forearms across the chest at staggered heights, then reopen.
+      const height=i*s.dir,wrap=v.wrap;
+      pos=lerp(pos,[-.042*i,-.096+height*.047,.350],wrap);
+      elbow=lerp(elbow,[.211*i,-.314+height*.022,.178],wrap);
+      pos=lerp(pos,[.318*i,-.10,.537],v.open);
+      elbow=lerp(elbow,[.306*i,-.235,.209],v.open);
+      m=basis(-i*(11+wrap*56-v.open*25),-32+wrap*10)
+    }
     if(arm>0||v.circle>=0){
       let beta=(31+(stroke<0?71:29)*stroke),bend=90,turn=1;
       if(v.gather>0)beta=mix(beta,45,v.gather);
@@ -130,7 +140,7 @@ export async function makeGym(canvas){
       wrist=sub(center,mul(matrix[2],.061));
       joint=lerp(joint,lerp(shoulder,wrist,.302/.587),v.stick)
     }
-    limb(5,shoulder,joint);limb(6+b,joint,wrist);draw(1+b+(arm>.6&&v.circle<0?2:0),center,matrix)
+    limb(5,shoulder,joint);limb(6+b,joint,wrist);draw(1+b+(arm>.6&&v.circle<0||v.wrap>.6?2:0),center,matrix)
    }
    return targets
  }
