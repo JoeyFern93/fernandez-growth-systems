@@ -1,6 +1,6 @@
 import {mark,leadMark,flightAt,flightSeconds,boardSeconds,runIn,joinBoard} from './motion.js?build=10';
-import {makeGym,contact,handIcon,map,clamp,ease,mix} from './gym.js?build=10';
-import {judgeDraw,loaded} from './judge.js?build=10';
+import {makeGym,contact,handIcon,map,clamp,ease,mix} from './gym.js?build=11';
+import {judgeDraw,loaded} from './judge.js?build=11';
 const $=id=>document.getElementById(id), stage=$('stage'), hud=$('guide'), ctx=hud.getContext('2d'), modal=$('sheet'), body=$('sheetBody'), pads=$('pads'),action=$('action');
 const vaults=['Front Handspring','Half-On / No Twist Off','Half-On / Half Twist Off','Half-On / Full Twist Off'];
 const patterns=['Both toward the runway','Both sideways · 90°','One sideways, one back · T'];
@@ -13,7 +13,7 @@ const rates=[[.125,'⅛ speed'],[.2,'⅕ speed'],[.35,'0.35×'],[.5,'½ speed'],
 if(!rates.some(([r])=>r===opts.twistRate))opts.twistRate=.2;
 if(![0,2,3,5].includes(opts.runWindow))opts.runWindow=3;
 if(![0,2,3,5].includes(opts.landWindow))opts.landWindow=3;
-let saluteSide=1,initialSide=0,finalSide=0,landingCue=false,holdAt=null,landError=null,assistHold=false;
+let saluteSide=1,initialSide=0,landingCue=false,holdStart=0,holdAt=null,landError=null,assistHold=false;
 const touchTime=()=>flightSeconds(opts.id);
 const timeLeft=()=>Math.max(0,(touchTime()-flightClock)/descentRate());
 const descentRate=()=>opts.landWindow?Math.min(off()?opts.twistRate:opts.speed,.30*touchTime()/opts.landWindow):(off()?opts.twistRate:opts.speed);
@@ -24,7 +24,7 @@ let flightClock=0,expanded=false,incoming=0,lead=null,cadence=0,arcMotion=0;
 const windowTime=()=>opts.level?Math.min(opts.runWindow,opts.level):opts.runWindow;
 const rateLabel=()=>opts.twistRate+'×';
 const half=()=>opts.id!==0,off=()=>[0,0,180,360][opts.id],entry=()=>half()?(opts.grip?90:180)*opts.turn:0,landing=()=>[0,180,0,180][opts.id],progress=()=>order;
-const help={signal:'Watch the judge on the left raise the green paddle.',salute:'Swipe up on either side to salute with one arm.',run:'Tap left and right in turn to run.',circle:'Trace a circle with each finger at the same time.',board:'Arms by the head. Reach toward the table.',contact:'Place both fingers on the prints and slide up together.',block:'Push up from both prints.',flight:'Spot the mat. Bring both arms forward.',stick:'Arms straight forward at chest height. Hold both sides.',turn:'Tap either side to turn toward that judge.',finish:'Swipe up on either side to salute the judge.',ready:'Stay still. Use only your fingers to rehearse.',done:'Both salutes complete.'};
+const help={signal:'Watch the judge on the left raise the green paddle.',salute:'Swipe up on either side to salute with one arm.',run:'Tap left and right in turn to run.',circle:'Trace a circle with each finger at the same time.',board:'Arms by the head. Reach toward the table.',contact:'Place both fingers on the prints and slide up together.',block:'Push up from both prints.',flight:'Spot the mat. Bring both arms forward.',stick:'Arms straight forward at chest height. Hold both sides.',turn:'Tap either side to turn toward that judge.',finish:'Swipe up with both fingers together, one on each side.',ready:'Stay still. Use only your fingers to rehearse.',done:'Both salutes complete.'};
 // One real mouse pointer drives both arms. Touch still needs two independent pointers.
 let mouse=matchMedia('(pointer: fine)').matches;
 const used=new Set();
@@ -36,7 +36,7 @@ const mouseHelp={
  block:'Drag up from either print.',
  stick:'Hold the left button for half a second to stick with both arms forward.',
  turn:'Left-click the left or right half of the gym to turn.',
- finish:'Drag up on either side for a one-arm salute.'
+ finish:'Drag up once with the left mouse button to raise both arms.'
 };
 function runHint(){
  return opts.buttons?'Alternate left and right mouse buttons anywhere in the gym.':'Left-click alternate sides of the gym to run.';
@@ -109,7 +109,7 @@ function labels(){
 }
 function begin(p='signal',ask=true){
  if(half()&&ask){choose(p);return}
- close();startAt=p;distance=0;lead=null;arcMotion=cadence=0;speed=0;beats=0;lastBeat=-10;lastSide=0;angle=0;aim=0;desk=0;misses=0;assisted=false;used.clear();blockTime=wrapTime=0;initialSide=finalSide=0;landError=null;go(p)
+ close();startAt=p;distance=0;lead=null;arcMotion=cadence=0;speed=0;beats=0;lastBeat=-10;lastSide=0;angle=0;aim=0;desk=0;misses=0;assisted=false;used.clear();blockTime=wrapTime=0;initialSide=0;landError=null;go(p)
 }
 function show(html){paused=true;clear();body.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0}
 function close(){modal.close();paused=false;clear();if(phase==='run'){lastBeat=-10;speed=0;lastSide=0}}
@@ -138,7 +138,7 @@ function settings(id=opts.id){
  $('back').onclick=()=>miss?stop(true):close();$('how').onclick=()=>instructions(false)
 }
 function instructions(install=true){
- show('<small>Vault POV</small><h2>'+(install?'Add to Home Screen':'Control guide')+'</h2>'+(install?'<p><b>iPhone or iPad</b> · Open this page in Safari. Tap Share, then Add to Home Screen. Choose Open as Web App if shown, then Add.</p><p class="note"><b>Android</b> · Use the Chrome menu and choose Install app or Add to Home screen.</p><p class="note" id="offline">'+($('app').dataset.cached==='yes'?'Ready offline on this browser.':'Open once online and let the app finish saving before going offline.')+'</p>':'')+'<p><b>Moving hurdle</b> · Keep running until Circle now. Trace while the runway moves. The countdown shows time to the marker. With No timer, a missed circle waits there. Choose Pause at marker for the original drill.</p><p><b>Twists</b> · The turn starts at one-fifth speed by default. Use the speed button during flight to change it. Expand the turning POV for a rotating view or keep the stable camera and watch the window.</p><p>Click or tap the judge label to switch views. Choose Off in the vault menu to hide it.</p><h3>One-arm salute</h3><p>Once the judge signals, swipe or drag up on either side. After landing, turn toward either judge and salute again with either arm.</p><h3>Approach</h3><p>Alternate taps or mouse buttons. On a trackpad select Click opposite sides. Trace both rings with two fingers, or draw one loop with the mouse.</p><h3>Table</h3><p>Place both fingers on the prints. Without lifting, slide up together. For a twist, angle that same push toward the arrow. With a mouse, click one print and drag from the second. If you lift, start again on the prints. The arrow is a game control, not a physical technique cue.</p><h3>Stick</h3><p>When the countdown says Hold, press both sides or hold the left mouse button. Keep holding through zero. The arms open and reach forward as the feet come down. Pick Untimed hold to practice after landing.</p><p>Choose Allow assist to practice with a single finger. Assisted actions are marked in the recap.</p><div class="foot">'+btn('back','Done',true)+(promptInstall?btn('add','Install app'):'')+'</div>');
+ show('<small>Vault POV</small><h2>'+(install?'Add to Home Screen':'Control guide')+'</h2>'+(install?'<p><b>iPhone or iPad</b> · Open this page in Safari. Tap Share, then Add to Home Screen. Choose Open as Web App if shown, then Add.</p><p class="note"><b>Android</b> · Use the Chrome menu and choose Install app or Add to Home screen.</p><p class="note" id="offline">'+($('app').dataset.cached==='yes'?'Ready offline on this browser.':'Open once online and let the app finish saving before going offline.')+'</p>':'')+'<p><b>Moving hurdle</b> · Keep running until Circle now. Trace while the runway moves. The countdown shows time to the marker. With No timer, a missed circle waits there. Choose Pause at marker for the original drill.</p><p><b>Twists</b> · The turn starts at one-fifth speed by default. Use the speed button during flight to change it. Expand the turning POV for a rotating view or keep the stable camera and watch the window.</p><p>Click or tap the judge label to switch views. Choose Off in the vault menu to hide it.</p><h3>Salutes</h3><p>Once the judge signals, swipe or drag up on either side. After sticking, turn toward either judge. Swipe up with both fingers, one on each side. A single mouse drag raises both arms for the final salute.</p><h3>Approach</h3><p>Alternate taps or mouse buttons. On a trackpad select Click opposite sides. Trace both rings with two fingers, or draw one loop with the mouse.</p><h3>Table</h3><p>Place both fingers on the prints. Without lifting, slide up together. For a twist, angle that same push toward the arrow. With a mouse, click one print and drag from the second. If you lift, start again on the prints. The arrow is a game control, not a physical technique cue.</p><h3>Stick</h3><p>The circles are active as soon as they appear. Press both sides or hold the left mouse button. A check shows each press. The rings shrink toward touchdown. Keep holding until you see Stuck. The arms open and reach forward as the feet come down. Pick Untimed hold to practice after landing.</p><p>Choose Allow assist to practice with a single finger. Assisted actions are marked in the recap.</p><div class="foot">'+btn('back','Done',true)+(promptInstall?btn('add','Install app'):'')+'</div>');
  $('back').onclick=()=>install?close():settings();if($('add'))$('add').onclick=()=>{promptInstall.prompt();promptInstall=null}
 }
 function stop(failed=false){
@@ -149,7 +149,7 @@ function stop(failed=false){
 }
 function summary(){
  let side=desk<0?'Left':'Right';
- show('<small>'+(assisted?'Button assisted':used.size>1?'Mouse + touch':used.has('mouse')?'Mouse gestures':'Touch gestures')+' · '+misses+' missed</small><h2>'+(startAt==='signal'?'Rep':'Practice')+' complete</h2><p>'+vaults[opts.id]+'</p><div class="map"><canvas id="recap"></canvas><p>'+(half()?sideText(opts.turn)+' entry · '+patterns[opts.grip]:'Hands toward the mat')+'<br>'+beats+' alternating beats<br>'+side+' judge · '+sideText(finalSide)+' arm salute<br>'+(initialSide?sideText(initialSide)+' arm at start<br>':'')+(landError==null?'':('Hold began '+Math.abs(landError).toFixed(2)+' s '+(landError<0?'before':'after')+' touchdown'))+'</p></div><p>'+(blockTime?'Block '+(wrapTime?'and twist ':'')+'after '+blockTime.toFixed(2)+' s. ':'')+(wrapTime?off()+'° '+sideText(opts.dir).toLowerCase()+' twist.':'')+'</p><div class="foot">'+btn('repeat','Repeat',true)+btn('change','Choose vault')+'</div>');
+ show('<small>'+(assisted?'Button assisted':used.size>1?'Mouse + touch':used.has('mouse')?'Mouse gestures':'Touch gestures')+' · '+misses+' missed</small><h2>'+(startAt==='signal'?'Rep':'Practice')+' complete</h2><p>'+vaults[opts.id]+'</p><div class="map"><canvas id="recap"></canvas><p>'+(half()?sideText(opts.turn)+' entry · '+patterns[opts.grip]:'Hands toward the mat')+'<br>'+beats+' alternating beats<br>'+side+' judge · Both arms raised<br>'+(initialSide?sideText(initialSide)+' arm at start<br>':'')+(landError==null?'':('Hold began '+Math.abs(landError).toFixed(2)+' s '+(landError<0?'before':'after')+' touchdown'))+'</p></div><p>'+(blockTime?'Block '+(wrapTime?'and twist ':'')+'after '+blockTime.toFixed(2)+' s. ':'')+(wrapTime?off()+'° '+sideText(opts.dir).toLowerCase()+' twist.':'')+'</p><div class="foot">'+btn('repeat','Repeat',true)+btn('change','Choose vault')+'</div>');
  map($('recap'),opts);$('repeat').onclick=()=>begin(startAt);$('change').onclick=()=>settings()
 }
 function beat(i){
@@ -168,26 +168,25 @@ function pass(){
  }
  else if(phase==='contact'){go('block')}
  else if(phase==='block'){blockTime=Math.max(.01,age);wrapTime=off()?blockTime:0;go('flight')}
- else if(phase==='stick')go('turn');
- else if(phase==='finish'){finalSide=saluteSide;go('done')}
+ else if(phase==='stick'){go('turn');say('Stuck! Release, then choose a judge.')}
+ else if(phase==='finish')go('done')
 }
 function landingPractice(){
  go('flight');flightClock=touchTime()*(opts.landWindow?.70:1);
  if(opts.landWindow)startDescent();else go('stick',true)
 }
 function landingLabels(){
- $('hint').textContent=mouse?'Hold the left button at zero. Keep it down through landing.':'Hold both sides at zero. Keep pressing through landing.';
- $('phase').textContent='Prepare to stick';if(opts.assist){action.hidden=false;action.textContent='Hold'}
+ $('hint').textContent=mouse?'Hold the left button now through landing.':'Hold both circles now. Keep pressing through landing.';
+ $('phase').textContent='Reach and hold';if(opts.assist){action.hidden=false;action.textContent='Hold'}
 }
 function startDescent(){
- landingCue=true;clear();$('countCue').textContent='Stick in';landingLabels();stage.dataset.landing='yes';
+ landingCue=true;clear();$('countCue').textContent=mouse?'Hold now':'Hold both';landingLabels();stage.dataset.landing='yes';
 }
 function tryHold(){
  if(!opts.landWindow||!holding()||holdAt!==null)return;
  const diff=phase==='flight'?-timeLeft():age;
- if(diff<-.5){clear();say('Early · press again when you see Hold');return}
  if(diff>.32)return;
- holdAt=diff;timeTip=0;feedback='';$('tip').textContent=''
+ holdAt=diff;holdStart=age;timeTip=0;feedback='';$('tip').textContent=''
 }
 function assistPress(e){
  if(paused||!opts.assist||!opts.landWindow||!(phase==='stick'||phase==='flight'&&landingCue))return;
@@ -241,12 +240,12 @@ function register(e){
  let [x,y]=xy(e),i=x<W/2?0:1;
  if(mouse&&phase==='run'&&opts.buttons)i=e.button===2?1:0;
  if(mouse&&['circle','stick'].includes(phase))i=0;
- if(phase==='turn'){if(!desk){const side=i?1:-1;desk=(landing()===180?-1:1)*side;aim=angle+side*90;labels()}return}
+ if(phase==='turn'){if(!desk){timeTip=0;feedback='';$('tip').textContent='';const side=i?1:-1;desk=(landing()===180?-1:1)*side;aim=angle+side*90;labels()}return}
  if(phase==='contact'||phase==='block'){
    i=points.findIndex(p=>Math.hypot(p.x-x,p.y-y)<spotRadius()*1.13);
    if(i<0){say(mouse?'Click inside a handprint':'Tap inside both prints');return}
  }
- if(phase==='salute'||phase==='finish'){if(fingers.size)return;saluteSide=i?1:-1}
+ if(phase==='salute'){if(fingers.size)return;saluteSide=i?1:-1}
  if([...fingers.values()].some(t=>t.i===i))return;
  let t={i,x,y,button:e.button,sx:x,sy:y,trace:[],invalid:false,sum:0,angle:null,start:age};fingers.set(e.pointerId,t);
  if(phase==='run'&&fingers.size>1){for(let q of fingers.values())q.invalid=true;say('One side at a time');return}
@@ -280,7 +279,8 @@ function drag(e,up=false){
    if(t.angle!==null){let delta=Math.atan2(Math.sin(ang-t.angle),Math.cos(ang-t.angle));if(Math.abs(delta)<1.35)t.sum+=delta}
    t.angle=ang;t.trace.push([x,y]);if(t.trace.length>100)t.trace.shift();accepted[t.i]=Math.abs(t.sum)>Math.PI*1.65
  }else if(phase==='salute'||phase==='finish'){
-   if(-dy>threshold&&Math.abs(dx)<-dy*1.35)pass();
+   accepted[t.i]=-dy>threshold&&Math.abs(dx)<-dy*1.35;
+   if(accepted[t.i]&&(phase==='salute'||mouse||fingers.size===2&&accepted.every(Boolean)))pass();
    return
  }else if(phase==='block'){
    const rise=-dy,across=dx*opts.dir;
@@ -293,7 +293,10 @@ function drag(e,up=false){
 function release(e){
  discard.delete(e.pointerId);let t=fingers.get(e.pointerId);if(!t)return;
  if(e.type!=='pointerup'||(mouse&&t.button!==e.button)){clear();say('Gesture interrupted. Try again.');return}
- if(phase==='block'){drag(e,true);if(phase!=='block')return}
+ if(phase==='block'||phase==='finish'||phase==='salute'){
+   const before=phase;drag(e,true);if(phase!==before)return;
+   if(phase==='finish'&&!mouse&&accepted[t.i]&&fingers.size===1)say('Use both hands together')
+ }
  if(mouse&&phase==='contact'){
    fingers.delete(e.pointerId);
    const [x,y]=xy(e),p=points[t.i];
@@ -353,7 +356,15 @@ function advance(dt){
    const rate=off()?opts.twistRate:u;
    flightClock+=dt*(landingCue?descentRate():rate);
    if(!landingCue&&opts.landWindow&&flightClock>=touchTime()*.7){flightClock=touchTime()*.7;startDescent()}
-   if(flightClock>=touchTime()){flightClock=touchTime();go('stick',true)}
+   if(flightClock>=touchTime()){
+     flightClock=touchTime();
+     // A continuous early hold qualifies at impact. No second press is needed.
+     if(landingCue&&holdAt!==null&&holding()){
+       stuck=age-holdStart;holdAt=-stuck;
+     }
+     go('stick',true);
+     if(opts.landWindow&&holding()&&holdAt!==null&&stuck>=.28){landError=holdAt;pass()}
+   }
  }
  else if(phase==='stick'){
    if(opts.landWindow){
@@ -369,7 +380,7 @@ function advance(dt){
 function view(full=opts.full){
  let v={saluteSide,open:0,z:0,lift:0,pitch:0,yaw:0,twist:0,flight:0,spin:0,arm:0,salute:0,stroke:0,run:0,circle:-1,plant:0,hits:[0,0],wrap:0,stick:0,mixShot:0};
  let t=age*opts.speed,a=entry(),h=half(),c=a===0?-.26:Math.abs(a)===90?0:.38;
- let hands=mouse?1:2,held=fingers.size/hands,raised=[...fingers.values()].reduce((k,p)=>k+clamp((p.sy-p.y)/Math.max(32,H*.1)),0)/hands;
+ let hands=mouse?1:2,raised=[...fingers.values()].reduce((k,p)=>k+clamp((p.sy-p.y)/Math.max(32,H*.1)),0)/hands;
  if(phase==='ready'||phase==='signal'){v.arm=phase==='signal'?ease((t-.32)/.85):0}
  if(phase==='salute'){v.arm=1;v.salute=raised*hands}
  if(phase==='run'){v.arm=1-ease(t/.75);v.z=distance;v.salute=1-ease(t/.38);v.run=ease(t/.4);v.stroke=lastSide*(1-2*ease((age-lastBeat)/.38))*clamp(speed+.4);v.pitch=9*ease((distance-8)/7)}
@@ -408,6 +419,7 @@ function view(full=opts.full){
     v.wrap=off()?ease((u-.026)/.16)*(1-ease((u-.62)/.195)):0;
     v.open=off()?ease((u-.62)/.19)*(1-ease((u-.81)/.15)):0;
     v.stick=ease((u-.79)/.16);
+    if(holdAt!==null)v.stick=Math.max(v.stick,ease((age-holdStart)/.32)*ease((u-.7)/.11));
     if(full){v.twist=spin;v.yaw+=v.twist;v.pitch=mix(v.pitch,h?0:360,ease(u/.885))+28*ease((u-.75)/.135)*(1-ease((u-.885)/.115))}
     else{
       // The stable shot sees the mat all the way through the turn.
@@ -418,7 +430,14 @@ function view(full=opts.full){
  }
  if(['stick','turn','finish','done'].includes(phase)){v.z=22;v.yaw=phase==='stick'?landing():angle;v.stick=phase==='stick'?1:phase==='turn'?1-ease(age/.44):0;
    if(full&&v.stick){let impact=phase==='stick'?age:.44;v.lift=-.073*(ease(impact/.17)-.36*ease((impact-.17)/.27))*v.stick}
-   v.salute=phase==='finish'?raised*hands:phase==='done'?1:0}
+   if(phase==='finish'||phase==='done'){
+     v.saluteSide=0; // both arms
+     const lift=[0,0];
+     for(const p of fingers.values())lift[p.i]=clamp((p.sy-p.y)/strokeLimit());
+     v.salute=phase==='done'?1:mouse?Math.max(...lift):Math.min(...lift);
+     if(!mouse&&phase==='finish')v.lifts=lift
+   }
+ }
  return v
 }
 const inks=['#56f0ce','#ffc665'];
@@ -463,9 +482,13 @@ function paint(){
  const count=$('count');count.hidden=!(moving||soon||trackingHold||touchdown);
  if(trackingHold||touchdown){
    const left=touchdown?0:timeLeft();
-   $('countCue').textContent=holdAt!==null?'Keep holding':left<=.5?'Hold now':'Stick in';
-   $('seconds').textContent=left.toFixed(1)+' s';count.dataset.ready=left<=.5?'hold':'no';
-   count.lastElementChild.style.transform='scaleX('+clamp(left/opts.landWindow)+')'
+   const waiting=mouse?'Hold now':fingers.size===1?(fingers.values().next().value.i?'Add left':'Add right'):'Hold both';
+   const msg=holdAt!==null?'Keep holding':waiting;
+   if($('countCue').textContent!==msg)$('countCue').textContent=msg;
+   const hint=holdAt!==null?'Arms forward. Hold until you see “Stuck!”':mouse?'Hold the left button now through landing.':'Hold both circles now. Keep pressing through landing.';
+   if($('hint').textContent!==hint)$('hint').textContent=hint;
+   $('seconds').textContent=left.toFixed(1)+' s';count.dataset.ready=holdAt!==null?'hold':'no';
+   count.lastElementChild.style.transform='scaleX('+clamp((1-flightClock/touchTime())/.30)+')'
  }else if(!count.hidden){
    const left=Math.max(0,windowTime()-age);
    const urgency=soon?'Arm circle ahead':left>0?'Circle now':opts.level?'Finish circle':'Circle when ready';
@@ -499,10 +522,22 @@ function paint(){
  if(phase==='circle'||phase==='stick'||trackingHold){
   for(let i of (mouse?[0]:[0,1])){
    let [x,y]=center(i),r=ringRadius(),t=[...fingers.values()].find(q=>q.i===i);
-   ctx.fillStyle='#071f37ad';ctx.beginPath();ctx.arc(x,y,r+13,0,2*Math.PI);ctx.fill();
-   ring(x,y,r,'#d8f4fc72',1,5);
-   ring(x,y,r,inks[i],phase!=='circle'?(holdAt!=null?1:clamp(stuck/.46)):clamp(Math.abs(t?.sum||0)/(Math.PI*1.65)),7);
-   ctx.fillStyle=inks[i];ctx.font='bold '+Math.round(.70*r)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(accepted[i]||holdAt!==null?'✓':phase==='circle'?'↻':mouse?'●':i?'R':'L',x,y);ctx.textBaseline='alphabetic'
+   if(phase==='circle'){
+     ctx.fillStyle='#071f37ad';ctx.beginPath();ctx.arc(x,y,r+13,0,2*Math.PI);ctx.fill();
+     ring(x,y,r,'#d8f4fc72',1,5);ring(x,y,r,inks[i],clamp(Math.abs(t?.sum||0)/(Math.PI*1.65)),7);
+     ctx.fillStyle=inks[i];ctx.font='bold '+Math.round(.70*r)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(accepted[i]?'✓':'↻',x,y);ctx.textBaseline='alphabetic'
+   }else{
+     // Shrink the visual deadline only. Each entire half remains a valid touch zone.
+     const fraction=trackingHold?clamp((1-flightClock/touchTime())/.30):opts.landWindow?0:1;
+     const radius=mix(Math.max(19,r*.55),r+5,fraction);
+     const down=!!t||assistHold||mouse&&holding(),color=inks[i];
+     ctx.fillStyle=down?color:'#082439ed';ctx.beginPath();ctx.arc(x,y,radius,0,2*Math.PI);ctx.fill();
+     ring(x,y,radius,down?'#f5fffd':color,1,3);
+     ring(x,y,radius+6,'#09263690',1,4);
+     ring(x,y,radius+6,color,opts.landWindow?fraction:clamp(stuck/.46),4);
+     ctx.fillStyle=down?'#082439':color;ctx.font='900 '+Math.round(Math.max(15,radius*.7))+'px system-ui';
+     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(down?'✓':mouse?'●':i?'R':'L',x,y);ctx.textBaseline='alphabetic'
+   }
   }
  }
  for(let [i,el] of Array.from(pads.children).entries()){
@@ -511,7 +546,7 @@ function paint(){
  }
  for(let t of fingers.values()){
    if(phase==='circle'&&t.trace.length){ctx.beginPath();for(let [x,y] of t.trace)ctx.lineTo(x,y);ctx.strokeStyle=inks[t.i];ctx.lineWidth=3;ctx.stroke()}
-   if(phase!=='block'&&phase!=='contact')ring(t.x,t.y,18,inks[t.i],1,3)
+   if(!trackingHold&&!['stick','block','contact'].includes(phase))ring(t.x,t.y,18,inks[t.i],1,3)
  }
  let m=phase==='run'?beats+' beats · '+distance.toFixed(1)+' m':phase==='flight'?(off()?sideText(opts.dir)+' · '+rateLabel():'No twist'):phase==='contact'?(half()?['Runway','90° sideways','T placement'][opts.grip]:'Toward mat'):phase==='ready'?(mouse?'Mouse rehearsal':'Touch rehearsal'):phase==='stick'?(opts.landWindow?'Touchdown':'Hold 0.5 s'):'';
  let label=m+(timer&&(!moving||age>=windowTime()||opts.level!==windowTime())?'  '+timer.toFixed(1)+' s':'');if($('metric').textContent!==label)$('metric').textContent=label
@@ -527,7 +562,7 @@ function error(e){$('phase').textContent='Unable to open the gym';$('hint').text
 $('gym').addEventListener('webglcontextlost',e=>{e.preventDefault();stop();gym=null});
 $('gym').addEventListener('webglcontextrestored',()=>makeGym($('gym')).then(g=>{gym=g;drawn=false}).catch(error));
 measure();makeGym($('gym')).then(g=>{gym=g;go('ready');paint()}).catch(error);requestAnimationFrame(frame);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=10',{scope:'./',updateViaCache:'none'}).then(async reg=>{
- const done=()=>{if(!reg.active||!reg.active.scriptURL.endsWith('sw.js?build=10')||reg.active.state!=='activated')return;$('app').dataset.cached='yes';if($('offline'))$('offline').textContent='Ready offline on this browser.'};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=11',{scope:'./',updateViaCache:'none'}).then(async reg=>{
+ const done=()=>{if(!reg.active||!reg.active.scriptURL.endsWith('sw.js?build=11')||reg.active.state!=='activated')return;$('app').dataset.cached='yes';if($('offline'))$('offline').textContent='Ready offline on this browser.'};
  done();reg.installing?.addEventListener('statechange',done);reg.waiting?.addEventListener('statechange',done);navigator.serviceWorker.addEventListener('controllerchange',done)
 }).catch(()=>{$('app').dataset.cached='no'});

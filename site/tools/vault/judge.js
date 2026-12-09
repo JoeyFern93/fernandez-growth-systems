@@ -26,7 +26,7 @@ export function judgePose(v,s,stage,age,angle,desk,beat,side){
    else{let y=((angle+540)%360)-180;key='turn'+(y<0?-1:1);u=Math.abs(y)/180}break;
  case 'finish':case 'done':key='finish'+(desk||1);u=v.salute;break;
  }
- if(key==='salute'||key.startsWith('finish'))key='raise'+(-v.saluteSide)+'_'+(key==='salute'?0:desk||1);
+ if(key==='salute')key='raise'+(-v.saluteSide)+'_0';
  const rows=turns[key]||poses[key];return [...rows[Math.round(limit(u)*(rows.length-1))],!!turns[key]];
 }
 export function judgeDraw(canvas,v,s,...args){

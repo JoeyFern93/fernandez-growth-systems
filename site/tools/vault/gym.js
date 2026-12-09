@@ -105,7 +105,7 @@ export async function makeGym(canvas){
    for(let i of [-1,1]){
     let t=contact(s,i),p=t.p,a=t.yaw*rad,pt=project(p),end=project(add(p,[.11*sin(a),0,.11*cos(a)]));
     let hit=v.hits[i<0?0:1];targets.push({x:pt[0],y:pt[1],angle:atan(end,pt),side:i});
-    const salute=v.saluteSide===i?v.salute:0;
+    const salute=v.lifts?v.lifts[i<0?0:1]:v.saluteSide===0||v.saluteSide===i?v.salute:0;
     let b=i<0?0:1,arm=v.run,stroke=v.stroke*i,elbow=[.27*i,-.46,.09],pos=[.195*i,-.17+.34*salute,.485];
     let m=basis(i*(-11),-32-20*salute);
     if(v.wrap||v.open){
