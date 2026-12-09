@@ -689,39 +689,22 @@ function frame(now){
  if(gym&&(!drawn||(!paused&&!['ready','done'].includes(phase)))){paint();drawn=true}
  requestAnimationFrame(frame)
 }
-// Count visible time after the icon can paint. Loading, background tabs and
-// device-level launch screens should never consume the user's visible hold.
-const opening=$('splash'), art=opening.querySelector('img');
-let visibleMs=0,priorFrame=0,available=false,skipped=false,leaving=false;
+// Show the gym as soon as the short icon zoom and first gym frame are ready.
+const opening=$('splash');
+let available=false,leaving=false;
 function dismiss(){
  if(leaving)return;
  leaving=true;
  document.querySelector('meta[name="theme-color"]').content='#081d2f';
  opening.classList.add('leaving');
- setTimeout(()=>{opening.remove();$('app').inert=false},matchMedia('(prefers-reduced-motion:reduce)').matches?0:460)
+ setTimeout(()=>{opening.remove();$('app').inert=false},matchMedia('(prefers-reduced-motion:reduce)').matches?0:350)
 }
 function revealGym(failed=false){
  available=true;
- if(failed||skipped||visibleMs>=3600)dismiss()
+ if(failed||typeof vaultIntro==='undefined')dismiss();
+ else vaultIntro.fadeWhenReady(dismiss)
 }
-function holdIcon(t){
- if(leaving)return;
- if(!document.hidden){
-   if(priorFrame)visibleMs+=Math.min(t-priorFrame,120);
-   priorFrame=t;
-   if(visibleMs>=3600&&available){dismiss();return}
- }else priorFrame=0;
- requestAnimationFrame(holdIcon)
-}
-document.addEventListener('visibilitychange',()=>{priorFrame=0});
-opening.addEventListener('click',e=>{
- if(e.target.closest('a'))return;
- skipped=true;if(available)dismiss()
-});
-art.decode().catch(()=>{if(!art.naturalWidth)skipped=true}).finally(()=>{
- if(skipped&&available)dismiss();
- opening.classList.add('ready');requestAnimationFrame(holdIcon)
-});
+opening.addEventListener('click',e=>{if(available&&!e.target.closest('a'))dismiss()});
 
 function error(e){revealGym(true);$('phase').textContent='Unable to open the gym';$('hint').textContent=e.message;action.hidden=true}
 $('gym').addEventListener('webglcontextlost',e=>{e.preventDefault();stop();gym=null});
@@ -750,7 +733,7 @@ function offlineDetail(){
 let checkId=0;
 async function verifyOffline(){
  const api=navigator.serviceWorker,worker=api?.controller;
- if(!worker?.scriptURL.endsWith('/sw.js?build=14')||worker.state!=='activated')return;
+ if(!worker?.scriptURL.endsWith('/sw.js?build=15')||worker.state!=='activated')return;
  const id=++checkId;
  const channel=new MessageChannel();
  const finish=ok=>{
@@ -758,7 +741,7 @@ async function verifyOffline(){
    if(checkId===id)savedState(ok?'yes':'no')
  };
  const timer=setTimeout(()=>finish(false),12000);
- channel.port1.onmessage=e=>finish(e.data==='vault-pov-20261209-14');
+ channel.port1.onmessage=e=>finish(e.data==='vault-pov-20261209-15');
  try{worker.postMessage('check-vault',[channel.port2])}catch{finish(false)}
 }
 async function offline(){
@@ -768,8 +751,8 @@ async function offline(){
  try{
    // A saved launch can run with the radio off, including while an update check fails.
    let reg=await api.getRegistration('./');
-   if(!reg||!reg.active?.scriptURL.endsWith('/sw.js?build=14')){
-     reg=await api.register('./sw.js?build=14',{scope:'./',updateViaCache:'none'})
+   if(!reg||!reg.active?.scriptURL.endsWith('/sw.js?build=15')){
+     reg=await api.register('./sw.js?build=15',{scope:'./',updateViaCache:'none'})
    }
    const changed=()=>{
      if(reg.installing?.state==='redundant'||(!reg.installing&&!reg.waiting&&!reg.active))savedState('no');
