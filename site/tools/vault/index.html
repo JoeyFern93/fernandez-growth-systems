@@ -11,12 +11,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Vault POV · FGS Tools</title>
 <link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./mark.svg"><link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./style.css?build=10">
+<link rel="stylesheet" href="./style.css?build=12">
 </head>
 <body>
 <main id="app">
 <header>
-<button id="menu" aria-label="Choose vault and settings"><img src="./mark.svg" width="44" height="44" alt=""><span><small>VAULT POV</small><strong id="title">Front Handspring</strong></span><i>⌄</i></button>
+<button id="menu" aria-label="Choose vault and settings"><img src="./mark.svg" width="44" height="44" alt=""><span><small>Vault POV</small><strong id="title">Front Handspring</strong></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
 <div id="buttons">
 <button id="install" aria-label="Install or view instructions" title="Add to Home Screen"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M6 11H3v10h18V11h-3"/></svg></button>
 <button id="restart" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 .5 8"/></svg></button>
@@ -38,6 +38,7 @@
  <canvas id="spinView" aria-label="Slow motion from the gymnast’s turning perspective" width="640" height="360"></canvas>
  <button type="button" id="spinToggle">Expand turning POV</button>
 </aside>
+<div id="saved" role="status">Saving for offline use…</div>
 <div id="tip" aria-live="polite"></div>
 <div id="pads"><div><b>L</b><span></span></div><div><b>R</b><span></span></div></div>
 </section>
@@ -45,5 +46,5 @@
 </main>
 <dialog id="sheet"><form method="dialog"><div id="sheetBody"></div></form></dialog>
 <noscript>Enable JavaScript to run this local vault simulation.</noscript>
-<script type="module" src="./app.js?build=11"></script>
+<script type="module" src="./app.js?build=12"></script>
 </body></html>

@@ -1,12 +1,56 @@
-const version='vault-pov-20261209-11';
-const shell=['./','./gym.bin','./mark.svg','./motion.js?build=10','./gym.js?build=11','./app.js?build=11','./style.css?build=10','./app.webmanifest','./icon-192.png','./icon-180.png','./icon-512.png','../../assets/brand/fonts/Nunito-Variable.woff2'];
+const version='vault-pov-20261209-12';
+const shell=['./','./gym.bin','./mark.svg','./motion.js?build=10','./gym.js?build=11','./app.js?build=12','./style.css?build=12','./app.webmanifest','./icon-192.png','./icon-180.png','./icon-512.png'];
 shell.push('./turns.js?build=10','./turn-left.webp?build=10','./turn-right.webp?build=10','./judge.js?build=11','./poses.js?build=6','./left.webp?build=6','./right.webp?build=6');
-const local=new Set(shell.map(x=>new URL(x,self.location.href).pathname));
-self.addEventListener('install',e=>e.waitUntil((async()=>{let cache=await caches.open(version);await cache.addAll(shell.map(x=>new Request(new URL(x,self.location.href),{cache:'reload'})));
- // A rolling deploy can briefly mix the previous HTML and the new scripts.
- // Keep the installed copy intact until the offline shell is consistent.
- const entry=await cache.match(new URL('./',self.location.href));
- if(!entry||!(await entry.text()).includes('app.js?build=11'))throw Error('Vault release is still updating');
- await self.skipWaiting()})()));
-self.addEventListener('activate',e=>e.waitUntil((async()=>{for(let k of await caches.keys())if(k.startsWith('vault-pov-')&&k!==version)await caches.delete(k);await self.clients.claim()})()));
-self.addEventListener('fetch',e=>{let u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||!local.has(u.pathname))return;e.respondWith(caches.open(version).then(async c=>(await c.match(e.request,{ignoreSearch:true}))||fetch(e.request)))})
+const url=path=>new URL(path,self.location.href);
+const files=new Map(shell.map(path=>[url(path).pathname,url(path).href]));
+const home=url('./').href;
+async function download(key){
+ const response=await fetch(key,{cache:'reload'});
+ if(!response.ok||response.type==='opaque')throw Error('Unavailable file');
+ if(key===home){
+   if(!(await response.clone().text()).includes('app.js?build=12'))throw Error('Release still updating');
+ }else if((response.headers.get('content-type')||'').includes('text/html'))throw Error('Unexpected web page');
+ return response
+}
+// Never replace a working version until this release is complete.
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const cache=await caches.open(version);
+ await Promise.all([...files.values()].map(async key=>cache.put(key,await download(key))));
+ await self.skipWaiting()
+})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ for(const k of await caches.keys())if(k.startsWith('vault-pov-')&&k!==version)await caches.delete(k);
+ await self.clients.claim()
+})()));
+let repair=null;
+async function verify(){
+ const cache=await caches.open(version);
+ const saved=new Set((await cache.keys()).map(r=>r.url));
+ const missing=[...files.values()].filter(k=>!saved.has(k));
+ await Promise.all(missing.map(async k=>cache.put(k,await download(k))));
+ return version
+}
+self.addEventListener('message',e=>{
+ if(e.data!=='check-vault'||!e.ports[0])return;
+ if(!repair)repair=verify().finally(()=>{repair=null});
+ e.waitUntil(repair.then(v=>e.ports[0].postMessage(v),()=>e.ports[0].postMessage(false)))
+});
+self.addEventListener('fetch',e=>{
+ const u=new URL(e.request.url);
+ if(e.request.method!=='GET'||u.origin!==self.location.origin)return;
+ // An update bookmark should still open the installed copy in a gym with no Wi-Fi.
+ if(e.request.mode==='navigate'&&[url('./update').pathname,url('./update.html').pathname].includes(u.pathname)){
+   e.respondWith(fetch(e.request).then(r=>r.ok?r:Response.redirect(home,302),()=>Response.redirect(home,302)));
+   return
+ }
+ const key=files.get(u.pathname)||(u.pathname===url('./index.html').pathname?home:null);
+ if(!key)return;
+ e.respondWith((async()=>{
+   const cache=await caches.open(version);
+   const saved=await cache.match(key);
+   if(saved)return saved;
+   const response=await download(key);
+   try{await cache.put(key,response.clone())}catch{}
+   return response
+ })())
+});
