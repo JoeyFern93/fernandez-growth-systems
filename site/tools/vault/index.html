@@ -11,10 +11,18 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Vault POV · FGS Tools</title>
 <link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./mark.svg"><link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./style.css?build=12">
+<link rel="preload" as="image" href="../../assets/brand/logos/FGS-Logo-White-Transparent-v4.png">
+<link rel="stylesheet" href="./style.css?build=13">
 </head>
 <body>
-<main id="app">
+<div id="splash">
+  <div class="signature" role="status">
+    <img src="../../assets/brand/logos/FGS-Logo-White-Transparent-v4.png" width="1839" height="855" alt="Fernandez Growth Systems" fetchpriority="high">
+    <span>Vault POV</span>
+  </div>
+  <a href="./">Taking longer than expected? Reload</a>
+</div>
+<main id="app" inert>
 <header>
 <button id="menu" aria-label="Choose vault and settings"><img src="./mark.svg" width="44" height="44" alt=""><span><small>Vault POV</small><strong id="title">Front Handspring</strong></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
 <div id="buttons">
@@ -46,5 +54,5 @@
 </main>
 <dialog id="sheet"><form method="dialog"><div id="sheetBody"></div></form></dialog>
 <noscript>Enable JavaScript to run this local vault simulation.</noscript>
-<script type="module" src="./app.js?build=12"></script>
+<script type="module" src="./app.js?build=13"></script>
 </body></html>

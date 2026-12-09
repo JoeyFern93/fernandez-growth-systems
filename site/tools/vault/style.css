@@ -262,3 +262,30 @@ form{--pad:clamp(16px,4vw,26px);padding:var(--pad)}
  .setup .note{font-size:13px}
  form{--pad:14px}
 }
+/* Reveal the leaf initial from the original FGS lockup, then the rest of the name. */
+#splash{
+ position:fixed;inset:0;z-index:10;display:grid;place-items:center;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+ background:radial-gradient(ellipse at 50% 39%,#174a39 0%,#0c332d 46%,#071e26 100%);
+ transition:opacity .26s ease-out;touch-action:manipulation;user-select:none;
+}
+#splash.leaving{opacity:0;pointer-events:none}
+.signature{width:min(63vw,75dvh,346px);display:grid;justify-items:center;gap:clamp(12px,2.5vmin,24px)}
+.signature img{width:100%;height:auto;display:block;animation:initial-in 1.12s cubic-bezier(.22,.68,.32,1) both}
+.signature span{
+ font-size:clamp(18px,4.8vmin,28px);letter-spacing:.055em;font-weight:500;color:#dcf4e7;
+ display:flex;gap:14px;align-items:center;animation:practice-in .43s .72s ease-out both
+}
+.signature span:before,.signature span:after{content:"";width:clamp(22px,7vmin,44px);height:1px;background:#8ec1ab}
+#splash a{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));font-size:14px;color:white;visibility:hidden;animation:show-reload 0s 9s forwards}
+@keyframes show-reload{to{visibility:visible}}
+@keyframes initial-in{
+ 0%,32%{clip-path:polygon(0 0,38% 0,38% 43%,16.4% 43%,16.4% 66%,13.4% 74%,13.4% 100%,0 100%);transform:translate(29%,9%)}
+ 0%{opacity:.2}22%{opacity:1}
+ 100%{clip-path:polygon(0 0,100% 0,100% 43%,100% 43%,100% 66%,100% 74%,100% 100%,0 100%);transform:translate(0,0)}
+}
+@keyframes practice-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+ .signature img,.signature span{animation:none}
+ #splash{transition:none}
+}
