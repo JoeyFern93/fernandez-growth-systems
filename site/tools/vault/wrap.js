@@ -1,12 +1,13 @@
 // Distances are CSS pixels. The two ends are guides, never extra buttons.
-export function wrapGuide(prints,dir,radius,height){
+export function wrapGuide(prints,dir,radius,height,easy=false){
  const span=Math.abs(prints[1].x-prints[0].x);
  const middle=(prints[0].x+prints[1].x)*.5;
- const bias=Math.min(86,span*.155);
- const spacing=Math.max(26,Math.min(58,span*.27));
- const y=Math.max(22,Math.min(prints[0].y,prints[1].y)-Math.min(2.65*radius,.34*height));
+ const close=Math.min(78,span*.32);
+ const bias=easy?close*.17:Math.min(86,span*.155);
+ const spacing=easy?span-close:Math.max(26,Math.min(58,span*.27));
+ const y=Math.max(22,Math.min(prints[0].y,prints[1].y)-Math.min((easy?1.82:2.65)*radius,.34*height));
  const ends=prints.map(p=>({x:middle+dir*bias+Math.sign(p.x-middle)*spacing/2,y}));
- return {ends,span,middle,dir,radius}
+ return {ends,span,middle,dir,radius,easy}
 }
 
 // Evaluate a pair together. The outside finger travels farther on a tight wrap.
@@ -17,6 +18,17 @@ export function wrapCheck(guide,tracks){
  const {dir,radius,span,middle}=guide;
  const start=right.sx-left.sx;
  const dx=right.x-left.x,dy=right.y-left.y;
+ if(guide.easy){
+   // Measure how much the gap shrank from the actual two start points.
+   // A hand can finish higher. No need to touch, align tips or hit the dots.
+   if(start<20||dx<-5)return 'cross';
+   const rise=Math.max(10,Math.min(16,radius*.30));
+   if(tracks.some(t=>t.sy-t.y<rise))return 'up';
+   if(start-dx<Math.max(8,Math.min(18,start*.085)))return 'close';
+   const drift=dir*((left.x-left.sx)+(right.x-right.sx))*.5;
+   if(drift<-Math.max(8,radius*.22))return 'side';
+   return 'wrapped'
+ }
  if(start<span*.43||dx<0)return 'cross';
  if(tracks.some(t=>t.sy-t.y<radius*.78))return 'up';
  const gap=Math.hypot(dx,dy);
