@@ -1,5 +1,5 @@
-const version='vault-pov-20261209-13';
-const shell=['./','./gym.bin','./wrap.js?build=13','./mark.svg','./motion.js?build=10','./gym.js?build=11','./app.js?build=13','./style.css?build=13','./app.webmanifest','./icon-192.png','./icon-180.png','./icon-512.png','../../assets/brand/logos/FGS-Logo-White-Transparent-v4.png'];
+const version='vault-pov-20261209-14';
+const shell=['./','./gym.bin','./wrap.js?build=13','./mark.svg','./motion.js?build=10','./gym.js?build=11','./app.js?build=14','./style.css?build=14','./app.webmanifest?build=14','./opening.css?build=14','./score.js?build=14','./icon-192.png','./icon-180.png','./icon-512.png','../../assets/brand/icons/FGS-JF-Leaf-512-v3.png','../../assets/brand/icons/FGS-JF-Leaf-192-v3.png'];
 shell.push('./turns.js?build=10','./turn-left.webp?build=10','./turn-right.webp?build=10','./judge.js?build=11','./poses.js?build=6','./left.webp?build=6','./right.webp?build=6');
 const url=path=>new URL(path,self.location.href);
 const files=new Map(shell.map(path=>[url(path).pathname,url(path).href]));
@@ -8,7 +8,7 @@ async function download(key){
  const response=await fetch(key,{cache:'reload'});
  if(!response.ok||response.type==='opaque')throw Error('Unavailable file');
  if(key===home){
-   if(!(await response.clone().text()).includes('app.js?build=13'))throw Error('Release still updating');
+   if(!(await response.clone().text()).includes('app.js?build=14'))throw Error('Release still updating');
  }else if((response.headers.get('content-type')||'').includes('text/html'))throw Error('Unexpected web page');
  return response
 }

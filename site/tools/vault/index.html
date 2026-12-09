@@ -3,24 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#081d2f">
+<meta name="theme-color" content="#1F563B">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vault POV">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Vault POV · FGS Tools</title>
-<link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./mark.svg"><link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="preload" as="image" href="../../assets/brand/logos/FGS-Logo-White-Transparent-v4.png">
-<link rel="stylesheet" href="./style.css?build=13">
+<link rel="manifest" href="./app.webmanifest?build=14"><link rel="icon" href="./mark.svg"><link rel="apple-touch-icon" href="../../assets/brand/icons/FGS-JF-Leaf-192-v3.png">
+<link rel="preload" as="image" href="../../assets/brand/icons/FGS-JF-Leaf-512-v3.png">
+<style>html,body{margin:0;background:#f5f7f2}</style>
+<link rel="stylesheet" href="./opening.css?build=14">
+<link rel="stylesheet" href="./style.css?build=14">
 </head>
 <body>
 <div id="splash">
-  <div class="signature" role="status">
-    <img src="../../assets/brand/logos/FGS-Logo-White-Transparent-v4.png" width="1839" height="855" alt="Fernandez Growth Systems" fetchpriority="high">
-    <span>Vault POV</span>
-  </div>
-  <a href="./">Taking longer than expected? Reload</a>
+  <img src="../../assets/brand/icons/FGS-JF-Leaf-512-v3.png" width="512" height="512" alt="Fernandez Growth Systems" fetchpriority="high">
+  <a class="recovery" href="./">Taking longer than expected? Reload</a>
 </div>
 <main id="app" inert>
 <header>
@@ -51,8 +50,9 @@
 <div id="pads"><div><b>L</b><span></span></div><div><b>R</b><span></span></div></div>
 </section>
 <footer><div id="words" aria-live="polite"><small id="phase">Preparing the gym</small><div id="hint">Loading local apparatus…</div></div><button id="action" class="solid" hidden></button></footer>
+<div id="lesson" hidden></div>
 </main>
 <dialog id="sheet"><form method="dialog"><div id="sheetBody"></div></form></dialog>
 <noscript>Enable JavaScript to run this local vault simulation.</noscript>
-<script type="module" src="./app.js?build=13"></script>
+<script type="module" src="./app.js?build=14"></script>
 </body></html>

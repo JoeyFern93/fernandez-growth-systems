@@ -1,0 +1,19 @@
+/* Match the green FGS Tools launch icon through the updater and the gym. */
+html:has(#splash:not(.leaving)),body:has(#splash:not(.leaving)){background:#f5f7f2}
+#splash{
+ position:fixed;inset:0;z-index:10;display:grid;place-items:center;
+ background:#f5f7f2;color:#14452c;touch-action:manipulation;user-select:none;
+ font:500 15px/1.4 system-ui,sans-serif;transition:opacity .45s ease-in-out;
+}
+#splash img{display:block;width:min(58vw,56vh,212px);height:auto}
+#splash.ready img{animation:breathe 3.6s ease-in-out both}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+#splash.leaving{opacity:0}
+#splash .recovery{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));width:min(92%,28rem);text-align:center;visibility:hidden;animation:recover 0s 12s forwards}
+#splash .recovery.failed{animation:none;visibility:visible}
+#splash a{color:#14452c;text-decoration:underline;text-underline-offset:3px}
+@keyframes recover{to{visibility:visible}}
+@media(prefers-reduced-motion:reduce){
+ #splash.ready img{animation:none}
+ #splash{transition:none}
+}

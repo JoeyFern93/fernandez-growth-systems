@@ -262,30 +262,32 @@ form{--pad:clamp(16px,4vw,26px);padding:var(--pad)}
  .setup .note{font-size:13px}
  form{--pad:14px}
 }
-/* Reveal the leaf initial from the original FGS lockup, then the rest of the name. */
-#splash{
- position:fixed;inset:0;z-index:10;display:grid;place-items:center;
- padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
- background:radial-gradient(ellipse at 50% 39%,#174a39 0%,#0c332d 46%,#071e26 100%);
- transition:opacity .26s ease-out;touch-action:manipulation;user-select:none;
-}
-#splash.leaving{opacity:0;pointer-events:none}
-.signature{width:min(63vw,75dvh,346px);display:grid;justify-items:center;gap:clamp(12px,2.5vmin,24px)}
-.signature img{width:100%;height:auto;display:block;animation:initial-in 1.12s cubic-bezier(.22,.68,.32,1) both}
-.signature span{
- font-size:clamp(18px,4.8vmin,28px);letter-spacing:.055em;font-weight:500;color:#dcf4e7;
- display:flex;gap:14px;align-items:center;animation:practice-in .43s .72s ease-out both
-}
-.signature span:before,.signature span:after{content:"";width:clamp(22px,7vmin,44px);height:1px;background:#8ec1ab}
-#splash a{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));font-size:14px;color:white;visibility:hidden;animation:show-reload 0s 9s forwards}
-@keyframes show-reload{to{visibility:visible}}
-@keyframes initial-in{
- 0%,32%{clip-path:polygon(0 0,38% 0,38% 43%,16.4% 43%,16.4% 66%,13.4% 74%,13.4% 100%,0 100%);transform:translate(29%,9%)}
- 0%{opacity:.2}22%{opacity:1}
- 100%{clip-path:polygon(0 0,100% 0,100% 43%,100% 43%,100% 66%,100% 74%,100% 100%,0 100%);transform:translate(0,0)}
-}
-@keyframes practice-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){
- .signature img,.signature span{animation:none}
- #splash{transition:none}
-}
+/* Reserve the same space for every tip so the targets never move mid-gesture. */
+#app:has(#lesson:not([hidden])){grid-template-rows:auto 4px minmax(0,1fr) auto auto}
+#lesson{display:flex;gap:10px;align-items:center;height:46px;margin:0 14px;border-top:1px solid #355065;color:#e0edf3;font-size:clamp(14px,1.45vw,17px);line-height:1.2}
+#lesson:before{content:'Tip';color:var(--gold);font-weight:600}
+.switches{display:grid;grid-template-columns:1fr 1fr;gap:8%;border-bottom:1px solid #294357}
+.switches label{display:flex;justify-content:space-between;align-items:center;min-height:51px;cursor:pointer}
+.switches input{appearance:none;-webkit-appearance:none;width:44px;height:26px;border:1px solid #7392a5;border-radius:16px;background:#233e50;cursor:pointer;position:relative;margin:0;flex-shrink:0}
+.switches input:after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#efF6f9}
+.switches input:checked{background:var(--mint);border-color:var(--mint)}
+.switches input:checked:after{left:21px;background:var(--ink)}
+.switches input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.cardScore{font-variant-numeric:tabular-nums;padding:14px 16px;background:#102e43;border-radius:12px;margin:10px 0 14px}
+.cardScore .total,.point{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.total small,.total span,.total b{display:block}
+.total small{color:var(--mint);font-size:13px}
+.total small+b{font-size:clamp(30px,6vw,42px);letter-spacing:-.04em;line-height:1.2;font-weight:550}
+.total span{display:flex;justify-content:space-between;gap:12px;color:#c7dee8;font-size:14px;padding:2px 0}
+.total span b{color:white;font-weight:550}
+.cardScore p,.lesson p{font-size:14px;margin:6px 0;line-height:1.38}
+.cardScore summary,.lesson summary{min-height:44px;line-height:1.4;color:var(--mint);cursor:pointer;padding:11px 0;font-weight:550}
+.cardScore details,.lesson{border-block:1px solid #355769;margin:8px 0}
+.point{padding:6px 0;font-size:15px}
+.point strong{font-weight:500;color:var(--gold)}
+.point+p{margin-top:0}
+.unscored{color:var(--gold)}
+@media(max-width:380px){.switches{font-size:14px}.cardScore{padding:10px}.total span{gap:6px;font-size:13px}}
+@media(max-height:540px){#lesson{height:28px;font-size:13px}}
+
+#app{background:var(--ink)}
