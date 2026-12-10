@@ -82,3 +82,34 @@ https://:version.:project.pages.dev/*
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Frame-Options: DENY
   Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; connect-src 'self'; img-src data: blob:; style-src 'unsafe-inline'; font-src blob:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+
+/vault/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+  Cache-Control: no-transform
+
+/vault/sw.js
+  Cache-Control: no-cache
+
+/bars/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+  Cache-Control: no-transform
+
+/bars/sw.js
+  Cache-Control: no-cache
+
+/floor/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+  Cache-Control: no-transform
+
+/floor/sw.js
+  Cache-Control: no-cache
+
+/pov-assets/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Cache-Control: no-cache

@@ -1,56 +1,47 @@
-const version='vault-pov-20261209-16';
-const shell=['./','./gym.bin','./wrap.js?build=16','./mark.svg','./motion.js?build=10','./gym.js?build=11','./app.js?build=16','./style.css?build=14','./app.webmanifest?build=14','./opening.css?build=15','./opening.js?build=15','./score.js?build=14','./icon-192.png','./icon-180.png','./icon-512.png','../../assets/brand/icons/FGS-JF-Leaf-512-v3.png','../../assets/brand/icons/FGS-JF-Leaf-192-v3.png'];
-shell.push('./turns.js?build=10','./turn-left.webp?build=10','./turn-right.webp?build=10','./judge.js?build=11','./poses.js?build=6','./left.webp?build=6','./right.webp?build=6');
-const url=path=>new URL(path,self.location.href);
-const files=new Map(shell.map(path=>[url(path).pathname,url(path).href]));
-const home=url('./').href;
-async function download(key){
- const response=await fetch(key,{cache:'reload'});
- if(!response.ok||response.type==='opaque')throw Error('Unavailable file');
- if(key===home){
-   if(!(await response.clone().text()).includes('app.js?build=16'))throw Error('Release still updating');
- }else if((response.headers.get('content-type')||'').includes('text/html'))throw Error('Unexpected web page');
- return response
+// Keep this exact script URL for previously installed /tools/vault/ apps.
+// Never overwrite a working legacy shell with the redirected root document.
+const home = '/tools/vault/';
+const starts = new Set([home, home + 'index.html', home + 'update', home + 'update.html']);
+self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+
+// Use only a cache with an actual previous Vault home, including older builds.
+async function legacy() {
+  const keys = (await caches.keys()).filter(k => k.startsWith('vault-pov-')).sort().reverse();
+  for (const name of keys) {
+    const cache = await caches.open(name);
+    const page = await cache.match(home);
+    if (page && !page.redirected) return {name, cache, page};
+  }
 }
-// Never replace a working version until this release is complete.
-self.addEventListener('install',e=>e.waitUntil((async()=>{
- const cache=await caches.open(version);
- await Promise.all([...files.values()].map(async key=>cache.put(key,await download(key))));
- await self.skipWaiting()
-})()));
-self.addEventListener('activate',e=>e.waitUntil((async()=>{
- for(const k of await caches.keys())if(k.startsWith('vault-pov-')&&k!==version)await caches.delete(k);
- await self.clients.claim()
-})()));
-let repair=null;
-async function verify(){
- const cache=await caches.open(version);
- const saved=new Set((await cache.keys()).map(r=>r.url));
- const missing=[...files.values()].filter(k=>!saved.has(k));
- await Promise.all(missing.map(async k=>cache.put(k,await download(k))));
- return version
-}
-self.addEventListener('message',e=>{
- if(e.data!=='check-vault'||!e.ports[0])return;
- if(!repair)repair=verify().finally(()=>{repair=null});
- e.waitUntil(repair.then(v=>e.ports[0].postMessage(v),()=>e.ports[0].postMessage(false)))
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (request.mode === 'navigate') {
+    if (!starts.has(url.pathname)) return;
+    // Forward the browser's original request, including its query, to Pages.
+    // Offline, relative imports must still resolve under the old address.
+    event.respondWith(fetch(request, {cache: "no-store"}).catch(async () => {
+      const old = await legacy();
+      if (!old) return Response.error();
+      return url.pathname.startsWith(home + 'update') ?
+        Response.redirect(new URL(home + url.search, url), 302) : old.page;
+    }));
+    return;
+  }
+  if (!url.pathname.startsWith(home) && !url.pathname.startsWith('/assets/brand/icons/')) return;
+  event.respondWith((async () => {
+    const old = await legacy();
+    return (old && await old.cache.match(request)) || fetch(request);
+  })());
 });
-self.addEventListener('fetch',e=>{
- const u=new URL(e.request.url);
- if(e.request.method!=='GET'||u.origin!==self.location.origin)return;
- // An update bookmark should still open the installed copy in a gym with no Wi-Fi.
- if(e.request.mode==='navigate'&&[url('./update').pathname,url('./update.html').pathname].includes(u.pathname)){
-   e.respondWith(fetch(e.request).then(r=>r.ok?r:Response.redirect(home,302),()=>Response.redirect(home,302)));
-   return
- }
- const key=files.get(u.pathname)||(u.pathname===url('./index.html').pathname?home:null);
- if(!key)return;
- e.respondWith((async()=>{
-   const cache=await caches.open(version);
-   const saved=await cache.match(key);
-   if(saved)return saved;
-   const response=await download(key);
-   try{await cache.put(key,response.clone())}catch{}
-   return response
- })())
+self.addEventListener('message', event => {
+  if (event.data !== 'check-vault' || !event.ports[0]) return;
+  event.waitUntil((async () => {
+    const old = await legacy();
+    // Build 16 checks all 24 shell entries before reporting offline readiness.
+    const complete = old && (await old.cache.keys()).length >= 24;
+    event.ports[0].postMessage(complete ? old.name : false);
+  })());
 });

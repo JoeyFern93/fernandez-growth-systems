@@ -27,3 +27,14 @@
 /replay-studio/css/* /replay/css/:splat 301
 /replay-studio/icons/* /replay/icons/:splat 301
 /replay-studio/js/* /replay/js/:splat 301
+
+# Preserve old shortcuts and leave the original worker address intact.
+/tools/vault /vault/ 301
+/tools/vault/ /vault/ 301
+/tools/vault/index.html /vault/ 301
+/tools/vault/index /vault/ 301
+/tools/vault/update /vault/update 301
+/tools/vault/update/ /vault/update 301
+/tools/vault/update.html /vault/update 301
+/tools/vault/app.webmanifest /vault/app.webmanifest 200
+/tools/vault/mark.svg /vault/mark.svg 200

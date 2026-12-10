@@ -21,9 +21,10 @@ export function scoreBook(){
  }
  return {mark,result}
 }
-export const preview=id=>'Difficulty '+fmt(difficulty[id])+' + up to 10.00 for inputs. Maximum '+fmt(100+difficulty[id])+'.';
+export const preview=id=>id>=4?"Coach preview · Unscored.":'Difficulty '+fmt(difficulty[id])+' + up to 10.00 for inputs. Maximum '+fmt(100+difficulty[id])+'.';
 export function report(book,opts,whole,assisted){
  if(!opts.scoring)return '';
+ if(opts.id>=4)return '<p class="note">Coach preview · Unscored. Review the sequence with your coach.</p>';
  if(!whole||assisted)return '<p class="note unscored">'+(!whole?'Section practice':'Assisted rep')+' · Unscored. Complete a full rep without using Assist for a score.</p>';
  const {list,e,d,total}=book.result(opts.id);
  const detail=list.map(r=>'<div class="point"><span>'+r.title+'</span><strong>'+(r.loss?'−'+fmt(r.loss):'✓')+'</strong></div>'+
@@ -38,17 +39,21 @@ const facts=[
  ['A handspring has no entry turn.','Both flights stay untwisted.','The front handspring travels over the table without a turn onto or off it.'],
  ['The half turn happens on entry.','There is no twist off the table.','The gymnast turns 180° on the way onto the table. The second flight adds no twist.'],
  ['Half-on means 180° onto the table.','A half twist off adds 180°.','The entry and exit are separate half turns. The exit can turn either way.'],
- ['Half-on means 180° onto the table.','A full twist off adds 360°.','One full twist returns to the same heading the gymnast had after the half-on.']
+ ['Half-on means 180° onto the table.','A full twist off adds 360°.','One full twist returns to the same heading the gymnast had after the half-on.'],
+ ['Quarter turn onto the table.','Repulsion to feet, without a salto.','This Tsuk entry drill stops short of the backward salto.'],
+ ['Forward board contact precedes the turn.','Backward salto in tuck.','The turn comes before table repulsion. This preview adds a tucked backward salto.'],
+ ['Hands on the mat before the board.','Repulsion to feet, without a salto.','Round-off to backward board contact, then a back handspring onto the table.'],
+ ['The round-off comes before the board.','Backward salto in tuck.','The avatar performs a round-off, back handspring onto the table and tucked backward salto off.']
 ];
 export function tip(id,phase){
  const [entry,exit]=facts[id];
  return ({
    signal:entry,salute:entry,run:'The run builds forward speed.',circle:'Both feet meet the board.',board:'First flight ends at hand contact.',
    contact:id?entry:'First flight ends at hand contact.',block:'Both hands push off the table.',flight:exit,
-   stick:'Landing ends the second flight.',turn:id===1||id===3?'You finish facing the runway.':'You finish facing down the mat.',
+   stick:'Landing ends the second flight.',round:entry,turn:id===1||id===3||id>=4?'You finish facing the runway.':'You finish facing down the mat.',
    finish:'The salute follows the landing.'
  })[phase]||''
 }
 export function review(id){
- return '<details class="lesson"><summary>About this vault</summary><p>'+facts[id][2]+'</p><p>First flight runs from board takeoff to hand contact. Support lasts while the hands are on the table. Second flight runs from release to landing.</p><p>Source · FIG Women’s Artistic Gymnastics, 2025–28, Section 10 and Group 1.</p></details>'
+ return '<details class="lesson"><summary>About this vault</summary><p>'+facts[id][2]+'</p><p>First flight runs from board takeoff to hand contact. Support lasts while the hands are on the table. Second flight runs from release to landing.</p><p>Source · FIG Women’s Artistic Gymnastics, 2025–28, Section 10. Confirm preview timing and hand placement with your coach.</p></details>'
 }

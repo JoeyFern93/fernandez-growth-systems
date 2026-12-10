@@ -1,0 +1,18 @@
+{
+  "name": "Floor POV · Gymnastics rehearsal",
+  "short_name": "Floor POV",
+  "id": "/floor/",
+  "start_url": "/floor/",
+  "scope": "/floor/",
+  "display": "standalone",
+  "background_color": "#081d2f",
+  "theme_color": "#081d2f",
+  "icons": [
+    {
+      "src": "/pov-assets/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

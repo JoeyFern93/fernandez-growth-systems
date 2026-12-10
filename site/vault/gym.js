@@ -41,7 +41,14 @@ function hall(){
  for(let i=0;i<5;i++)b(0,.112+.014*i,15.90+.22*i,.54,.11+.017*i,.07,0x53636c);
  b(0,.198,16.35,.70,.083,1.15,0xe44937,-8);b(0,.247,16.35,.69,.013,.11,0xfff1d1,-8);
  let arm=[];box(arm,[0,.4,0],[.17,.83,.18],0x193951);box(arm,[0,.89,0],[.19,.24,.18],0xcb8f6b);box(arm,[0,1.18,0],[.70,.59,.074],0x3aeac2);
- return [g,arm]
+ const pads=[];
+ box(pads,[0,.052,14.91],[1.16,.06,1.58],0x238d94);
+ for(const i of [-1,1]){
+   box(pads,[i*.52,.13,16.35],[.30,.26,1.25],0x1a567b);
+   box(pads,[i*.54,.086,14.91],[.025,.006,1.5],0x89e9dc)
+ }
+ box(pads,[0,.13,17.11],[1.35,.26,.27],0x1a567b);
+ return [g,arm,pads]
 }
 function decode(buf){
  let d=new DataView(buf),offset=0,out=[];
@@ -75,7 +82,16 @@ export function map(canvas,s){
  c.strokeStyle='#fca779';c.lineWidth=3;c.stroke();c.fillStyle='#bed6e1';c.textAlign='center';c.font='bold 21px system-ui';c.fillText('RUNWAY',150,271);
  for(let i of [-1,1]){let {p,yaw}=contact(s,i);handIcon(c,150+255*p[0],134-250*(p[2]-18.61),98,i,yaw,i<0?'#55f1d0':'#ffcd69','#06253b')}
 }
-export async function makeGym(canvas){
+export async function makeGym(display){
+ // A WebKit WebGL layer can stay transparent under the HUD, even with
+ // valid pixels. Present each rendered frame in the same 2D layer as the UI.
+ const webkit=/AppleWebKit/.test(navigator.userAgent)&&!/(Chrome|Chromium|Edg)\//.test(navigator.userAgent);
+ const present2D=webkit?display.getContext('2d',{alpha:false}):null;
+ const canvas=present2D?document.createElement('canvas'):display;
+ if(present2D){
+   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();display.dispatchEvent(new Event('webglcontextlost'))});
+   canvas.addEventListener('webglcontextrestored',()=>display.dispatchEvent(new Event('webglcontextrestored')))
+ }
  const gl=canvas.getContext('webgl',{antialias:true,alpha:false});
  if(!gl)throw Error('3D graphics are unavailable. Open in Safari or Chrome with WebGL enabled.');
  const prog=gl.createProgram();
@@ -94,20 +110,25 @@ export async function makeGym(canvas){
  function draw(i,o,m=I){let [b,count]=models[i];gl.bindBuffer(gl.ARRAY_BUFFER,b);atts.forEach((a,k)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,12*k)});gl.uniform3fv(un.org,o);gl.uniformMatrix3fv(un.model,false,m.flat());gl.drawArrays(gl.TRIANGLES,0,count)}
  function limb(i,a,b){let z=sub(b,a),x=norm(cross(Math.abs(norm(z)[1])>.96?[0,0,1]:up,z));draw(i,a,[x,norm(cross(z,x)),z])}
  return function render(v,s,w,h){
-   let dpr=Math.min(2,devicePixelRatio||1,1750/Math.max(w,h));
+   let dpr=Math.min(present2D?1.6:2,devicePixelRatio||1,(present2D?1450:1750)/Math.max(w,h));
    if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
    let cam=basis(v.yaw-v.twist,v.pitch,v.twist),eye=[0,1.58+v.lift,v.z],lens=Math.min(h*.87,w*.77)*(1-.08*v.plant);
    let project=p=>{let q=cam.map(k=>dot(k,sub(p,eye)));return [w*.5+lens*q[0]/q[2],h*.5-lens*q[1]/q[2]]};
    gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform3fv(un.eye,eye);gl.uniformMatrix3fv(un.cam,false,cam.flat());gl.uniform2f(un.lens,lens*2/w,lens*2/h);
-   draw(8,origin);draw(0,[0,0,18.55]);let wave=-2.72+2.5*v.arm;
+   draw(8,origin);if(s.id>=6)draw(10,origin);draw(0,[0,0,18.55]);let wave=-2.72+2.5*v.arm;
    draw(9,[-3.6,1.49,21.71],[[cos(wave),-sin(wave),0],[sin(wave),cos(wave),0],[0,0,1]]);
    let targets=[];
    for(let i of [-1,1]){
-    let t=contact(s,i),p=t.p,a=t.yaw*rad,pt=project(p),end=project(add(p,[.11*sin(a),0,.11*cos(a)]));
+    let t=v.mat?{p:[.231*i,.09,14.95-.074*i*s.turn],yaw:(i===s.turn?90:12)*s.turn}:contact(s,i),p=t.p,a=t.yaw*rad,pt=project(p),end=project(add(p,[.11*sin(a),0,.11*cos(a)]));
     let hit=v.hits[i<0?0:1];targets.push({x:pt[0],y:pt[1],angle:atan(end,pt),side:i});
     const salute=v.lifts?v.lifts[i<0?0:1]:v.saluteSide===0||v.saluteSide===i?v.salute:0;
     let b=i<0?0:1,arm=v.run,stroke=v.stroke*i,elbow=[.27*i,-.46,.09],pos=[.195*i,-.17+.34*salute,.485];
     let m=basis(i*(-11),-32-20*salute);
+    if(v.tuck){
+      pos=lerp(pos,[i*.164,-.31,.31],v.tuck);
+      elbow=lerp(elbow,[i*.269,-.32,.125],v.tuck);
+      m=basis(-i*18,-32+62*v.tuck)
+    }
     if(v.wrap||v.open){
       // Bring the forearms across the chest at staggered heights, then reopen.
       const height=i*s.dir,wrap=v.wrap;
@@ -141,6 +162,10 @@ export async function makeGym(canvas){
       joint=lerp(joint,lerp(shoulder,wrist,.302/.587),v.stick)
     }
     limb(5,shoulder,joint);limb(6+b,joint,wrist);draw(1+b+(arm>.6&&v.circle<0||v.wrap>.6?2:0),center,matrix)
+   }
+   if(present2D){
+     if(display.width!==canvas.width||display.height!==canvas.height){display.width=canvas.width;display.height=canvas.height}
+     present2D.drawImage(canvas,0,0)
    }
    return targets
  }

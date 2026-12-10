@@ -2,10 +2,10 @@
 const unit=x=>Math.min(1,Math.max(0,x));
 const ease=x=>unit(x)**2*(3-2*unit(x));
 export const mark=15, leadMark=9;
-export const flightSeconds=id=>[1.62,1.74,1.92,2.06][id];
-export const boardSeconds=id=>[1.34,1.48,1.51,1.56][id];
+export const flightSeconds=id=>[1.62,1.74,1.92,2.06,1.84,3.24,1.84,3.24][id];
+export const boardSeconds=id=>[1.34,1.48,1.51,1.56,1.62,1.62,2.58,2.58][id];
 export function flightAt(clock,id,dir){
- const u=unit(clock/flightSeconds(id)),amount=[0,0,180,360][id];
+ const u=unit(clock/flightSeconds(id)),amount=[0,0,180,360,0,0,0,0][id];
  return {u,spin:amount*dir*ease((u-.04)/.87)}
 }
 // Move into the marker from the speed earned by alternating pumps. A cubic

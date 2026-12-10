@@ -1,14 +1,14 @@
-import {scoreBook,report,preview,tip,review} from './score.js?build=14';
+import {scoreBook,report,preview,tip,review} from './score.js?build=21';
 import {wrapGuide,wrapCheck,drawWrap} from './wrap.js?build=16';
-import {mark,leadMark,flightAt,flightSeconds,boardSeconds,runIn,joinBoard} from './motion.js?build=10';
-import {makeGym,contact,handIcon,map,clamp,ease,mix} from './gym.js?build=11';
-import {judgeDraw,loaded} from './judge.js?build=11';
+import {mark,leadMark,flightAt,flightSeconds,boardSeconds,runIn,joinBoard} from './motion.js?build=21';
+import {makeGym,contact,handIcon,map,clamp,ease,mix} from './gym.js?build=21';
+import {judgeDraw,loaded} from './judge.js?build=21';
 const $=id=>document.getElementById(id), stage=$('stage'), hud=$('guide'), ctx=hud.getContext('2d'), modal=$('sheet'), body=$('sheetBody'), pads=$('pads'),action=$('action');
-const vaults=['Front Handspring','Half-On / No Twist Off','Half-On / Half Twist Off','Half-On / Full Twist Off'];
+const vaults=['Front Handspring','Half-On / No Twist Off','Half-On / Half Twist Off','Half-On / Full Twist Off','Tsuk · Entry drill','Tucked Tsukahara','Yurchenko · Entry drill','Tucked Yurchenko'];
 const patterns=['Both toward the runway','Both sideways · 90°','One sideways, one back · T'];
-const names={ready:'Coach preview',signal:'Judge signal',salute:'Return salute',run:'Approach',circle:'Hurdle',board:'Board & reach',contact:'Table contact',block:'Block',flight:'Flight',stick:'Stick the landing',turn:'Find a judge',finish:'Final salute',done:'Rep complete'};
+const names={roundIn:'Round-off entry',round:'Round-off hands',ready:'Coach preview',signal:'Judge signal',salute:'Return salute',run:'Approach',circle:'Hurdle',board:'Board & reach',contact:'Table contact',block:'Block',flight:'Flight',stick:'Stick the landing',turn:'Find a judge',finish:'Final salute',done:'Rep complete'};
 const order=['signal','salute','run','circle','board','contact','block','flight','stick','turn','finish'];
-const opts={easy:true,scoring:false,tips:false,id:0,grip:0,turn:1,dir:1,judge:-1,tight:true,buttons:true,twistRate:.2,runWindow:3,landWindow:3,full:false,assist:false,speed:1,level:0};
+const opts={easy:true,scoring:false,tips:false,id:0,grip:0,turn:1,dir:1,judge:-1,tight:true,buttons:true,twistRate:.2,runWindow:3,landWindow:3,full:true,assist:false,speed:1,level:0};
 try{const saved=JSON.parse(localStorage.getItem('vault.pov.settings')||'{}');for(const k of ['full','speed','assist','level','dir','judge','buttons','tight','easy','scoring','tips','twistRate','runWindow','landWindow'])if(typeof saved[k]===typeof opts[k])opts[k]=saved[k]}catch{}
 let gym,W=0,H=0,phase='ready',age=0,distance=0,speed=0,lastBeat=-10,lastSide=0,beats=0,paused=false,miss=false,misses=0,assisted=false,angle=0,desk=0,aim=0,timer=0,offset=0,startAt='signal',frozen=false,installed=false,promptInstall,feedback='',timeTip=0,accepted=[false,false],points=[],fingers=new Map(),discard=new Set(),pairStart=-5,contactAt=[0,0],blockTime=0,wrapTime=0,stuck=0,drawn=false;
 const rates=[[.125,'⅛ speed'],[.2,'⅕ speed'],[.35,'0.35×'],[.5,'½ speed'],[1,'Normal']];
@@ -18,7 +18,7 @@ if(![0,2,3,5].includes(opts.landWindow))opts.landWindow=3;
 let saluteSide=1,initialSide=0,landingCue=false,holdStart=0,holdAt=null,landError=null,assistHold=false;
 const touchTime=()=>flightSeconds(opts.id);
 const timeLeft=()=>Math.max(0,(touchTime()-flightClock)/descentRate());
-const descentRate=()=>opts.landWindow?Math.min(off()?opts.twistRate:opts.speed,.30*touchTime()/opts.landWindow):(off()?opts.twistRate:opts.speed);
+const descentRate=()=>holdAt!==null&&holding()?Math.max(.88,opts.speed):opts.landWindow?Math.min(off()?opts.twistRate:opts.speed,.30*touchTime()/opts.landWindow):(off()?opts.twistRate:opts.speed);
 const holding=()=>assistHold||fingers.size===(mouse?1:2);
 const strokeLimit=()=>Math.min(52,Math.max(19,Math.min(H*.11,W*.095)));
 const diagonal=()=>off()?(opts.dir<0?'↖':'↗'):'↑';
@@ -29,8 +29,10 @@ const wrapHint=()=> opts.easy?'Push up and a little inward. Leave a gap.':'Slide
 let flightClock=0,expanded=false,incoming=0,lead=null,cadence=0,arcMotion=0;
 const windowTime=()=>opts.level?Math.min(opts.runWindow,opts.level):opts.runWindow;
 const rateLabel=()=>opts.twistRate+'×';
-const half=()=>opts.id!==0,off=()=>[0,0,180,360][opts.id],entry=()=>half()?(opts.grip?90:180)*opts.turn:0,landing=()=>[0,180,0,180][opts.id],progress=()=>order;
-const help={signal:'Watch the judge on the left raise the green paddle.',salute:'Swipe up on either side to salute with one arm.',run:'Tap left and right in turn to run.',circle:'Trace a circle with each finger at the same time.',board:'Arms by the head. Reach toward the table.',contact:'Place both fingers on the prints and slide up together.',block:'Push up from both prints.',flight:'Spot the mat. Bring both arms forward.',stick:'Arms straight forward at chest height. Hold both sides.',turn:'Tap the side you want to turn toward.',finish:'Swipe up with both fingers together, one on each side.',ready:'Stay in one spot. Tap the vault name to change it.',done:'Both salutes complete.'};
+const half=()=>opts.id!==0,off=()=>[0,0,180,360][opts.id]||0,entry=()=>half()?(opts.grip?90:180)*opts.turn:0,landing=()=>[0,180,0,180,180,180,180,180][opts.id],progress=()=>opts.id>=6?[...order.slice(0,4),'roundIn','round',...order.slice(4)]:order;
+const tuck=()=>opts.id===5||opts.id===7;
+const roundStart=()=>opts.id>=6;
+const help={roundIn:'Follow the approach to the hand mat.',round:'Tap both prints on the mat before the board.',signal:'Watch the judge on the left raise the green paddle.',salute:'Swipe up on either side to salute with one arm.',run:'Tap left and right in turn to run.',circle:'Trace a circle with each finger at the same time.',board:'Arms by the head. Reach toward the table.',contact:'Place both fingers on the prints and slide up together.',block:'Push up from both prints.',flight:'Spot the mat. Bring both arms forward.',stick:'Arms straight forward at chest height. Hold both sides.',turn:'Tap the side you want to turn toward.',finish:'Swipe up with both fingers together, one on each side.',ready:'Stay in one spot. Tap the vault name to change it.',done:'Both salutes complete.'};
 // One real mouse pointer drives both arms. Touch still needs two independent pointers.
 let mouse=matchMedia('(pointer: fine)').matches;
 const used=new Set();
@@ -103,6 +105,10 @@ function labels(){
  $('badge').textContent=(opts.full?'Body view':'Stable view')+' · '+(mouse?'Mouse': 'Touch')+(opts.assist?' · Assist':'');
  const cues=mouse?mouseHelp:help;
  $('hint').textContent=mouse&&phase==='run'?runHint():cues[phase]||help[phase];
+ if(phase==='round')$('hint').textContent=mouse?'Click each print on the hand mat.':'Tap both mat prints, together or one at a time.';
+ if(phase==='board'&&roundStart())$('hint').textContent='Backward board contact. Watch for the table.';
+ if(phase==='board'&&[4,5].includes(opts.id))$('hint').textContent='Forward board contact. Turn toward the table.';
+ if(phase==='flight'&&tuck())$('hint').textContent='Backward tuck. Spot the mat as the gymnast opens.';
  if(phase==='flight'&&off())$('hint').textContent='Follow the turn. Get ready to reach forward as the mat comes into view.';
  if(phase==='contact'||phase==='block'){
    const push=off()?'up and '+(opts.dir<0?'left':'right')+' '+diagonal():'up ↑';
@@ -120,7 +126,7 @@ function labels(){
  pads.hidden=!pad;Array.from(pads.children).forEach((el,i)=>el.lastElementChild.textContent=pad?.[i]||'');
  if(landingCue&&phase==='flight')landingLabels();
  if(phase==='stick'&&opts.landWindow)$('hint').textContent=holdAt!==null?'Keep holding through touchdown.':mouse?'Press the left button now.':'Press both sides now.';
- let can=opts.assist&&(phase==='flight'&&landingCue||['salute','circle','contact','block','stick','finish','run'].includes(phase));
+ let can=opts.assist&&(phase==='flight'&&landingCue||['salute','circle','round','contact','block','stick','finish','run'].includes(phase));
  action.hidden=!can&&phase!=='ready'&&phase!=='done';
  action.textContent=phase==='ready'?(half()?'Choose hands':'Start rep'):phase==='done'?'Repeat':phase==='run'?'Pump':landingCue?'Hold':'Assist';
  $('pause').disabled=['ready','done'].includes(phase);$('pause').style.opacity=$('pause').disabled?.45:1;
@@ -138,6 +144,13 @@ function select(k,title,items,value=opts[k]){
 }
 const directions=[[1,'Right'],[-1,'Left']];
 function choose(p,selection=opts){
+ if(selection.id>=4){
+   const ro=selection.id>=6,salto=selection.id===5||selection.id===7;
+   show('<small>Coach preview</small><h2>'+vaults[selection.id]+'</h2><p>'+(ro?'Trace the circle, tap both prints on the hand mat, then come onto the board backward. Watch the back handspring to the table.':'Approach the board facing forward. The gymnast turns a quarter turn to the table.')+'</p>'+select('turn',ro?'Round-off direction':'Turn onto table',directions,selection.turn)+'<p class="note">'+(salto?'Advanced preview · Backward salto in tuck.':'Entry and repulsion drill · No salto.')+' Hand placement and timing are for coach review.</p><div class="foot">'+btn('back','Back')+btn('startEntry','Start',true)+'</div>');
+   $('back').onclick=()=>settings(selection.id,{...selection,part:p});
+   $('startEntry').onclick=()=>{Object.assign(opts,selection,{turn:+$('set-turn').value,grip:ro?0:1});store();displayJudge();begin(p,false)};
+   return
+ }
  const twistDegrees=[0,0,180,360][selection.id];
  let direction=selection.turn,spin=selection.dir;
  const twist=twistDegrees?'<div class="row twist"><span>Twist off · '+twistDegrees+'°</span><div role="group" aria-label="Twist off direction"><button type="button" data-spin="-1">← Left</button><button type="button" data-spin="1">Right →</button></div></div>':'';
@@ -167,7 +180,7 @@ function settings(id=opts.id,draft=null){
    row('judge','Judge view',[[-1,'Left judge'],[1,'Right judge'],[0,'Off']]);
  show('<div class="setup"><small>Vault POV</small><h2>Choose a vault</h2><div class="vaults">'+vaults.map((v,i)=>'<button type="button" data-vault="'+i+'" aria-pressed="'+(id===i)+'">'+v+'</button>').join('')+'</div><p id="placement" class="note"></p>'+primary+switches+
    '<details id="timing"><summary>Timing and playback</summary>'+timing+'</details><details id="controls"><summary>Controls and judge view</summary>'+controls+'</details>'+
-   '<div class="links">'+btn('how','Control guide')+'<a href="/tools">FGS Tools</a></div><p class="note">Stay still. Full rotation may cause discomfort.</p>'+
+   '<div class="links">'+btn('how','Control guide')+'</div><p class="note">Stay still. Full rotation may cause discomfort.</p>'+
    '<div class="foot launch">'+btn('back','Cancel')+btn('play','Start rep',true)+'</div></div>');
  function info(){
    const scored=$('set-scoring').checked,full=$('set-part').value==='signal';
@@ -178,8 +191,8 @@ function settings(id=opts.id,draft=null){
  function pick(i){
    temp.id=i;info();
    body.querySelectorAll('[data-vault]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.vault===i));
-   $('placement').textContent=i>=2?'Next, choose your entry, twist direction and hand placement.':i?'Next, choose your entry and hand placement.':'Point both hands toward the landing mat.';
-   $('play').textContent=i?'Choose hands':'Start rep'
+   $('placement').textContent=i>=4?(i%2?'Advanced · Backward tuck after table repulsion.':'Coach preview · Entry and repulsion without a salto.'):i>=2?'Next, choose your entry, twist direction and hand placement.':i?'Next, choose your entry and hand placement.':'Point both hands toward the landing mat.';
+   $('play').textContent=i>=4?'Choose direction':i?'Choose hands':'Start rep'
  }
  function read(){
    for(const k of ['full','speed','level','assist','judge','buttons','tight','easy','scoring','tips','twistRate','runWindow','landWindow'])temp[k]=['scoring','tips'].includes(k)?$('set-'+k).checked:JSON.parse($('set-'+k).value);
@@ -192,11 +205,25 @@ function settings(id=opts.id,draft=null){
    else{Object.assign(opts,values);displayJudge();store();begin(part,false)}
  };
  $('back').onclick=()=>miss?stop(true):close();
- $('how').onclick=()=>{menuDraft=read();instructions(false)}
+ $('how').onclick=()=>{menuDraft=read();instructions()}
 }
-function instructions(install=true){
- show('<small>Vault POV</small><h2>'+(install?'Add to Home Screen':'Control guide')+'</h2>'+(install?'<p><b>iPhone or iPad</b> · Open this page in Safari. Tap Share, then Add to Home Screen. Choose Open as Web App if shown, then Add.</p><p class="note"><b>Android</b> · Use the Chrome menu and choose Install app or Add to Home screen.</p><p class="note" id="offline">'+(offlineDetail())+'</p>':'')+'<p><b>Moving hurdle</b> · Keep running until Circle now. Trace while the runway moves. The countdown shows time to the marker. With No timer, a missed circle waits there. Choose Pause at marker for the original drill.</p><p><b>Twists</b> · The turn starts at one-fifth speed by default. Use the speed button during flight to change it. Expand the turning POV for a rotating view or keep the stable camera and watch the window.</p><p>Click or tap the judge label to switch views. Choose Off in the vault menu to hide it.</p><h3>Optional scoring and tips</h3><p>Switch on Scoring for a full rep. The selected vault sets the FIG difficulty value. Input execution starts at 10.00. A missed input costs 0.10, a broken push or hold costs 0.30, and a stage timeout costs 0.50. Deductions stop at 1.00 per stage. Response time changes the time available, while playback and camera choices leave the point values alone. Early holds count. Drills and assisted reps stay unscored. The result is for the game only.</p><p>Switch on Tips for short facts about each phase. Read the vault notes again in the recap.</p><h3>Salutes</h3><p>Once the judge signals, swipe or drag up on either side. After sticking, turn toward either judge. Swipe up with both fingers, one on each side. A single mouse drag raises both arms for the final salute.</p><h3>Approach</h3><p>Alternate taps or mouse buttons. On a trackpad select Click opposite sides. Trace both rings with two fingers, or draw one loop with the mouse.</p><h3>Table</h3><p>Start with one finger on each print. For a straight block, slide both up. For a twist, slide both fingers up and slightly inward. A small squeeze counts. Leave space between your fingers. The dots only show the direction. Easy accepts a short stroke. Choose Precise under Touch block for a longer push and tighter wrap. Lift and replant on both prints to retry. You can choose Parallel swipe under Controls and judge view. With a mouse, click one print and drag from the second toward the arrow. These are rehearsal controls.</p><h3>Stick</h3><p>The circles are active as soon as they appear. Press both sides or hold the left mouse button. A check shows each press. The rings shrink toward touchdown. Keep holding until you see Stuck. The arms open and reach forward as the feet come down. Pick Untimed hold to practice after landing.</p><p>Choose Allow assist to practice with a single finger. Assisted actions are marked in the recap.</p><div class="foot">'+btn('back','Done',true)+(promptInstall?btn('add','Install app'):'')+'</div>');
- $('back').onclick=()=>install?close():settings(menuDraft.id,menuDraft);if($('add'))$('add').onclick=()=>{promptInstall.prompt();promptInstall=null}
+function instructions(){
+ show('<small>Vault POV</small><h2>Control guide</h2><p><b>Moving hurdle</b> · Keep running until Circle now. Trace while the runway moves. The countdown shows time to the marker. With No timer, a missed circle waits there. Choose Pause at marker for the original drill.</p><p><b>Twists</b> · The turn starts at one-fifth speed by default. Use the speed button during flight to change it. Expand the turning POV for a rotating view or keep the stable camera and watch the window.</p><p>Click or tap the judge label to switch views. Choose Off in the vault menu to hide it.</p><h3>Optional scoring and tips</h3><p>Switch on Scoring for a full rep. The selected vault sets the FIG difficulty value. Input execution starts at 10.00. A missed input costs 0.10, a broken push or hold costs 0.30, and a stage timeout costs 0.50. Deductions stop at 1.00 per stage. Response time changes the time available, while playback and camera choices leave the point values alone. Early holds count. Drills and assisted reps stay unscored. The result is for the game only.</p><p>Switch on Tips for short facts about each phase. Read the vault notes again in the recap.</p><h3>Salutes</h3><p>Once the judge signals, swipe or drag up on either side. After sticking, turn toward either judge. Swipe up with both fingers, one on each side. A single mouse drag raises both arms for the final salute.</p><h3>Approach</h3><p>Alternate taps or mouse buttons. On a trackpad select Click opposite sides. Trace both rings with two fingers, or draw one loop with the mouse.</p><h3>Table</h3><p>Start with one finger on each print. For a straight block, slide both up. For a twist, slide both fingers up and slightly inward. A small squeeze counts. Leave space between your fingers. The dots only show the direction. Easy accepts a short stroke. Choose Precise under Touch block for a longer push and tighter wrap. Lift and replant on both prints to retry. You can choose Parallel swipe under Controls and judge view. With a mouse, click one print and drag from the second toward the arrow. These are rehearsal controls.</p><h3>Stick</h3><p>The circles are active as soon as they appear. Press both sides or hold the left mouse button. A check shows each press. The rings shrink toward touchdown. Keep holding until you see Stuck. The arms open and reach forward as the feet come down. Pick Untimed hold to practice after landing.</p><p>Choose Allow assist to practice with a single finger. Assisted actions are marked in the recap.</p><div class="foot">'+btn('back','Done',true)+'</div>');
+ $('back').onclick=()=>settings(menuDraft.id,menuDraft)
+}
+async function addToHome(){
+ if(promptInstall){
+   const offer=promptInstall;
+   promptInstall=null;
+   try {await offer.prompt();if((await offer.userChoice)?.outcome==='accepted')return} catch {}
+ }
+ const help=installed||matchMedia('(display-mode: standalone)').matches||navigator.standalone ?
+   '<p>Vault POV is already open as an app or installed on this device.</p>' :
+   '<p><b>iPhone or iPad</b> Open in Safari. Tap Share, then View More if needed. Choose Add to Home Screen, leave Open as Web App on and tap Add. Open the icon online once and wait for Ready offline.</p>'+
+   '<p><b>Android</b> Open the Chrome menu and choose Install app or Add to Home screen. Confirm the installation.</p>'+
+   '<p><b>Computer</b> Choose Install in Chrome or Edge, or File and Add to Dock in Safari. If unavailable, bookmark this page.</p>';
+ show('<small>Vault POV</small><h2>Add to Home Screen</h2>'+help+'<p class="note" id="offline">'+offlineDetail()+'</p><div class="foot">'+btn('back','Done',true)+'</div>');
+ $('back').onclick=close
 }
 function stop(failed=false){
  if(phase==='ready'||phase==='done')return;
@@ -210,6 +237,7 @@ function summary(){
  const lines=[];
  if(whole)lines.push(sideText(initialSide)+' arm at start',beats+' alternating beats');
  if(circleAt!==null)lines.push(circleAt>0?'Circle finished with '+circleAt.toFixed(1)+' s left':'Circle finished at the marker');
+ if(roundStart()&&!landingOnly&&startAt!=='contact')lines.push('Round-off hands before board');
  if(!landingOnly)lines.push(half()?sideText(opts.turn)+' entry · '+patterns[opts.grip]:'Hands toward the mat');
  if(blockTime)lines.push('Block '+(wrapTime?'and twist ':'')+blockTime.toFixed(2)+' s after contact');
  if(wrappedByTouch)lines.push('Two-finger wrap detected');
@@ -238,8 +266,9 @@ function pass(){
    const now=runIn(age,windowTime(),incoming);
    circleAt=Math.max(0,windowTime()-age);if(windowTime()&&age>windowTime())deduct('Circle finished after the marker',3);
    lead=joinBoard(now.z,now.speed,opts.speed,opts.id);
-   go('board')
+   go(roundStart()?'roundIn':'board')
  }
+ else if(phase==='round'){lead={duration:0};go('board')}
  else if(phase==='contact'){go('block')}
  else if(phase==='block'){blockTime=Math.max(.01,age);wrapTime=off()?blockTime:0;go('flight')}
  else if(phase==='stick'){if(landError>0)deduct('Hold began after touchdown');impactAge=age;go('turn');say('Stuck! Release, then choose a judge.')}
@@ -274,8 +303,13 @@ action.onclick=()=>{if(phase==='ready'||phase==='done')begin(phase==='done'?star
  if(phase==='stick'&&age<.44){say('Let the feet settle first');return}
  assisted=true;if(phase==='run')beat(lastSide===-1?1:-1);else pass()
 }};
-$('install').onclick=()=>instructions();$('menu').onclick=()=>settings();$('pause').onclick=()=>stop();$('restart').onclick=()=>begin(startAt);
+// Keep a timed drill from advancing while the share code is visible.
+const shareButton=document.querySelector('[data-share-tool]');
+shareButton.addEventListener('toolshareopen',()=>{paused=true;clear()});
+shareButton.addEventListener('toolshareclose',()=>{paused=false;clear()});
+$('install').onclick=addToHome;$('menu').onclick=()=>settings();$('pause').onclick=()=>stop();$('restart').onclick=()=>begin(startAt);
 modal.addEventListener('cancel',e=>{e.preventDefault();if(miss)stop(true);else close()});
+addEventListener('appinstalled',()=>{installed=true;promptInstall=null});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstall=e});
 addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)stop()});addEventListener('pagehide',()=>{if(!paused)stop()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!paused)stop()});
@@ -335,12 +369,20 @@ function register(e){
  pointerMode(e);
  if(mouse!==(e.pointerType==='mouse'))return;
  if(mouse&&e.button!==0&&!(phase==='run'&&opts.buttons&&e.button===2))return;
- if(!['salute','run','circle','contact','block','stick','turn','finish'].includes(phase)&&!(phase==='flight'&&landingCue))return;
+ if(!['salute','run','circle','round','contact','block','stick','turn','finish'].includes(phase)&&!(phase==='flight'&&landingCue))return;
  discard.delete(e.pointerId);stage.setPointerCapture(e.pointerId);
  used.add(mouse?'mouse':'touch');
  let [x,y]=xy(e),i=x<W/2?0:1;
  if(mouse&&phase==='run'&&opts.buttons)i=e.button===2?1:0;
  if(mouse&&['circle','stick'].includes(phase))i=0;
+ if(phase==='round'){
+   if(!drawn)paint();
+   const ds=points.map(p=>Math.hypot(p.x-x,p.y-y)),near=Math.min(...ds);
+   if(near>targetRadius()){say('Find the two prints on the green mat');return}
+   accepted[ds.indexOf(near)]=true;
+   if(accepted.every(Boolean))pass();else say('Tap the other print');
+   return
+ }
  if(phase==='turn'){if(!desk){timeTip=0;feedback='';$('tip').textContent='';const side=i?1:-1;desk=(landing()===180?-1:1)*side;aim=angle+side*90;labels()}return}
  if(phase==='contact'||phase==='block'){
    if(!drawn)paint();
@@ -499,7 +541,8 @@ function advance(dt){
    const paths=[...fingers.values()].map(t=>Math.abs(t.sum)/(Math.PI*1.65));
    const traced=paths.length===(mouse?1:2)?clamp(Math.min(...paths)):0;
    arcMotion+=clamp(12*dt)*(traced-arcMotion)
- }else if(phase==='board'&&(age-lead.duration)*u>=boardSeconds(opts.id))go('contact');
+ }else if(phase==='roundIn'&&(age-lead.duration)*u>=.92)go('round');
+ else if(phase==='board'&&(age-lead.duration)*u>=boardSeconds(opts.id))go('contact');
  else if(phase==='flight'){
    const rate=off()?opts.twistRate:u;
    flightClock+=dt*(landingCue?descentRate():rate);
@@ -523,7 +566,7 @@ function advance(dt){
  }
  else if(phase==='done'&&age>=.48&&!modal.open){summary();return}
  else if(phase==='turn'&&desk&&age>=.44){angle+=Math.sign(aim-angle)*Math.min(Math.abs(aim-angle),dt*115);if(Math.abs(aim-angle)<.01)go('finish')}
- let timed=opts.level&&!(phase==='stick'&&opts.landWindow)&&['circle','contact','block','stick','salute','finish'].includes(phase);timer=timed?Math.max(0,opts.level-age):0;
+ let timed=opts.level&&!(phase==='stick'&&opts.landWindow)&&['circle','round','contact','block','stick','salute','finish'].includes(phase);timer=timed?Math.max(0,opts.level-age):0;
  if(timed&&age>=opts.level){deduct('Response window expired',5);misses++;stop(true)}
 }
 function view(full=opts.full){
@@ -540,6 +583,13 @@ function view(full=opts.full){
    v.striding=speed>.88;
    if(arcMotion>.32){v.circle=0;v.swing=.14*ease((arcMotion-.32)/.68)}
  }
+ if(roundStart()&&['run','circle'].includes(phase))v.z*=.91;
+ if(phase==='roundIn'||phase==='round'){
+   const q=phase==='round'?1:clamp((age-lead.duration)*opts.speed/.92);
+   v.mat=true;v.matU=q;v.lead=q===0&&age<lead.duration;v.striding=v.lead;v.cycle=(cadence+age*1.58)%1;v.z=q===0&&lead.duration?lead.at(age)*.91:mix(13.65,14.80,ease(q));
+   v.pitch=mix(9,82,ease(q));v.lift=-.77*ease(q);v.run=q===0?1:0;
+   v.gather=1;v.plant=ease((q-.54)/.46);v.hits=accepted.map(Number)
+ }
  if(phase==='board'){
    let u=clamp((age-lead.duration)*opts.speed/boardSeconds(opts.id)),k=clamp((u-.37)/.63),a0=ease(k);
    v.lead=age<lead.duration;
@@ -552,7 +602,17 @@ function view(full=opts.full){
    v.lift=u<.37?.16*Math.sin(Math.PI*u/.37):.33*a0+.27*Math.sin(Math.PI*k);
    v.circle=u;v.plant=ease((k-.44)/.56);
    v.pitch=9*ease((v.z-8)/7)+((c===0?84:64)-9)*a0;
-   if(full)v.yaw=a*ease((k-.24)/.76);else if(a)transition(v,0,a,ease((k-.38)/.32))
+   if(full)v.yaw=a*ease((k-.24)/.76);else if(a)transition(v,0,a,ease((k-.38)/.32));
+   v.entryU=u;
+   if(roundStart()){
+     const round=clamp(u/.47),reach=clamp((u-.47)/.53),turn=ease(round);
+     v.mat=u<.47;v.mixShot=0;v.yaw=180*opts.turn*turn;
+     v.pitch=u<.47?mix(82,0,turn):(full?-276:84)*ease(reach);
+     v.z=u<.47?mix(14.8,16.35,round):mix(16.35,18.55+c,reach);
+     v.lift=u<.47?mix(-.77,.22,turn):mix(.22,.33,ease(reach))+.39*Math.sin(Math.PI*reach);
+     v.plant=u<.47?1-ease(round/.33):ease((reach-.53)/.47);
+     v.hits=v.mat?[1,1]:[0,0];v.circle=-1;v.swing=0
+   }
  }
  if(['contact','block','flight'].includes(phase)){
    let support=phase==='flight'?ease(flightClock/.165):0;
@@ -564,6 +624,10 @@ function view(full=opts.full){
     const {u,spin}=flightAt(flightClock,opts.id,opts.dir),s=ease(u);v.flight=u;v.spin=spin;v.z=mix(v.z,22,.65*u+.35*s);
     v.lift=v.lift*(1-s)+(full?.91:.38)*Math.sin(u*Math.PI);
 
+    if(tuck()){
+      v.tuck=ease((u-.12)/.22)*(1-ease((u-.61)/.23));
+      v.lift+=.34*Math.sin(Math.PI*u);
+    }
     v.plant=1-ease(u/.105);
     v.wrap=off()?ease((u-.026)/.16)*(1-ease((u-.62)/.195)):0;
     v.open=off()?ease((u-.62)/.19)*(1-ease((u-.81)/.15)):0;
@@ -575,6 +639,7 @@ function view(full=opts.full){
       v.pitch=v.pitch*(1-ease(u/.64))+15*ease(u/.46)*(1-ease((u-.68)/.32));
       if(opts.id===2&&u>=.34)transition(v,180*opts.turn,0,ease((u-.34)/.24))
     }
+    if(full&&tuck())v.pitch-=360*ease((u-.09)/.79);
    }
  }
  if(['stick','turn','finish','done'].includes(phase)){v.z=22;v.yaw=phase==='stick'?landing():angle;v.stick=phase==='stick'?1:phase==='turn'?1-ease((age+Math.min(.2,impactAge)-.2)/.35):0;
@@ -649,7 +714,7 @@ function paint(){
    $('seconds').textContent=soon?(leadMark-distance).toFixed(1)+' m':left?left.toFixed(1)+' s':'';
    count.lastElementChild.style.transform='scaleX('+clamp(soon?(leadMark-distance)/3.2:left/windowTime())+')'
  }
- if(phase==='contact'||phase==='block'){
+ if(phase==='round'||phase==='contact'||phase==='block'){
    let r=spotRadius();
    const guide=tightWrap()?wrapGuide(points,opts.dir,r,H,opts.easy):null;
    if(guide)drawWrap(ctx,guide,points,[...fingers.values()],inks);
@@ -702,7 +767,7 @@ function paint(){
    if(phase==='circle'&&t.trace.length){ctx.beginPath();for(let [x,y] of t.trace)ctx.lineTo(x,y);ctx.strokeStyle=inks[t.i];ctx.lineWidth=3;ctx.stroke()}
    if(!trackingHold&&!['stick','block','contact'].includes(phase))ring(t.x,t.y,18,inks[t.i],1,3)
  }
- let m=phase==='run'?beats+' beats · '+distance.toFixed(1)+' m':phase==='flight'?(off()?sideText(opts.dir)+' · '+rateLabel():'No twist'):phase==='contact'?(half()?['Runway','90° sideways','T placement'][opts.grip]:'Toward mat'):phase==='ready'?'':phase==='stick'?(opts.landWindow?'Touchdown':'Hold 0.5 s'):'';
+ let m=phase==='run'?beats+' beats · '+distance.toFixed(1)+' m':phase==='flight'?(tuck()?'Backward tuck':off()?sideText(opts.dir)+' · '+rateLabel():'No twist'):phase==='contact'?(half()?['Runway','90° sideways','T placement'][opts.grip]:'Toward mat'):phase==='ready'?'':phase==='stick'?(opts.landWindow?'Touchdown':'Hold 0.5 s'):'';
  let label=m+(timer&&(!moving||age>=windowTime()||opts.level!==windowTime())?'  '+timer.toFixed(1)+' s':'');if($('metric').textContent!==label)$('metric').textContent=label
 }
 let last=performance.now();
@@ -756,10 +821,14 @@ function offlineDetail(){
  status==='unsupported'?'This browser cannot save a copy here. Open the link in a regular browser window.':
  'Keep this page open until you see Ready offline.'
 }
+// An update can install new bytes under an older script query string.
+// Check the exact worker path and let the worker verify the release and files.
+const workerURL=new URL('./sw.js', location.href);
+const vaultWorker=worker=>worker && new URL(worker.scriptURL).pathname===workerURL.pathname;
 let checkId=0;
 async function verifyOffline(){
  const api=navigator.serviceWorker,worker=api?.controller;
- if(!worker?.scriptURL.endsWith('/sw.js?build=16')||worker.state!=='activated')return;
+ if(!vaultWorker(worker)||worker.state!=='activated')return;
  const id=++checkId;
  const channel=new MessageChannel();
  const finish=ok=>{
@@ -767,7 +836,7 @@ async function verifyOffline(){
    if(checkId===id)savedState(ok?'yes':'no')
  };
  const timer=setTimeout(()=>finish(false),12000);
- channel.port1.onmessage=e=>finish(e.data==='vault-pov-20261209-16');
+ channel.port1.onmessage=e=>finish(e.data==='fgs-vault-root-20261210-21');
  try{worker.postMessage('check-vault',[channel.port2])}catch{finish(false)}
 }
 async function offline(){
@@ -777,8 +846,8 @@ async function offline(){
  try{
    // A saved launch can run with the radio off, including while an update check fails.
    let reg=await api.getRegistration('./');
-   if(!reg||!reg.active?.scriptURL.endsWith('/sw.js?build=16')){
-     reg=await api.register('./sw.js?build=16',{scope:'./',updateViaCache:'none'})
+   if(!vaultWorker(reg?.active)){
+     reg=await api.register(workerURL.href,{scope:'./',updateViaCache:'none'})
    }
    const changed=()=>{
      if(reg.installing?.state==='redundant'||(!reg.installing&&!reg.waiting&&!reg.active))savedState('no');
@@ -800,3 +869,12 @@ addEventListener('online',()=>{
 addEventListener('pageshow',e=>{if(e.persisted)verifyOffline()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verifyOffline()});
 offline();
+
+// An installed legacy worker can answer before the network sees its redirect.
+// Ask only that existing registration to check for the network-first update.
+if (navigator.serviceWorker && navigator.onLine) {
+  const oldScope = new URL('/tools/vault/', location.origin).href;
+  navigator.serviceWorker.getRegistration(oldScope).then(reg => {
+    if (reg?.scope === oldScope) return reg.update();
+  }).catch(() => {});
+}

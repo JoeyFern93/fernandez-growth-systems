@@ -291,3 +291,14 @@ form{--pad:clamp(16px,4vw,26px);padding:var(--pad)}
 @media(max-height:540px){#lesson{height:28px;font-size:13px}}
 
 #app{background:var(--ink)}
+
+#buttons #install {width:auto;padding:0 12px;font-size:14px}
+@media(max-width:670px){
+  #buttons #install {width:94px;padding:2px 5px;font-size:12px;line-height:1.18;text-wrap:balance}
+  #menu strong {overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+  #buttons #install {width:79px;padding:2px;font-size:11px}
+  #buttons {gap:3px}
+  #buttons button {width:36px}
+}
