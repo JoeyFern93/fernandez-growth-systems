@@ -52,9 +52,22 @@ footer{min-height:120px;gap:22px;padding-block:17px max(17px,env(safe-area-inset
 .pad.circle{background:#08263338;border:2px dashed currentColor;text-shadow:0 1px 4px #082330;box-shadow:inset 0 0 0 2px #06192142}
 .pad.circle strong{font-size:min(44px,6vmin)}
 .pad.line,.pad.hold{padding:0;display:grid;gap:0;justify-content:center}
-.pad.line::before,.pad.hold::before{content:"";position:absolute;inset:-7px;padding:5px;border-radius:50%;background:conic-gradient(currentColor var(--held,0deg),#071d2477 0);mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 0)}
+.pad.line::before,.pad.hold::before,.pad.catch::before,.pad.load::before,.pad.cast::before,.pad.settle::before{content:"";position:absolute;inset:-7px;padding:5px;border-radius:50%;background:conic-gradient(currentColor var(--held,0deg),#071d2477 0);mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 0)}
 .pad.line.on,.pad.hold.on{box-shadow:none;background:#093b39}.pad.line.on>*,.pad.hold.on>*{color:inherit}
 .pad:is(.hold,.line,.release) svg{width:min(27px,calc(var(--d)*.41));height:min(27px,calc(var(--d)*.41))}
 .pad:is(.hold,.line,.release) span{font-size:clamp(10px,calc(var(--d)*.22),15px)}
 #content h3{font-size:14px;color:var(--mint);margin:15px 0 3px}#content .subtle{font-size:13px;line-height:1.45}
 #filter{min-width:145px} .choice small{padding-left:6px;flex-shrink:0}
+
+#profile{position:absolute;z-index:2;border:1px solid #bce4eb4d;border-radius:13px;overflow:hidden;box-shadow:0 5px 16px #061e3044;background:#09232e;display:grid;grid-template-rows:var(--cap) minmax(0,1fr)}
+#profile button{width:100%;min-height:0;border-radius:0;position:relative;padding:0;touch-action:manipulation}
+#profile #angle{background:#123842;color:#8af3d8;justify-content:space-between;padding:0 10px;font-size:clamp(12px,1.2vw,14px)}
+#angle svg{width:17px;height:17px}
+#figure{width:100%;height:100%;display:block;position:absolute;inset:0}
+#zoom svg{position:absolute;right:5px;bottom:5px;width:15px;height:15px;color:#d0ede8}
+#profile button:hover{filter:brightness(1.14)}
+#profile button:focus-visible{outline-offset:-3px}
+#timer,#note{z-index:2}
+.pad.catch.urgent{background:#663628;color:#ffe0a3}
+.pad.catch{background:#0d302de8}
+@media(max-height:410px){#profile #angle{font-size:11px;padding-inline:6px}}

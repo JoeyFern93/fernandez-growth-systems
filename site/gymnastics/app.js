@@ -1,9 +1,10 @@
+import {profile} from './profile.js';
 import {makeGym} from './gym.js';
 import {skills,sequence,names,pose,clamp,programs} from './motion.js';
 import {Practice} from './practice.js';
 const $=id=>document.getElementById(id),stage=$('stage'),canvas=$('gym'),dialog=$('sheet');
-const defaults={mode:'Guided',input:'Gestures',window:5,entry:1,dir:1,grip:0,stable:false,tips:false,sound:false,holdMs:230,reach:1};
-const individual=['entry','dir','grip','reach','holdMs'];
+const defaults={mode:'Guided',input:'Gestures',window:5,entry:1,dir:1,grip:0,stable:false,tips:false,sound:false,holdMs:230,reach:1,catchSec:2.5,side:0};
+const individual=['entry','dir','grip','reach','holdMs','catchSec','side'];
 function read(key){try{return JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{return {}}}
 const original=read('gym-pov-1'),common=read('gym-pov-shared-2');
 let prefs={...defaults,...original,...common};
@@ -21,6 +22,10 @@ function save(){
 }
 let engine,skill=skills[0],game=new Practice(skill,prefs),pointer=matchMedia('(pointer:coarse)').matches?'touch':'mouse';
 let points=[],zones=[],hits=[false,false],touches=new Map(),beat=-1,lastFrame=0,stamp='',oldGate='',pending='',messageUntil=0,shown='',dirty=true,offline=false,sound;
+const inset=profile(stage,$('profile'),$('figure'),$('angle'),$('zoom'),(side,expand)=>{
+   if(expand&&game.active)pause();
+   prefs.side=side;save();update(true)
+});
 const left='Left',right='Right',dname=d=>d===1?right:left;
 const glyph='<svg viewBox="0 0 28 28"><path d="M8 25C4 21 4 17 4 14V7Q6 5 7 7V14V4Q9 1 10 4V12V3Q12 0 13 3V12V4Q15 2 16 4V13V7Q18 5 19 7V16L23 12Q27 11 25 15L19 23L18 25Z"/></svg>';
 const prompts={
@@ -36,6 +41,11 @@ const prompts={
  lift:['Lift through the swing','Slide up.','Respond to the phase while the gymnast performs the motion.'],
  line:['Hold the line','Hold both marks still.','Keep the same grip width as the avatar lengthens.'],
  hold:['Maintain the shape','Hold the two marks.','The second rotation continues in the same flight.'],
+ load:['Shift over the rail','Sweep down from the grips.','Watch the shoulders travel forward while the hands stay fixed.'],
+ settle:['Return to support','Guide the marks down.','Watch the hips return toward the rail.'],
+ shift:['Roll the grip forward','Brush up over the rail.','The wrists shift over the bar while the hands keep contact.'],
+ returnGrip:['Start the counterswing','Sweep back down.','The forward swing reverses before handstand.'],
+ punch:['Rebound from the board','Sweep up with both fingers.','The round-off places the feet on the board facing the runway.'],
  cast:['Lift into the cast','Sweep upward.','The hips move away from the bar as the heels rise.'],
  pull:['Pull toward the hips','Draw down together.','The hands stay on the same rail through the circle.'],
  close:['Close into shape','Draw inward.','The pike and tuck have different knee positions.'],
@@ -131,11 +141,12 @@ function select(label,k,opts){
 }
 function settings(){
  const onoff=[[false,'Off'],[true,'On']],lr=[[-1,left],[1,right]],ev=skill.event;
- let specific='';
+ let specific=select('Gymnast view','side',[[0,'Left side'],[1,'Right side'],[2,'Rear ¾'],[3,'Front ¾'],[4,'Off']]);
  if(ev===0&&skill.turn&&!skill.ro)specific+=select('Entry turn','entry',lr);
  if(ev===0&&skill.i>=1&&skill.i<=3)specific+=select('Half-on hands','grip',[[0,'Toward runway'],[1,'Sideways 90°'],[2,'One sideways']]);
  if(skill.ro||skill.pass?.includes('round'))specific+=select('Round-off side','entry',lr);
  if(skill.twist||skill.plan==='gienger')specific+=select(skill.plan==='gienger'?'Gienger turn':'Twist direction','dir',lr);
+ if(skill.plan==='gienger')specific+=select('Guided catch','catchSec',[[1.5,'1.5 seconds'],[2.5,'2.5 seconds'],[4,'4 seconds']]);
  if(ev===1||ev===2)specific+=select('Hold time','holdMs',[[140,'Brief · 0.14 s'],[230,'Normal · 0.23 s'],[400,'Long · 0.4 s']]);
  specific+=select('Gesture distance','reach',[[.7,'Small'],[1,'Standard'],[1.35,'Longer']]);
  openSheet('Practice settings','<h3>'+names[ev]+' · '+skill.name+'</h3>'+specific+
@@ -153,16 +164,39 @@ function settings(){
     save();start();tone()
  }
 }
+function focusPoint(){
+ if(skill.event===0)return skill.ro?'Find the hand mat first, then watch for the separate table contact.':skill.twist?'Watch the hands leave the table before the twist begins.':'Compare the approach, hand support and landing direction.';
+ if(skill.event===2)return skill.turns===2?'Count two rotations during one flight. Watch the shape open before landing.':skill.twist?'Watch the takeoff, the wrap and the return of the mat.':'Follow the order of hand and foot contacts into the finish.';
+ return ({
+   cast:'Follow the shoulder shift. Compare the heel line with the dashed horizontal guide.',
+   handstand:'Watch the heels rise above the rail and the shoulders come back over the hands.',
+   kip:'Watch the glide reverse before the feet approach the low bar.',
+   long:'Watch the feet rise as the swing returns to the high bar.',
+   hip:'Follow the return from the cast and the close path of the hips around the bar.',
+   hips:'Notice the return to support between the two circles.',
+   clear:'Compare the hip clearance with a back hip circle and watch the opening angle.',
+   free:'Track the gap between the hips and the bar through the opening to handstand.',
+   tap:'Find the bottom of the swing and the point where travel reverses.',
+   giant:'The swing accelerates under the rail. Watch the wrists roll over on the rise.',
+   pair:'Look for a continuous grip through the shared handstand.',
+   gienger:'Watch for the same high bar after the half turn. Both rings must be caught in time.',
+   tuckOut:'Watch the release, knee bend and opening before landing.',
+   layOut:'Compare the extended shape with a tucked flyaway.',
+   connected:'Follow the cast through handstand. Find the separate release swing after the giant.',
+   fullOut:'Watch for the release before the wrap and the mat as the arms reopen.',
+   doubleOut:'Count two backward rotations after the hands leave the bar.'
+ })[skill.plan]
+}
 function help(){
  const lesson=skill.event===0?'Wait for the judge. Salute, alternate taps, circle, place both hands and push up. On twisting vaults, wrap after the push. Reach forward to land, choose a judge and salute again.':
- skill.event===1?'Follow the grip marks. Sweep up to lift and down to press. Hold still to maintain the line. For releases, touch both marks and lift off together. Catch the same rail on the Gienger. Flyaways end on the mat.':
+ skill.event===1?'Use the grips to guide the movement. For casts, drag down a little, sweep up to lift the legs, then guide the return. For giants, press down, sweep up through the tap, then brush over the bar to roll the wrists. Only release at a release cue. The Gienger has a timed catch in every mode. Flyaways end on the mat.':
  'Alternate taps and draw the hurdle circle. Push up from the handprints. Sweep up at takeoff. Draw inward to tuck or pike. Hold still for a layout. Set both arms as soon as the landing rings appear.';
  const touchHelp=skill.event===1?'Use a finger on each grip. Lift both fingers together to release. For a hold, keep both fingers still until both rings fill.':
    'Use one finger per side. Trace both circles together. Start a push on the handprints.';
  const wrapHelp=skill.twist?' At Wrap, sweep both fingers toward the chosen side. Let the trailing finger travel farther to narrow the gap.':'';
  const mouseHelp=skill.event===1?'Hold either grip mark for both hands. Release the button to let go.':
    'Alternate left and right clicks to run. Hold and draw one circle. One click handles a pair of targets.';
- openSheet('How to practice','<p><b>'+names[skill.event]+'</b></p><p>'+lesson+'</p><p><b>Phone or tablet</b></p><p>'+touchHelp+wrapHelp+' Use Buttons in settings for a single-tap alternative.</p><p><b>Mouse or keyboard</b></p><p>'+mouseHelp+' Drag in the indicated direction. Space assists one cue. '+(skill.event===0?'Use ← or → to pick a judge. ':'')+'Press P to pause and R to restart.</p><p><b>Practice safely</b></p><p>Use a stationary screen. Watch the POV demo first if rotations feel unfamiliar. These previews rehearse timing and sequence only. They cannot evaluate physical technique or readiness.</p><p>'+(offline?'Saved for offline practice on this device.':'Open once online and wait for the offline-ready status.')+' Use your browser’s Add to Home Screen option to launch again. The list button beside Restart lets you practice from a cue.</p><button class="primary full" id="learn">Watch this skill</button><button class="soft full" id="coach">Practice with guided pauses</button>');
+ openSheet('How to practice','<p><b>'+skill.name+'</b></p><p>'+focusPoint()+'</p><p>'+lesson+'</p><p>Tap the inset title to change angles. Tap the gymnast to enlarge and pause practice. You can turn the inset off in Settings.</p><p><b>Phone or tablet</b></p><p>'+touchHelp+wrapHelp+' Use Buttons in settings for a single-tap alternative.</p><p><b>Mouse or keyboard</b></p><p>'+mouseHelp+' Drag in the indicated direction. Space assists one cue. '+(skill.event===0?'Use ← or → to pick a judge. ':'')+'Press P to pause and R to restart.</p><p><b>Practice safely</b></p><p>Use a stationary screen. Watch the POV demo first if rotations feel unfamiliar. These previews rehearse timing and sequence only. They cannot evaluate physical technique or readiness.</p><p>'+(offline?'Saved for offline practice on this device.':'Open once online and wait for the offline-ready status.')+' Use your browser’s Add to Home Screen option to launch again. The list button beside Restart lets you practice from a cue.</p><button class="primary full" id="learn">Watch this skill</button><button class="soft full" id="coach">Practice with guided pauses</button>');
  $('learn').onclick=()=>start('watch');$('coach').onclick=()=>{prefs.mode='Guided';save();start('play')}
 }
 function drill(){
@@ -189,6 +223,9 @@ function prompt(){
  let detail=prompts[a]?.[1]||'Follow the view through the movement.';
  if(a==='run'){label=skill.event===2?'Start your pass':'Build speed';detail=touch?'Tap left, right, left, right.':'Alternate left and right mouse clicks.'}
  if(a==='circle'){label=skill.ro||skill.pass?.[0]==='round'?'Circle into the round-off':'Circle into the hurdle';detail=touch?'Trace a circle on each side at the same time.':'Hold the mouse button and draw one circle.'}
+ if(game.seg.board&&a==='plant')label='Hands on the round-off mat';
+ if(game.seg.board&&a==='block')label='Push from the hand mat';
+ if(skill.ro&&game.seg.key==='entry')label='Place both hands on the table';
  if(a==='plant')detail=touch?'Touch both prints. Keep your fingers there for the push.':'Press and hold on either handprint.';
  if(a==='block')detail=touch?'Push both fingers up from the handprints.':'Drag up from either handprint.';
  if(a==='salute'||a==='stick'||a==='catch')detail=touch?(a==='stick'?'Tap both circles now or before landing.':'Tap both marked hands together.'):'Click either hand to move both arms.';
@@ -215,13 +252,31 @@ function prompt(){
     detail=touch?'Sweep both fingers up together.':'Drag up in one sweep.'
  }
  if(a==='close')detail=touch?'Slide both marks inward together.':'Drag toward the center.';
+ if(a==='load'||a==='settle'||a==='cast'){
+   const up=a==='cast';
+   label=a==='load'?'Shift shoulders over the bar':up?(game.seg.to===90?'Drive heels to horizontal':'Drive heels to handstand'):'Control the return';
+   detail=touch?(up?'Slide both grips up. Watch the hip line rise.':a==='load'?'Start on both grips and draw down a little.':'Slide both grips down smoothly to front support.'):
+     (up?'Drag a grip up to lift the legs.':a==='load'?'Drag a grip down to shift the shoulders forward.':'Drag a grip down to return the hips to the bar.')
+ }
+ if(a==='shift'){
+    label='Roll the wrists over the bar';
+    detail=touch?'Brush both grips up. Keep the bar in both hands.':'Drag a grip up. The hands stay on the bar.'
+ }
+ if(a==='returnGrip')detail=touch?'Sweep both fingers down to reverse the swing.':'Drag down to reverse the swing.';
+ if(a==='punch')detail=touch?'Sweep both fingers up as the feet meet the board.':'Drag up as the feet meet the board.';
+ if(a==='lift'&&game.seg.key==='giant')label='Tap through the bottom';
+ if(skill.event===1&&['press','lift','pull','returnGrip'].includes(a)){
+   const direction=a==='lift'?'up':'down';
+   detail=touch?'Sweep '+direction+' from both grip marks.':'Drag '+direction+' from either grip mark.'
+ }
+ if(a==='catch'){label='Catch the high bar';detail='Touch both rings on the bar before they close.'}
  if(a==='release'){
     label=releaseReady?'Let go now':'Prepare to release';
     detail=touch?'Touch both grip marks, then lift both fingers.':'Press either grip mark, then release the mouse.'
  }
- if(a==='catch'&&!touch)detail='Click either grip mark to catch with both hands.';
+ if(a==='catch'&&!touch)detail='Click either ring on the rail before it closes.';
  if(a==='judge')detail='Choose the left or right judge. The view turns only after your choice.';
- if(prefs.input==='Buttons'&&a!=='judge')detail='Press the action button or Space.';
+ if(prefs.input==='Buttons'&&a!=='judge')detail=game.manual?'Buttons move the cast for you. Choose Gestures to guide it.':a==='catch'?'Press Catch the high bar before the rings close.':'Press the action button or Space.';
  return [label,detail]
 }
 function ui(){
@@ -233,6 +288,7 @@ function ui(){
  if(k==='ready'){
    cue=skill.event===1?(skill.low?'Start at the low bar':'Start at the high bar'):skill.event===2?'Ready for your pass?':'Ready on the runway?';
    hint=(prefs.stable?'Reduced rotation. ':'Includes inversions. ')+'Stay still. '+(offline?'Ready offline.':'Open settings for comfort options.');
+   if(prefs.tips)hint=focusPoint()+(offline?' Ready offline.':'');
    buttons('Start POV',()=>{tone();start('play')},'Watch demo',()=>start('watch'))
  }else if(g.watch){
    tag=names[skill.event]+'  /  First-person demo';cue=seg.name;
@@ -244,6 +300,9 @@ function ui(){
  }else if(k==='done'){
    tag=(g.from?'Drill complete':'Rep complete')+'  /  '+(g.assisted?'Button assisted':'Gestures');cue=skill.name;
    hint=g.accepted.length+' cues completed · '+g.misses+' retries'+(g.side?' · '+dname(g.side)+' judge':'');
+   const caught=g.accepted.find(item=>item.action==='catch');
+   if(caught)hint='Caught '+caught.age.toFixed(2)+' s into the window · '+g.misses+' retries';
+   if(skill.plan==='cast'&&!g.from)hint='Support → horizontal → support · '+g.misses+' retries';
    buttons('Repeat',()=>start('play',g.from),'Replay',()=>start('watch'))
  }else if(k==='miss'){
    cue='Missed · '+seg.name;hint=g.problem+' '+prompt()[1];buttons('Retry checkpoint',retry,'Restart',()=>start('play'))
@@ -256,6 +315,7 @@ function ui(){
    }else{
       cue=g.commit?(a==='judge'?'Turning to your judge':'Both arms raised'):g.held?(a==='stick'?'Arms set · Landing':a==='catch'?'Grip confirmed':'Got it'):seg.name;
       hint=g.held?'Follow the movement.':a?'Next · '+prompt()[0]:'Watch the movement.';
+      if(a==='catch'&&!g.held){cue='Look for the high bar';hint='Wait for the two catch rings.'}
       if(seg.key==='salute'&&!g.commit)hint='Wait for the judge to raise an arm.';
       buttons()
    }
@@ -263,10 +323,10 @@ function ui(){
  $('tag').textContent=tag;$('cue').textContent=cue;$('hint').textContent=hint
 }
 function setPads(){
- const g=game,a=g.action,visible=g.available&&(prefs.input==='Gestures'||a==='judge');
+ const g=game,a=g.action,visible=g.available&&(prefs.input==='Gestures'||a==='judge'||a==='catch');
  const w=stage.clientWidth,h=stage.clientHeight;
  if(!visible){if(zones.length||$('targets').children.length)$('targets').replaceChildren();zones=[];return}
- const isAnchor=['plant','block','catch'].includes(a)||(['release','line','press','lift','cast','pull'].includes(a)&&skill.event===1&&g.seg.key!=='dismount'&&points.length===2&&points.every(([x,y,z])=>z>.1&&x>w*.1&&x<w*.9&&y>h*.21&&y<h*.84)),size=Math.min(98,Math.max(52,Math.min(h*.165,w*.185)));
+ const isAnchor=['plant','block','catch'].includes(a)||(['release','line','press','lift','cast','pull','load','settle','shift','returnGrip'].includes(a)&&skill.event===1&&g.seg.key!=='dismount'&&points.length===2&&points.every(([x,y,z])=>z>.1&&x>w*.1&&x<w*.9&&y>h*.21&&y<h*.84)),size=Math.min(98,Math.max(52,Math.min(h*.165,w*.185)));
 
  const radius=clamp(g.remaining/(g.window||1));
  zones=[-1,1].map((s,i)=>{
@@ -274,7 +334,7 @@ function setPads(){
    if(isAnchor&&points[i]){
      [x,y]=points[i];d=Math.min(d,Math.max(46,Math.abs(points[1][0]-points[0][0])*.75));
      x=Math.max(d/2+5,Math.min(w-d/2-5,x));y=Math.max(d/2+3,Math.min(h-d/2-6,y))
-   }else if(a==='circle'){y=h*.62;d=Math.min(h*.40,w*.35,154)}
+   }else if(a==='circle'){y=h*(h<350&&w<420?.55:.62);d=Math.min(h*.40,w*.35,154)}
    if(a==='stick')d*=.63+.37*(Number.isFinite(radius)?radius:1-(g.u-.64)*2.1);
    if(a==='judge')y=h*.61;
    if(a==='wrap'&&g.origin){x=g.origin[i][0]*w;y=g.origin[i][1]*h;d=Math.min(d,Math.max(46,Math.abs(g.origin[0][0]-g.origin[1][0])*w*.78))}
@@ -283,14 +343,18 @@ function setPads(){
  if($('targets').children.length!==2)$('targets').innerHTML='<div></div><div></div>';
  zones.forEach((pt,i)=>{
     const node=$('targets').children[i],sign=pt.sign;
-    const arrow=({circle:i?'↻':'↺',block:'↑',press:'↓',pull:'↓',cast:'↑',lift:'↑',wrap:prefs.dir===1?'→':'←',close:i?'←':'→',run:i?'R':'L',judge:i?'→':'←'})[a];
-    const text=a==='release'?(releaseReady?'Lift':'Touch'):a==='line'||a==='hold'?'Hold':a==='judge'?'Judge':a==='run'?'Tap':a==='circle'?'Circle':a==='stick'?'Set':a==='plant'?'':a==='catch'?'Grip':a==='salute'?'Raise':'';
+    const arrow=({load:'↓',settle:'↓',shift:'↑',punch:'↑',returnGrip:'↓',circle:i?'↻':'↺',block:'↑',press:'↓',pull:'↓',cast:'↑',lift:'↑',wrap:prefs.dir===1?'→':'←',close:i?'←':'→',run:i?'R':'L',judge:i?'→':'←'})[a];
+    const text=a==='release'?(releaseReady?'Lift':'Touch'):a==='line'||a==='hold'?'Hold':a==='judge'?'Judge':a==='run'?'Tap':a==='circle'?'Circle':a==='stick'?'Set':a==='plant'?'':a==='catch'?'Catch':a==='salute'?'Raise':'';
     const title=arrow?'<strong>'+arrow+'</strong>':glyph;
     const html=title+(text?'<span>'+text+'</span>':'');
     if(node.innerHTML!==html)node.innerHTML=html;
     node.className='pad '+a+(i?' r':'')+(hits[i]||a==='run'&&beat===i?' on':'');
     node.style.cssText='left:'+pt.x+'px;top:'+pt.y+'px;--d:'+pt.d+'px';
     if(a==='line'||a==='hold')node.style.setProperty('--held',Math.min(1,waitHold/prefs.holdMs)*360+'deg');
+    if(a==='catch'||g.manual){
+       node.style.setProperty('--held',(a==='catch'?radius:g.drive)*360+'deg');
+       if(a==='catch')node.classList.toggle('urgent',radius<.34)
+    }
     if(a==='plant'&&points[i]){
        const yaw=points[i][3];
        node.firstElementChild.style.transform='rotate('+yaw+'deg) scaleX('+(i?-1:1)+')'
@@ -303,6 +367,7 @@ function learningTip(g){
  if(k==='kip')return ({lift:'The feet rise as the glide reverses.',pull:'Watch the legs approach the same rail.',press:'The kip finishes in front support.'})[a];
  if(k==='hip')return skill.plan==='clear'||skill.plan==='free'?'The hips stay clear of the rail.':'The hips stay close to the rail during the circle.';
  if(k==='tap'||k==='return')return 'The swing passes under the rail and reverses before handstand.';
+ if(a==='shift')return 'The wrists move over the bar without a release.';
  if(k==='giant')return 'Both hands stay on the rail. The swing speeds up under the bar.';
  if(a==='line'&&skill.event===2)return 'The layout keeps an extended body shape.';
  if(a==='close')return k==='pike'?'The avatar folds at the hips with straight knees.':'The avatar bends at both hips and knees.';
@@ -319,10 +384,11 @@ function update(force=false){
  const v=g.frame(hits);points=engine(v,skill,stage.clientWidth,stage.clientHeight);
  setPads();paintTrace();dirty=false;
  const a=g.action;
- $('timer').textContent=g.available&&a==='circle'?(g.u<1?'Circle now  '+((1-g.u)*(prefs.mode==='Continuous'?1.55:2.8)).toFixed(1)+' s':'Circle to continue'):
+ $('timer').textContent=g.available&&a==='catch'?'Catch now  '+g.remaining.toFixed(1)+' s':g.available&&g.manual?(a==='cast'?Math.round(v.angle)+'° / '+g.seg.to+'°':a==='load'?'Shift forward':Math.round(v.angle)+'° · Return to support'):g.available&&a==='circle'?(g.u<1?'Circle now  '+((1-g.u)*(prefs.mode==='Continuous'?1.55:2.8)).toFixed(1)+' s':'Circle to continue'):
  g.available&&a==='stick'&&g.u<1?'Set arms now':g.available&&Number.isFinite(g.remaining)?g.remaining.toFixed(1)+' s':'';
  if(performance.now()>messageUntil)pending='';
  $('note').textContent=pending||(prefs.tips&&g.available?learningTip(g):'');
+ inset(v,g,prefs.side,zones);
  if(g.watch)$('seek').value=1000*g.progress/g.total;
  Array.from($('progress').children).forEach((e,i)=>e.style.setProperty('--f',(i<g.index?100:i===g.index?100*g.u:0)+'%'))
 }
@@ -331,7 +397,10 @@ function tick(now){
  if(!game.paused&&!game.over&&game.kind!=='ready'){
    let i=game.index,t=game.time;gripTick(dt);game.tick(dt);
    if(i!==game.index){
-     if(game.action==='wrap'&&game.origin){
+     if(game.manual&&touches.size){
+       hits=[false,false];stamp='';dirty=true;
+       touches.forEach(q=>{q.a=game.action;q.sx=q.x;q.sy=q.y;q.dx=q.dy=0})
+     }else if(game.action==='wrap'&&game.origin){
        hits=[false,false];stamp='';dirty=true;
        touches.forEach(q=>{q.a='wrap';q.sx=q.x;q.sy=q.y;q.dx=q.dy=0})
      }else clean()
@@ -349,7 +418,7 @@ function down(e){
  e.preventDefault();
  pointer=e.pointerType==='mouse'?'mouse':'touch';dirty=true;
  const [x,y]=local(e),mouse=pointer==='mouse',a=game.action;
- if(!game.available){if(!game.held&&!game.commit)tell('Wait for the cue',750);return}
+ if(!game.available){if(!game.held&&!game.commit)tell(a==='catch'?'Early. Wait for both rings on the bar.':'Wait for the cue',750);return}
  if(prefs.input==='Buttons'&&a!=='judge')return;
  let idx=mouse&&a==='run'?(e.button===2?1:0):x>stage.clientWidth/2?1:0;
  if(a==='run'){
@@ -358,7 +427,8 @@ function down(e){
  }
  if(a==='judge'){game.accept(a,false,idx?1:-1);clean();return}
  if(!zones.length)return;
- const spot=['salute','stick','plant','block','catch','line','hold','release'].includes(a);
+ const railStroke=skill.event===1&&['press','pull','returnGrip','shift','lift'].includes(a);
+ const spot=game.manual||railStroke||['shift','salute','stick','plant','block','catch','line','hold','release'].includes(a);
  if(spot){
    idx=zones.map((p,i)=>[i,Math.hypot(p.x-x,p.y-y)]).sort((x,y)=>x[1]-y[1])[0][0];
    let p=zones[idx];
@@ -367,10 +437,10 @@ function down(e){
  if([...touches.values()].some(v=>v.idx===idx))return;
  stage.setPointerCapture(e.pointerId);
  touches.set(e.pointerId,{x,y,sx:x,sy:y,idx,mouse,a,turn:0,length:0,trace:[[x,y]],dx:0,dy:0});
- if(spot&&a!=='block'){
+ if(spot&&a!=='block'&&!game.manual&&!railStroke){
     hits[idx]=true;if(mouse)hits=[true,true];
     if(a==='line'||a==='hold')return;
-    if(a==='release'){releaseReady=hits.every(Boolean);stamp='';return}
+ if(a==='release'){releaseReady=hits.every(Boolean);stamp='';return}
     if(hits.every(Boolean)&&game.accept(a)){
        if(a==='plant'){
           touches.forEach(q=>{q.a='block';q.sx=q.x;q.sy=q.y});hits=[false,false];stamp='';update(true)
@@ -388,11 +458,18 @@ function trace(q,x,y){
 function move(e){
  let q=touches.get(e.pointerId);if(!q)return;
  if(!game.available||q.a!==game.action){
-   if(q.a==='block'&&game.origin)[q.x,q.y]=local(e);
+   if((q.a==='block'&&game.origin)||game.manual)[q.x,q.y]=local(e);
    return
  }
  e.preventDefault();trace(q,...local(e));
  let a=q.a,threshold=prefs.reach*Math.min(32,Math.max(13,stage.clientHeight*.047)),arr=[...touches.values()];
+ if(game.manual){
+    const travel=Math.min(95,Math.max(38,Math.min(stage.clientHeight,stage.clientWidth)*.20))*prefs.reach*(a==='load'?.48:1);
+    game.drive=arr.length===2||q.mouse?clamp(Math.min(...arr.map(p=>(p.y-p.sy)*(a==='cast'?-1:1)/travel))):0;
+    dirty=true;
+    if(game.drive>=1&&game.accept(a)){hits=[true,true];stamp=''}
+    return
+ }
  for(let p of arr){
     let dx=p.dx,dy=p.dy,side=p.idx===0?-1:1,ok=false;
     if(a==='circle'){
@@ -405,8 +482,8 @@ function move(e){
          area+=(x0-p.sx)*(y1-p.sy)-(x1-p.sx)*(y0-p.sy)
        }
        ok=width>min&&height>min&&p.length>min*3&&Math.abs(p.turn)>3.75&&Math.abs(area)>.76*width*height;
-    }else if(a==='block'||a==='lift'||a==='cast')ok=dy<-threshold*.72;
-    else if(a==='pull'||a==='press')ok=dy>threshold;
+    }else if(a==='block'||a==='lift'||a==='shift'||a==='punch')ok=dy<-threshold*.72;
+    else if(a==='pull'||a==='press'||a==='returnGrip')ok=dy>threshold;
     else if(a==='close')ok=-dx*side>threshold*.64;
     else if((a==='line'||a==='hold'||a==='release')&&Math.hypot(dx,dy)>Math.max(24,threshold)){
       clean();tell('Keep contact steady and try again.');return
@@ -435,6 +512,7 @@ function up(e){
  if(e.type==='pointerup')move(e);
  if(touches.has(e.pointerId)){
    touches.delete(e.pointerId);hits[q.idx]=false;waitHold=0;dirty=true;
+   if(game.manual&&!game.held){game.drive=0;if(!touches.size)tell('Start on the grips and follow the arrows.',800)}
    if(q.a==='release'&&releaseReady&&game.available){
       if(!touches.size){game.accept('release');clean()}else releaseAt=game.age
    }else if(q.mouse)hits=[false,false];

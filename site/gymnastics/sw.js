@@ -1,6 +1,6 @@
 'use strict';
-const prefix='fgs-root-gymnastics-pov-',version=prefix+'20261210-4';
-const shell=['./','app.js','motion.js','gym.js','practice.js','gym.bin','style.css','icon.png','leaf.svg','app.webmanifest',
+const prefix='fgs-root-gymnastics-pov-',version=prefix+'20261210-5';
+const shell=['./','app.js','motion.js','profile.js','gym.js','practice.js','gym.bin','style.css','icon.png','leaf.svg','app.webmanifest',
  '/assets/tool-install-v1.css','/assets/tool-install-v1.js','/assets/share-tool.css',
  '/assets/share-tool.js','/qr-code/qrcode-generator.js'];
 const files=new Set(shell.map(name=>new URL(name,self.registration.scope).href));

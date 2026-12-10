@@ -117,3 +117,64 @@ for(const s of skills){
   }
 }
 console.log('Bar direction, grip, kip clearance, groups, double saltos, signed twists and',landings,'landing windows OK');
+
+const {joints}=await import(url(src('profile').replace('./motion.js',mot)));
+const angularGap=(a,b)=>Math.acos(Math.min(1,Math.max(-1,(a.flat().reduce((sum,n,i)=>sum+n*b.flat()[i],0)-1)/2)))*180/Math.PI;
+for(const s of skills){
+ for(const dir of [-1,1]){
+  let prev;
+  for(const seg of sequence(s)){
+   for(let j=0;j<=100;j++){
+    const v=pose(s,seg,j/100,{dir,entry:-dir}),figure=joints(v,s);
+    const reason=s.name+' / '+seg.key+' '+j;
+    for(const [idx,arm] of figure.arms.entries()){
+      if(v.lock===1)assert.deepEqual(arm.hand,v.hands[idx].p,reason);
+      for(const pt of [arm.hand,arm.shoulder,arm.elbow])assert(pt.every(Number.isFinite),reason);
+    }
+    for(const leg of figure.legs){
+      assert(leg.toe[1]>=-.005&&leg.ankle[1]>=-.005,reason);
+      for(const pt of [leg.hip,leg.knee,leg.ankle,leg.toe])assert(pt.every(Number.isFinite),reason)
+    }
+    if(prev)assert(angularGap(v.cam,prev.cam)<(j===0?1.1:16),reason);
+    for(const axis of v.cam)assert(Math.abs(Math.hypot(...axis)-1)<1e-6,reason);
+    prev=v
+   }
+  }
+ }
+}
+for(const i of [6,7]){
+ const g=new Practice(skills[i],{mode:'Guided'},'play');
+ assert.deepEqual(g.path.filter(s=>s.action).map(s=>s.action),['salute','run','circle','plant','block','punch','plant','block','stick','judge','salute']);
+ for(const n of [3,6]){
+   g.select(n);g.time=g.seg.seconds;const hands=g.frame().hands;
+   assert(!g.accept('block'));assert(g.accept('plant'));assert.equal(g.action,'block');
+   for(const [idx,h] of hands.entries()){
+     assert.deepEqual(h.target,g.frame().hands[idx].target);
+     assert(n===3?h.target[2]<15.55:h.target[2]>18)
+   }
+ }
+ const segment=g.path.find(p=>p.key==='support');
+ assert(pose(g.skill,segment,1).eye[2]>=pose(g.skill,segment,0).eye[2])
+}
+const cast=new Practice(skills[20],{mode:'Guided'},'play');
+assert.deepEqual(cast.path.map(p=>p.action),['load','cast','settle','']);
+cast.select(1);cast.tick(.35);assert.equal(cast.u,0);
+cast.drive=.47;cast.tick(.5);assert(cast.frame().angle>20&&cast.frame().angle<65);
+cast.resetInput();assert.equal(cast.u,0);
+assert.equal(pose(skills[20],cast.seg,1).angle,90);
+const catchGame=new Practice(skills[10],{mode:'Guided',catchSec:2.5},'play');
+assert(!catchGame.path.some(p=>p.action==='line'));
+assert.equal(catchGame.path.filter(p=>p.action==='shift').length,2);
+catchGame.select(catchGame.path.findIndex(s=>s.action==='catch'));
+assert(!catchGame.accept('catch'));
+while(!catchGame.available)catchGame.tick(.02);
+assert(catchGame.frame().hands.every(h=>!h.closed));assert.equal(catchGame.window,2.5);
+catchGame.tick(.5);const rem=catchGame.remaining;catchGame.paused=true;catchGame.tick(9);
+assert.equal(rem,catchGame.remaining);catchGame.paused=false;
+for(let j=0;j<120;j++)catchGame.tick(.02);
+assert.equal(catchGame.kind,'miss');assert(!catchGame.accept('catch'));assert.equal(catchGame.accepted.length,0);
+catchGame.retry();assert(!catchGame.available);
+while(!catchGame.available)catchGame.tick(.02);
+assert(catchGame.accept('catch'));while(catchGame.action==='catch')catchGame.tick(.01);
+assert.equal(catchGame.seg.key,'hang');for(const h of catchGame.frame().hands)assert.deepEqual(h.p,h.target);
+console.log('Synchronized joints, optical continuity, Yurchenko contact order, cast travel and timed catch/retry OK');

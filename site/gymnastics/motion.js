@@ -75,19 +75,19 @@ function bars(s,put){
    const suffix=n>1?' · '+j+'/'+n:'';
    arc('giant','Handstand'+suffix,.23,'press',0,.07);
    arc('giant','Tap through bottom'+suffix,.87,'lift',.07,.49);
-   arc('giant','Rise to handstand'+suffix,.94,'line',.49,.96);
-   arc('giant','Finish over the bar',.14,'',.96,1)
+   arc('giant','Rise toward handstand'+suffix,.82,'shift',.49,.88);
+   arc('giant','Finish over the bar',.26,'',.88,1)
  }
  function cast(to=180){
-   arc('cast','Drive the cast',.17,'cast',0,.12,{to});
-   arc('cast',to===180?'Cast to handstand':'Cast to horizontal',.64,'line',.12,1,{to})
+   arc('cast','Front support',.32,'load',0,.20,{to});
+   arc('cast',to===180?'Cast to handstand':'Cast to horizontal',.69,'cast',.20,1,{to})
  }
  function swing(launch=false){
    arc('tap','Backswing',.32,'press',0,.20);
    arc('tap','Tap through bottom',.49,'lift',.20,.48);
    if(launch)arc('tap','Flyaway release',.48,'release',.48,1,{launch:true});
    else{
-     arc('tap','Forward swing',.6,'line',.48,1);
+     arc('tap','Forward swing',.6,'returnGrip',.48,1);
      arc('return','Counterswing',1.41,'',0,1)
    }
  }
@@ -97,9 +97,9 @@ function bars(s,put){
    arc('kip','Roll into support',.54,'press',.65,.91);
    arc('kip','Front support',.20,'',.91,1);return
  }
- if(plan==='cast'){cast(90);arc('lower','Return to support',.68,'');return}
+ if(plan==='cast'){cast(90);arc('lower','Return to support',.68,'settle');arc('rest','Front support',.26,'');return}
  if(plan==='hip'||plan==='hips'||plan==='clear'||plan==='free'){
-   cast(90);arc('lower','Return toward the bar',.56,'press');
+   cast(90);arc('lower','Return toward the bar',.56,'settle');
    const n=plan==='hips'?2:1;
    for(let j=1;j<=n;j++){
      const clear=plan==='clear'||plan==='free',suffix=n>1?' · '+j+'/2':'';
@@ -145,7 +145,13 @@ export function sequence(s){
  addPhase('circle',s.ro?'Round-off entry':'Hurdle',s.event===2?.66:1.08,'circle',{end:mark});
  z=mark;
  if(s.event===0){
-   if(s.ro){addPhase('round','Round-off to board',.88,'',{len:2.70,board:true});rev=true;}
+   if(s.ro){
+     const round=(name,action,a,b)=>addPhase('round',name,.88*(b-a),action,{a,b,len:2.70,board:true});
+     round('Round-off on the hand mat','plant',0,.47);
+     round('Push from the hand mat','block',.47,.57);
+     round('Feet to springboard','punch',.57,1);
+     rev=true
+   }
    else addPhase('hurdle','Hurdle to board',.43);
    z=16.35;
    addPhase('entry',s.ro?'Back handspring on':s.turn?'Turning entry':'Table approach',.57,'plant');
@@ -225,8 +231,15 @@ export function pose(s,seg,t,opt={}){
    hip=[0,mix(g+h,mat-1.05*cos(p*D),press),travel];
    const ey=add(hip,mul(pitch(p)[1],.66-.092*press));
    y=ey[1]+.04*cos(p*D);z=ey[2];
-   head=mix(back?-7:17,back? -73:-78,focus);
-   head=mix(head,seg.board?23:8,smooth(.8,1,u));
+   head=mix(back?-7:17,back?-73:-78,focus);
+   if(ro)head=mix(17,-85,smooth(.025,.34,u));
+   if((back||ro)&&u>=.5){
+      // As support ends the head follows the hips into the next facing,
+      // rather than reversing the tilt as the hand target loses influence.
+      const sight=mix(90,seg.board?157:172,(u-.50)*2);
+      head=p-180-sight
+   }
+   if(!back&&!ro)head=mix(head,8,smooth(.8,1,u));
    if(back)head=mix(8,head,smooth(0,.14,u));
    anchor=i=>[ro?-.014*i:.168*i*(back?-1:1),mat+.018,center+(ro?-.162*i*entry:0)];
    lock=press;extend=smooth(.02,.28,u)*(1-smooth(.74,.98,u));stick=smooth(.76,.99,u);
@@ -239,14 +252,14 @@ export function pose(s,seg,t,opt={}){
    if(k==='entry'){
      const lift=smooth(.025,.98,u);
      y=mix(1.815,1.93,lift)+.28*sin(PI*u)-.064*sin(PI*clamp(u/.19));
-     z=mix(16.35,18.61-(side?0:s.turn?-.244:.244),u);
+     z=mix(16.35,18.61-(side?0:.244),u);
      a=s.ro?A:B*smooth(.24,.92,u);
      p=138*lift;head=mix(23,-61,lift);
      lock=smooth(.55,.97,u);circle=1;extend=1;
    }else{
      const h=k==='support'?u:1;
      p=mix(138,180,h);a=mix(B,A,h);head=mix(-61,-98,h);
-     y=mix(1.93,1.77,h);z=18.61-(side?0:s.turn?-.244:.244)*(1-h);
+     y=mix(1.93,1.77,h);z=18.61-(side?0:.244)*(1-h);
      lock=1;
      if(k==='leave'){y+=.108*u;z+=.14*u;lock=1-u;wrap=.2*u}
      if(k==='vaultAir'){
@@ -257,7 +270,9 @@ export function pose(s,seg,t,opt={}){
        const hipY=mix(fromH+.59,1.0,u)+4.905*seg.seconds**2*u*(1-u);
        y=hipY+(.59+.11*u-.29*f)*cos(p*D);
        z=mix(from,22,u)+(.59-.25*f)*sin(p*D);
-       head=mix(-98,0,smooth(0,.40,u))+9*smooth(.72,1,u);
+       // On a backward exit, extending the neck to the horizon too early
+       // reverses the optical pitch while the body is still rotating.
+       head=s.turn&&!s.tuck?mix(-90,9,u):mix(-90,0,smooth(0,.46,u))+9*smooth(.72,1,u);
        lock=s.twist?0:1-smooth(0,.14,u);wrap=s.twist?mix(.20,1,smooth(0,.19,u))*(1-smooth(.59,.86,u)):f;
        foldLeg=f;stick=smooth(.72,.97,u);extend=.65*smooth(.53,.77,u)*(1-stick);
      }
@@ -303,6 +318,8 @@ export function pose(s,seg,t,opt={}){
      flex=k==='giant'?.05*g**4*(seg.launch?1-smooth(.53,.63,u):1):
        k==='hang'?.027*ease(u):k==='tap'||k==='return'?.035*g**4*(seg.launch?1-smooth(.64,1,u):1):0;
      p=180-th;head=-74;
+     // Vary the sightline as the rail passes overhead. Keep both hands in view at cues.
+     if(k==='giant'||k==='tap'||k==='return')look+=14*g**4*(seg.launch?1-smooth(.5,.63,u):1);
      a=k==='hang'?180*dir:k==='fly'?180*dir*smooth(.17,.76,u):0;
      if(k==='fly'||k==='dismount'){
        const tuck=s.plan==='tuckOut'||s.plan==='doubleOut';
@@ -347,10 +364,12 @@ export function pose(s,seg,t,opt={}){
      dist=mix(.47,.53,smooth(.39,.65,u));
      look=14+66*smooth(.1,.38,u)*(1-smooth(.39,.61,u))-10*smooth(.63,.91,u)
    }else{
-     const circle=k==='hip',lift=k==='cast'||k==='rise',amount=k==='lower'?1-ease(u):lift?seg.to/90*ease(u):0;
+     const circle=k==='hip',lift=k==='cast'||k==='rise';
+     const lean=k==='cast'?smooth(0,.20,u)*(1-smooth(.2,.72,u)):0;
+     const amount=k==='lower'?1-ease(u):k==='cast'?seg.to/90*ease((u-.20)/.80):lift?seg.to/90*ease(u):0;
      const clear=s.plan==='clear'||s.plan==='free';
-     theta=circle?-360*(u-.045*sin(2*PI*u)):14*sin(PI*amount/2);
-     p=circle?theta:90*amount;
+     theta=circle?-360*(u-.045*sin(2*PI*u)):19*sin(PI*amount/2)+13*lean;
+     p=circle?theta:90*amount+10*lean;
      dist=.53-(circle&&!clear?.085*sin(PI*u)**2:.063*amount/2);
      if(circle&&clear)dist+=.06*sin(PI*u)**2;
      look=circle?4+10*sin(PI*u)**2:4+12*amount/2;
@@ -362,6 +381,12 @@ export function pose(s,seg,t,opt={}){
    }
  }
  // The restrained option follows the same moving eye point. Both views are first person.
+ // In free flight ease the view toward the landing surface as the shape
+ // opens. Keep pitch and axial twist in the body frame throughout the turn.
+ if(k==='dismount'||k==='vaultAir'||['layout','tuck','pike'].includes(k)){
+    const spot=smooth(.73,.90,u)*(1-smooth(.91,1,u));
+    head+=spot*(s.event===0&&s.turn&&!s.tuck?3:8)
+ }
  let cam=barCam||aim(p,a,head);
  if(opt.stable){
     if(bar){
@@ -383,9 +408,17 @@ export function pose(s,seg,t,opt={}){
    if(k==='round'||k==='front'||k==='back')q=smooth(.21,.41,u)*(1-smooth(.59,.78,u));
    if(k==='leave')q=1;
    if(k==='vaultAir')q=1-smooth(0,.17,u);
+   // Keep the shoulder axis through repulsion. A staggered hand pattern
+   // must not impose a second quarter-turn on the camera after takeoff.
    const left=anchor(-1),right=anchor(1);
    const f=norm(sub(lerp(left,right,.5),eye)),up=norm(cross(f,sub(right,left)));
-   cam=blend(cam,[cross(up,f),up,f],q);
+   let base=[cross(up,f),up,f];
+   if(side&&['support','leave','vaultAir'].includes(k)){
+      const turn=k==='support'?ease(u):1;
+      const axis=yaw(mix(90*entry,A,turn))[0];
+      const headUp=norm(cross(f,axis));base=[cross(headUp,f),headUp,f]
+   }
+   cam=blend(cam,base,q);
  }
  const world=r=>add(eye,rot(cam,r));
  // Reconstruct paired thigh, shin and toe positions in the rotating torso frame.
@@ -437,7 +470,8 @@ export function pose(s,seg,t,opt={}){
       target=anchor(i);
       const onTable=['entry','support','leave','vaultAir'].includes(k);
       const ang=onTable?(side&&(opt.grip!==2||i===entry)?90*entry:A):k==='round'?90*entry:k==='back'?180:0;
-      let targetM=bar?mat(cam,mat(yaw(-i*5),pitch(-17))):mat(yaw(ang),pitch(0));
+      const roll=k==='giant'&&!seg.launch?27*smooth(.83,.92,u)*(1-smooth(.92,1,u)):0;
+      let targetM=bar?mat(cam,mat(yaw(-i*5),pitch(-17+roll))):mat(yaw(ang),pitch(0));
       const distant=bar?0:handHeight*(opt.hit?.[i<0?0:1]?0:1);
       let weight=k==='round'?smooth(i*entry<0?.30:.35,.435,u)*(1-smooth(.58,.70,u)):lock;
       palm=lerp(palm,add(target,[0,distant,0]),weight);
@@ -446,5 +480,6 @@ export function pose(s,seg,t,opt={}){
    }
    return {p:palm,m,elbow,shoulder,target,closed:grab>.5||wrap>.5||run>.45&&circle<0}
  });
- return {eye,cam,hands,limbs,signal,flex,angle:p,turn:a,lock,railY,railZ}
+ return {eye,cam,hands,limbs,signal,flex,angle:p,turn:a,lock,railY,railZ,
+   body:{torso,hip,foldLeg,piked,stick,extend,wrap,run,cycle,circle,salute,u,key:k,ground,grab}}
 }
