@@ -29,6 +29,10 @@
 /replay-studio/js/* /replay/js/:splat 301
 
 # Keep /tools as the directory. Exact page aliases leave legacy workers reachable.
+/tools/gymnastics /gymnastics/ 301
+/tools/gymnastics/ /gymnastics/ 301
+/tools/gymnastics/index /gymnastics/ 301
+/tools/gymnastics/index.html /gymnastics/ 301
 /tools/vault /vault/ 301
 /tools/vault/ /vault/ 301
 /tools/vault/index.html /vault/ 301
@@ -46,6 +50,9 @@
 /tools/room-measure/index.html /room-measure/ 301
 
 # Old installs may re-fetch their original manifest URLs. Keep their IDs stable.
+/tools/gymnastics/app.webmanifest /gymnastics/app.webmanifest 200
+/tools/gymnastics/mark.svg /gymnastics/mark.svg 200
+/tools/gymnastics/icon.png /gymnastics/icon.png 200
 /tools/vault/app.webmanifest /vault/app.webmanifest 200
 /tools/qr-code/manifest.webmanifest /qr-code/manifest.webmanifest 200
 /tools/room-measure.webmanifest /room-measure/manifest.webmanifest 200

@@ -8,18 +8,19 @@ const directory = site('tools.html');
 const rules = site('_redirects').split(/\r?\n/).filter(line => line.startsWith('/'));
 const origin = 'https://www.fernandezgrowthsystems.com';
 
-test('the directory remains unlisted and all six cards link directly', () => {
+test('the directory remains unlisted and all seven cards link directly', () => {
   const links = [...directory.matchAll(/class="tool-card" href="([^"]+)"/g)].map(m => m[1]);
   assert.deepEqual(links.sort(), [
-    '/qr-code/', '/replay/', '/room-measure/', '/vault/', '/volleyball/',
+    '/gymnastics/', '/qr-code/', '/replay/', '/room-measure/', '/vault/', '/volleyball/',
     'https://sitereview.fernandezgrowthsystems.com/'
   ]);
   assert.doesNotMatch(site('index.html'), /href="\/tools\/?"/);
-  assert.doesNotMatch(site('sitemap.xml'), /\/(tools|vault|qr-code|room-measure)(\/|<)/);
+  assert.doesNotMatch(site('sitemap.xml'), /\/(tools|gymnastics|vault|qr-code|room-measure)(\/|<)/);
   assert.equal(rules.some(line => /^\/tools(?:\/?|\/\*)\s/.test(line)), false);
 });
 
 for (const [slug, id, file] of [
+  ['gymnastics', '/tools/gymnastics/', 'app.webmanifest'],
   ['vault', '/', 'app.webmanifest'],
   ['room-measure', '/tools/room-measure', 'manifest.webmanifest'],
   ['qr-code', '/tools/qr-code/', 'manifest.webmanifest']

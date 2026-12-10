@@ -1,0 +1,125 @@
+import {pose,sequence,clamp,ease} from './motion.js';
+export class Practice {
+ constructor(skill,settings,kind='ready'){
+   this.skill=skill;this.settings=settings;this.path=sequence(skill);this.kind=kind;
+   this.total=this.path.reduce((n,a)=>n+a.seconds,0);
+   this.paused=false;this.misses=0;this.assisted=false;this.accepted=[];this.side=0;this.rate=.5;
+   this.select(0);
+ }
+ select(index){
+   this.index=index;this.time=this.age=this.speed=0;this.lastBeat=-10;this.lastSide=0;this.beats=0;
+   this.commit=0;this.held=false;this.gateAge=0;this.turn=0;this.problem='';this.early=0;
+ }
+ get seg(){return this.path[this.index]}
+ get u(){return clamp(this.time/this.seg.seconds)}
+ get action(){return this.seg.action}
+ get over(){return this.kind==='done'||this.kind==='miss'}
+ get watch(){return this.kind==='watch'}
+ get active(){return this.kind==='play'&&!this.paused}
+ get opens(){
+   if(['run','circle','block','wrap'].includes(this.action))return 0;
+   if(this.action==='stick')return .64;
+   if(this.action==='catch')return .975;
+   if(this.action==='judge'||this.action==='salute'||this.action==='plant'||this.action==='block')return 1;
+   return this.settings.mode==='Continuous'?.7:1
+ }
+ get available(){return this.active&&!!this.action&&this.u>=this.opens-1e-7&&!this.commit&&!this.held}
+ get window(){
+   if(this.action==='run'||this.action==='judge'||this.settings.mode==='Guided')return Infinity;
+   return this.settings.mode==='Timed'?this.settings.window:this.action==='circle'?1.75:this.action==='salute'?2.6:this.action==='stick'?1.35:1.05
+ }
+ get progress(){return this.path.slice(0,this.index).reduce((a,b)=>a+b.seconds,0)+this.time}
+ get remaining(){return Math.max(0,this.window-this.gateAge)}
+ seek(seconds){
+   let t=Math.max(0,Math.min(this.total,seconds)),i=0;
+   while(i<this.path.length-1&&t>=this.path[i].seconds){t-=this.path[i].seconds;i++}
+   this.select(i);this.time=t;this.kind='watch'
+ }
+ resetInput(){
+   this.lastBeat=-10;this.lastSide=0;this.speed=0;
+   if(this.held){this.assisted=this.beforeAssist;this.held=false;if(this.action==='block')this.time=0}
+ }
+ retry(){
+   if(!this.over&&!this.active)return;
+   if(this.kind==='done')return;
+   const i=this.index;this.kind='play';this.select(i);
+   if(this.action==='judge')this.side=0;
+   if(this.action==='block')this.time=0;
+   if(this.action==='stick'&&this.from===i)this.time=this.seg.seconds*(this.skill.twist?.88:.57);
+ }
+ beat(side,assist=false){
+   if(!this.available||this.action!=='run'||this.age-this.lastBeat<.085)return false;
+   if(assist)side=this.lastSide===1?-1:1;
+   if(this.age-this.lastBeat>1.25){this.beats=0;this.lastSide=0}
+   if(this.lastSide===side)return false;
+   this.beats++;this.lastBeat=this.age;this.lastSide=side;this.assisted||=assist;
+   return true
+ }
+ accept(type,assist=false,side=0){
+   if(!this.active||this.action!==type||!this.available||!type)return false;
+   if(type==='run')return this.beat(side,assist);
+   if(type==='judge'&&Math.abs(side)!==1)return false;
+   if(type==='judge')this.side=side;
+   this.beforeAssist=this.assisted;this.assisted||=assist;
+   if(type==='stick'||type==='circle'||type==='catch'||this.u<1){this.held=true;return true}
+   this.finishGate();return true
+ }
+ finishGate(){
+   const a=this.action;
+   this.accepted.push({index:this.index,action:a,age:this.gateAge});
+   if(a==='judge'||a==='salute'){this.commit=.001;return}
+   this.advance()
+ }
+ advance(){
+   if(this.index===this.path.length-1){this.kind='done';this.commit=0;return}
+   this.select(this.index+1)
+ }
+ tick(dt){
+   if(this.paused||this.kind==='ready'||this.over)return;
+   if(this.watch){
+     const end=this.progress+dt*this.rate;
+     this.seek(end);if(end>=this.total-.0001)this.paused=true;
+     return
+   }
+   this.age+=dt;
+   if(this.commit){
+     this.commit+=dt;
+     if(this.commit>=.55)this.advance();
+     return
+   }
+   const a=this.action,seg=this.seg,m=this.settings.mode,pace=m==='Guided'?.43:m==='Timed'?.59:.94;
+   if(a==='run'){
+      const live=this.age-this.lastBeat<.62&&this.beats>=2;
+      this.speed+=Math.max(-dt*2.9,Math.min(dt*2.1,(live?1:0)-this.speed));
+      this.time=Math.min(seg.seconds,this.time+dt*this.speed*(this.skill.event===2?.64:.86));
+      if(this.u===1&&live)this.finishGate();
+      return
+   }
+   if(this.available)this.gateAge+=dt;
+   if(this.remaining<=0&&!this.held){
+     this.misses++;this.kind='miss';this.problem=({wrap:'Wrap missed. The twist did not start.',plant:'Both hands were needed for support.',catch:'The regrasp window closed.',block:'The push was late.',release:'The release window closed.',stick:'The landing window closed.'})[a]||'Time ran out at '+seg.name.toLowerCase()+'.';return
+   }
+   let rate=pace;
+   if(a==='circle')rate=seg.seconds/(m==='Continuous'?1.55:2.8);
+   if(a==='block'&&!this.held)rate=0;
+   if(a==='stick'&&this.u>=.58)rate*=m==='Continuous'?.72:.48;
+   if(seg.key==='vaultAir'&&this.skill.twist&&m!=='Continuous')rate*=.49;
+   this.time=Math.min(seg.seconds,this.time+dt*rate);
+   if(this.u>=1&&(this.held||!a)){
+     if(this.held)this.finishGate();else this.advance()
+   }
+ }
+ frame(hit=[]){
+    let seg=this.seg,u=this.u;
+    let show=this.watch||this.kind==='done',end=this.kind==='done';
+    let side=this.side||1,turn=this.skill.turn&&this.skill.twist!==180?-1:1;
+    let judge=seg.key==='finish'?side*turn*90:this.action==='judge'?side*turn*90*ease(this.commit/.55):0;
+    if(this.watch&&this.action==='judge')judge=side*turn*90*ease((u-.45)/.55);
+    let salute=(seg.key==='finish'||seg.key==='salute')?(end?1:show?ease((u-.62)/.38):ease(this.commit/.45)):0;
+    const v=pose(this.skill,seg,u,{...this.settings,judge,salute,hit,reach:this.action==='plant'&&!show?.035:0});
+    if(this.action==='catch'&&!this.watch&&!this.held&&!this.commit){
+       for(const h of v.hands){h.closed=false;h.p=h.p.map((val,i)=>val+.052*(v.eye[i]-val))}
+    }
+    return v
+ }
+}

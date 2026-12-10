@@ -8,6 +8,7 @@
     '/room-measure': { id: 'room-measure', name: 'Room Measure', worker: '/room-measure/sw.js', scope: '/room-measure/' },
     '/room-measure/index.html': { id: 'room-measure', name: 'Room Measure', worker: '/room-measure/sw.js', scope: '/room-measure/' },
     '/qr-code': { id: 'qr-code', name: 'FGS QR Code Generator' },
+    '/gymnastics': { id: 'gymnastics', name: 'Gymnastics POV', banner: false },
     '/volleyball': { id: 'volleyball', name: 'Volleyball Replay', banner: false },
     '/replay': { id: 'replay', name: 'Replay Cam' },
     '/replay/index.html': { id: 'replay', name: 'Replay Cam' }

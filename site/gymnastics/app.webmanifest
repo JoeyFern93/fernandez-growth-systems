@@ -1,0 +1,6 @@
+{
+ "name":"Gymnastics POV · FGS","short_name":"Gymnastics POV",
+ "id":"/tools/gymnastics/","start_url":"/gymnastics/","scope":"/gymnastics/","display":"standalone",
+ "background_color":"#0b2529","theme_color":"#0b2529",
+ "icons":[{"src":"/gymnastics/icon.png","sizes":"512x512","type":"image/png","purpose":"any"}]
+}

@@ -1,6 +1,6 @@
 # Add a tool to the home screen
 
-The shared install UI is used by QR Code Generator, Room Measure, Volleyball Replay and the tools directory.
+The shared install UI is used by Gymnastics POV, QR Code Generator, Room Measure, Volleyball Replay and the tools directory.
 It provides an **Add to Home Screen** button and an optional dismissible suggestion. A real
 `beforeinstallprompt` event enables the browser's native prompt, invoked only by
 a user click. Other browsers receive device-specific instructions. An installed
@@ -47,6 +47,7 @@ stable even when the manifest filename itself changes.
 | Vault POV | `./` (resolves to `/`) | `/vault/` | `/vault/` |
 | Room Measure | `/tools/room-measure` | `/room-measure/` | `/room-measure/` |
 | QR Code Generator | `/tools/qr-code/` | `/qr-code/` | None |
+| Gymnastics POV | `/tools/gymnastics/` | `/gymnastics/` | `/gymnastics/` |
 | Volleyball Replay | `/volleyball/` | `/volleyball/` | None |
 | Replay Cam | `/replay/` | `/replay/` | `/replay/` |
 
