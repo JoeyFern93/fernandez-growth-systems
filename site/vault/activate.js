@@ -2,12 +2,23 @@
 function enter(){if(typeof vaultIntro!=='undefined')vaultIntro.next();location.replace('./'+location.search+location.hash)}
 (async()=>{
  if(!('serviceWorker' in navigator)){enter();return}
- const url=new URL('./sw.js?build=18',location.href).href;
- const register=()=>navigator.serviceWorker.register(url,{scope:'./',updateViaCache:'none'});
+ const url=new URL('./sw.js',location.href);
+ const register=()=>navigator.serviceWorker.register(url.href,{scope:'./',updateViaCache:'none'});
  let reg=await register();
- const active=()=>reg.active?.scriptURL===url&&reg.active.state==='activated'&&navigator.serviceWorker.controller?.scriptURL===url;
+ async function ready(){
+   const worker=reg.active;
+   if(worker?.state!=='activated'||navigator.serviceWorker.controller!==worker||
+      new URL(worker.scriptURL).pathname!==url.pathname)return false;
+   return new Promise(resolve=>{
+     const channel=new MessageChannel();
+     const done=value=>{clearTimeout(timer);channel.port1.close();resolve(value)};
+     const timer=setTimeout(()=>done(false),800);
+     channel.port1.onmessage=e=>done(e.data==='fgs-vault-root-20261210-19');
+     worker.postMessage('check-vault',[channel.port2]);
+   })
+ }
  for(let i=0;i<200;i++){
-   if(active()&&(await caches.keys()).includes("fgs-vault-root-20261210-18")){enter();return}
+   if(await ready()){enter();return}
    // The CDN may still be rolling out one of the offline files.
    if(i&&i%35===0&&!reg.installing&&!reg.waiting)reg=await register();
    await new Promise(done=>setTimeout(done,100))

@@ -775,10 +775,14 @@ function offlineDetail(){
  status==='unsupported'?'This browser cannot save a copy here. Open the link in a regular browser window.':
  'Keep this page open until you see Ready offline.'
 }
+// An update can install new bytes under an older script query string.
+// Check the exact worker path and let the worker verify the release and files.
+const workerURL=new URL('./sw.js', location.href);
+const vaultWorker=worker=>worker && new URL(worker.scriptURL).pathname===workerURL.pathname;
 let checkId=0;
 async function verifyOffline(){
  const api=navigator.serviceWorker,worker=api?.controller;
- if(!worker?.scriptURL.endsWith('/sw.js?build=18')||worker.state!=='activated')return;
+ if(!vaultWorker(worker)||worker.state!=='activated')return;
  const id=++checkId;
  const channel=new MessageChannel();
  const finish=ok=>{
@@ -786,7 +790,7 @@ async function verifyOffline(){
    if(checkId===id)savedState(ok?'yes':'no')
  };
  const timer=setTimeout(()=>finish(false),12000);
- channel.port1.onmessage=e=>finish(e.data==='fgs-vault-root-20261210-18');
+ channel.port1.onmessage=e=>finish(e.data==='fgs-vault-root-20261210-19');
  try{worker.postMessage('check-vault',[channel.port2])}catch{finish(false)}
 }
 async function offline(){
@@ -796,8 +800,8 @@ async function offline(){
  try{
    // A saved launch can run with the radio off, including while an update check fails.
    let reg=await api.getRegistration('./');
-   if(!reg||!reg.active?.scriptURL.endsWith('/sw.js?build=18')){
-     reg=await api.register('./sw.js?build=18',{scope:'./',updateViaCache:'none'})
+   if(!vaultWorker(reg?.active)){
+     reg=await api.register(workerURL.href,{scope:'./',updateViaCache:'none'})
    }
    const changed=()=>{
      if(reg.installing?.state==='redundant'||(!reg.installing&&!reg.waiting&&!reg.active))savedState('no');

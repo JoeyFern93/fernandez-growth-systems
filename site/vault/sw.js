@@ -1,6 +1,6 @@
 // The old /tools/vault/ worker removes other vault-pov-* caches on this origin.
-const version='fgs-vault-root-20261210-18';
-const shell=['./','./gym.bin','./wrap.js?build=16','./mark.svg','./motion.js?build=10','./gym.js?build=11','./app.js?build=18','./style.css?build=18','./app.webmanifest?build=17','./opening.css?build=15','./opening.js?build=15','./score.js?build=14','./icon-192.png','./icon-180.png','./icon-512.png','/assets/brand/icons/FGS-JF-Leaf-512-v3.png','/assets/brand/icons/FGS-JF-Leaf-192-v3.png'];
+const version='fgs-vault-root-20261210-19';
+const shell=['./','./gym.bin','./wrap.js?build=16','./mark.svg','./motion.js?build=10','./gym.js?build=11','./app.js?build=19','./style.css?build=18','./app.webmanifest?build=17','./opening.css?build=15','./opening.js?build=15','./score.js?build=14','./icon-192.png','./icon-180.png','./icon-512.png','/assets/brand/icons/FGS-JF-Leaf-512-v3.png','/assets/brand/icons/FGS-JF-Leaf-192-v3.png'];
 shell.push('./turns.js?build=10','./turn-left.webp?build=10','./turn-right.webp?build=10','./judge.js?build=11','./poses.js?build=6','./left.webp?build=6','./right.webp?build=6');
 shell.push('/qr-code/qrcode-generator.js', '/assets/share-tool.js', '/assets/share-tool.css');
 const url=path=>new URL(path,self.location.href);
@@ -10,7 +10,7 @@ async function download(key){
  const response=await fetch(key,{cache:'reload'});
  if(!response.ok||response.type==='opaque')throw Error('Unavailable file');
  if(key===home){
-   if(!(await response.clone().text()).includes('app.js?build=18'))throw Error('Release still updating');
+   if(!(await response.clone().text()).includes('app.js?build=19'))throw Error('Release still updating');
  }else if((response.headers.get('content-type')||'').includes('text/html'))throw Error('Unexpected web page');
  return response
 }
