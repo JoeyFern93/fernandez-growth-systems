@@ -1,13 +1,13 @@
 // This uncached entry is also reachable under a previous cache-first worker.
-function enter(){if(typeof vaultIntro!=='undefined')vaultIntro.next();location.replace('./')}
+function enter(){if(typeof vaultIntro!=='undefined')vaultIntro.next();location.replace('./'+location.search+location.hash)}
 (async()=>{
  if(!('serviceWorker' in navigator)){enter();return}
- const url=new URL('./sw.js?build=16',location.href).href;
+ const url=new URL('./sw.js?build=17',location.href).href;
  const register=()=>navigator.serviceWorker.register(url,{scope:'./',updateViaCache:'none'});
  let reg=await register();
  const active=()=>reg.active?.scriptURL===url&&reg.active.state==='activated'&&navigator.serviceWorker.controller?.scriptURL===url;
  for(let i=0;i<200;i++){
-   if(active()&&(await caches.keys()).includes("vault-pov-20261209-16")){enter();return}
+   if(active()&&(await caches.keys()).includes("fgs-vault-root-20261210-17")){enter();return}
    // The CDN may still be rolling out one of the offline files.
    if(i&&i%35===0&&!reg.installing&&!reg.waiting)reg=await register();
    await new Promise(done=>setTimeout(done,100))

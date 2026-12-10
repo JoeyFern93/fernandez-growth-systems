@@ -19,7 +19,7 @@ const ITEM_ID = /^[0-9a-f-]{36}$/;
 const NOTE_FIELDS = "id, page_id AS pageId, capture_id AS captureId, x, y, name, text, context, created_at AS createdAt, resolved";
 const FGS_HOST = "www.fernandezgrowthsystems.com";
 const FGS_ALIASES = new Set(["fernandezgrowthsystems.com", FGS_HOST, "ferngrowthsystems.com", "www.ferngrowthsystems.com"]);
-const FGS_ROUTES = new Set(["/", "/index", "/tools", "/tools/room-measure", "/replay", "/build-fix-sprint", "/growth-systems-review", "/ongoing-growth-support", "/inquiry-privacy", "/thank-you", "/404"]);
+const FGS_ROUTES = new Set(["/", "/index", "/tools", "/tools/room-measure", "/room-measure", "/replay", "/build-fix-sprint", "/growth-systems-review", "/ongoing-growth-support", "/inquiry-privacy", "/thank-you", "/404"]);
 
 class ApiError extends Error {
   constructor(status, message) { super(message); this.status = status; }

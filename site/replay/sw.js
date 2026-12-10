@@ -1,7 +1,8 @@
 'use strict';
 const CACHE_PREFIX = 'fgs-replay-';
-const CACHE_NAME = CACHE_PREFIX + 'v18-7e5069636023';
+const CACHE_NAME = CACHE_PREFIX + 'v19-tool-share-20261210';
 const APP_SHELL = [
+  '/qr-code/qrcode-generator.js', '/assets/share-tool.js', '/assets/share-tool.css',
   './tv/quality.js?v=df1580f4c305', './tv/quality.css?v=eb51917b3520',
   './', './css/app-v10.css?v=1691ba92efd2', './css/dashboard-v11.css?v=bb7adb4edd7a', './js/dashboard-v11.js?v=4b4ca30c573a',
   './js/frame-times-v1.js?v=2d651db02d37', './js/frame-export-v1.js?v=ff4b11081252', './js/app-v11.js?v=bfcf94b682da', './js/replay-ui.js?v=5994a7be705f',

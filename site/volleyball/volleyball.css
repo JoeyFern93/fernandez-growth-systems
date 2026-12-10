@@ -34,3 +34,6 @@ p{font-size:.87rem;color:#bbccbc;margin:.55rem 0}
 #tracked:focus-visible{outline:3px solid #fcd778;outline-offset:-3px}
 #ring{position:absolute;top:0;left:0;width:clamp(16px,2.2vw,30px);height:clamp(16px,2.2vw,30px);border-radius:50%;border:2px solid #d2f394;box-shadow:0 0 0 1.5px #132118,inset 0 0 0 1px #132118;pointer-events:none}
 #tracked.marking #ring{border-color:white}
+
+.rally-actions{display:flex;align-items:center;gap:8px;flex:none}
+@media(max-width:460px){header{flex-wrap:wrap;gap:8px}.rally-actions{margin-left:auto}}

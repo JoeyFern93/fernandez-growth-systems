@@ -8,6 +8,10 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const output = path.join(root, 'dist');
 await mkdir(output, {recursive:true});
 await cp(path.join(root,'public'), output, {recursive:true});
+// Serve the same local QR renderer on the separate Site Review origin.
+for (const asset of ['assets/share-tool.js','assets/share-tool.css','qr-code/qrcode-generator.js','qr-code/qrcode-license.txt']) {
+  await cp(path.join(root,'../../site',asset), path.join(output,asset));
+}
 const downloads = path.join(output, 'downloads');
 await mkdir(downloads, {recursive:true});
 await writeFile(path.join(downloads, 'fgs-site-review.zip'), await extensionZip(path.join(root, 'extension')));

@@ -27,3 +27,26 @@
 /replay-studio/css/* /replay/css/:splat 301
 /replay-studio/icons/* /replay/icons/:splat 301
 /replay-studio/js/* /replay/js/:splat 301
+
+# Keep /tools as the directory. Exact page aliases leave legacy workers reachable.
+/tools/vault /vault/ 301
+/tools/vault/ /vault/ 301
+/tools/vault/index.html /vault/ 301
+/tools/vault/index /vault/ 301
+/tools/vault/update /vault/update 301
+/tools/vault/update/ /vault/update 301
+/tools/vault/update.html /vault/update 301
+/tools/qr-code /qr-code/ 301
+/tools/qr-code/ /qr-code/ 301
+/tools/qr-code/index.html /qr-code/ 301
+/tools/qr-code/index /qr-code/ 301
+/tools/room-measure /room-measure/ 301
+/tools/room-measure/ /room-measure/ 301
+/tools/room-measure.html /room-measure/ 301
+/tools/room-measure/index.html /room-measure/ 301
+
+# Old installs may re-fetch their original manifest URLs. Keep their IDs stable.
+/tools/vault/app.webmanifest /vault/app.webmanifest 200
+/tools/qr-code/manifest.webmanifest /qr-code/manifest.webmanifest 200
+/tools/room-measure.webmanifest /room-measure/manifest.webmanifest 200
+/tools/vault/mark.svg /vault/mark.svg 200

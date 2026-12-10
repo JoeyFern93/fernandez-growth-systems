@@ -1,6 +1,6 @@
 # Add a tool to the home screen
 
-The shared install UI is used by Replay Cam, Room Measure, and the tools directory.
+The shared install UI is used by Replay Cam, QR Code Generator, Room Measure, and the tools directory.
 It always provides an **Add as app** button and a dismissible suggestion. A real
 `beforeinstallprompt` event enables the browser's native prompt, invoked only by
 a user click. Other browsers receive device-specific instructions. An installed
@@ -41,16 +41,26 @@ stable even when the manifest filename itself changes.
 
 ## Current identities
 
-| Tool | ID and start URL | Manifest scope | Worker scope |
+| Tool | ID (identity only) | Start URL and manifest scope | Worker scope |
 | --- | --- | --- | --- |
 | Tools directory | `/tools` | `/tools` | `/tools` |
-| Room Measure | `/tools/room-measure` | `/tools/room-measure` | `/tools/room-measure` |
+| Vault POV | `./` (resolves to `/`) | `/vault/` | `/vault/` |
+| Room Measure | `/tools/room-measure` | `/room-measure/` | `/room-measure/` |
+| QR Code Generator | `/tools/qr-code/` | `/qr-code/` | None |
 | Replay Cam | `/replay/` | `/replay/` | `/replay/` |
 
-The directory's scope contains Room Measure, but its worker deliberately ignores
-Room Measure navigations. The Room worker has the more specific scope and caches
-only Room Measure. Opening another tool from the directory may use a browser
-window if that route is outside the installed directory app's scope.
+Keep the old manifest URLs readable for previously installed apps. IDs are
+stable even when launch URLs change. The old Vault and Room workers still serve
+their last cached copy offline and use the network for navigations online. A
+cache-first Vault install may need a second launch after its first online update.
+The old Vault worker may delete any other cache named vault-pov-*. Keep new
+releases under fgs-vault-root-* and never purge the legacy cache during migration.
+
+Test on a single branch alias across deployments. Install the old version, load
+offline, update the branch, reconnect and open both paths, then turn networking
+off again. Confirm both workers and both caches survive. Verify the QR code
+offline too. The QR target is always the public tool start on the current origin.
+Share links never include an invitation, saved review, entered URL or session.
 
 Test a native browser install where supported, manual iPhone/iPad instructions,
 keyboard dialog open/Escape/focus return, banner dismissal, each app's launch

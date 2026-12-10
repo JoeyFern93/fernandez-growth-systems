@@ -12,12 +12,16 @@
   <script defer src="/annotation-preview.js"></script>
   <link rel="stylesheet" href="/review.css"><link rel="stylesheet" href="/install.css">
   <script src="/install.js" defer></script><script src="/companion.js" defer></script><script src="/visual-marks.js" defer></script><script src="/review.js" defer></script><script src="/chrome-desktop.js" defer></script>
+<link rel="stylesheet" href="/assets/share-tool.css" data-tool-install-resource>
+<script defer src="/qr-code/qrcode-generator.js" data-tool-install-script></script>
+<script defer src="/assets/share-tool.js" data-tool-install-script></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="mast" id="mast"><div class="shell bar">
     <a class="brand" href="/" aria-label="FGS Site Review home"><img src="/fgs-logo.webp" alt="Fernandez Growth Systems"><span>Site Review</span></a>
-    <a href="https://www.fernandezgrowthsystems.com/tools">All tools ↗</a>
+    <button type="button" hidden data-tool-install-ui class="qr-icon" data-share-tool="Site Review" data-tool-path="/"></button>
+<a href="https://www.fernandezgrowthsystems.com/tools">All tools ↗</a>
   </div></header>
   <main id="main" tabindex="-1">
     <noscript>Enable JavaScript to open a website and save feedback.</noscript>
@@ -110,6 +114,7 @@
   <dialog class="drawer" id="menu-dialog" aria-labelledby="options-title"><div class="dialog-head"><h2 id="options-title">Review options</h2><button class="x" data-close aria-label="Close options">×</button></div>
     <div class="stack"><p id="round" class="context"></p><label id="page-list">Review page<select id="page-select"></select></label>
       <a id="open-page" target="_blank" rel="noopener noreferrer">Open original site ↗</a>
+      <button type="button" hidden data-tool-install-ui class="share-start" data-share-tool="Site Review" data-tool-path="/">Share Site Review home</button>
       <button id="return-live" hidden>Return to website</button><button id="open-images">Review a screenshot</button>
       <section id="owner-panel" class="section-rule" hidden><details id="owner-tools"><summary>Manage review</summary><div class="stack">
         <form id="add-page" class="stack"><label>Add a page<input name="url" inputmode="url" placeholder="https://example.com/about" maxlength="1800" required></label><button type="submit">Add page</button><div class="form-error" role="alert"></div></form>

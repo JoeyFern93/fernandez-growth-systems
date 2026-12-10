@@ -5,9 +5,9 @@
   const apps = {
     '/tools': { id: 'directory', name: 'FGS Tools', worker: '/tools-directory-sw.js', scope: '/tools' },
     '/tools.html': { id: 'directory', name: 'FGS Tools', worker: '/tools-directory-sw.js', scope: '/tools' },
-    '/tools/room-measure': { id: 'room-measure', name: 'Room Measure', worker: '/tools/room-measure-sw.js', scope: '/tools/room-measure' },
-    '/tools/room-measure.html': { id: 'room-measure', name: 'Room Measure', worker: '/tools/room-measure-sw.js', scope: '/tools/room-measure' },
-    '/tools/qr-code': { id: 'qr-code', name: 'FGS QR Code Generator' },
+    '/room-measure': { id: 'room-measure', name: 'Room Measure', worker: '/room-measure/sw.js', scope: '/room-measure/' },
+    '/room-measure/index.html': { id: 'room-measure', name: 'Room Measure', worker: '/room-measure/sw.js', scope: '/room-measure/' },
+    '/qr-code': { id: 'qr-code', name: 'FGS QR Code Generator' },
     '/replay': { id: 'replay', name: 'Replay Cam' },
     '/replay/index.html': { id: 'replay', name: 'Replay Cam' }
   };

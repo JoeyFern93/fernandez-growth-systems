@@ -69,6 +69,26 @@ https://:version.:project.pages.dev/*
   X-Robots-Tag: noindex, follow
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
+/vault/*
+  X-Robots-Tag: noindex, follow
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+  Cache-Control: no-transform
+
+/vault/sw.js
+  Cache-Control: no-cache
+
+/qr-code/*
+  X-Robots-Tag: noindex, follow
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/room-measure/*
+  X-Robots-Tag: noindex, follow
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/room-measure/sw.js
+  Cache-Control: no-cache
+
 /p/1dadf9e599f0ab706c9c/*
   X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
   Cache-Control: private, no-store

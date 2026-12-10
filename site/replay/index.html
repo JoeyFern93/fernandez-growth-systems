@@ -26,6 +26,9 @@
   <script defer src="/replay/tv/quality.js?v=df1580f4c305"></script>
   <script src="js/install-v4.js?v=32944f14ecd6" defer></script>
   <script defer src="/assets/fgs-review-bridge.js?v=d8293ba5c04f" data-review-origin="https://sitereview.fernandezgrowthsystems.com"></script>
+<link rel="stylesheet" href="/assets/share-tool.css" data-tool-install-resource>
+<script defer src="/qr-code/qrcode-generator.js" data-tool-install-script></script>
+<script defer src="/assets/share-tool.js" data-tool-install-script></script>
 </head>
 <body class="fgs-replay" data-tool-name="Replay Cam">
   <a class="skip-link" href="#main">Skip to replay controls</a>
@@ -41,7 +44,8 @@
         </nav>
       </details>
     </div><span id="connectionBadge" class="badge">Ready</span></div>
-    <div class="header-actions"><button id="installBtn" type="button" class="button button-secondary" hidden>How to install</button><button id="fullscreenBtn" type="button" class="button button-secondary">Full screen</button></div>
+    <div class="header-actions"><button type="button" hidden data-tool-install-ui class="qr-icon button button-secondary" data-share-tool="Replay Cam" data-tool-path="/replay/"></button>
+<button id="installBtn" type="button" class="button button-secondary" hidden>How to install</button><button id="fullscreenBtn" type="button" class="button button-secondary">Full screen</button></div>
   </header>
   <main class="app-shell" id="main" tabindex="-1">
     <section id="replayStage" class="replay-stage dashboard-stage" aria-label="Camera and replay workspace">

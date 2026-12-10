@@ -274,6 +274,10 @@ action.onclick=()=>{if(phase==='ready'||phase==='done')begin(phase==='done'?star
  if(phase==='stick'&&age<.44){say('Let the feet settle first');return}
  assisted=true;if(phase==='run')beat(lastSide===-1?1:-1);else pass()
 }};
+// Keep a timed drill from advancing while the share code is visible.
+const shareButton=document.querySelector('[data-share-tool]');
+shareButton.addEventListener('toolshareopen',()=>{paused=true;clear()});
+shareButton.addEventListener('toolshareclose',()=>{paused=false;clear()});
 $('install').onclick=()=>instructions();$('menu').onclick=()=>settings();$('pause').onclick=()=>stop();$('restart').onclick=()=>begin(startAt);
 modal.addEventListener('cancel',e=>{e.preventDefault();if(miss)stop(true);else close()});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstall=e});
@@ -759,7 +763,7 @@ function offlineDetail(){
 let checkId=0;
 async function verifyOffline(){
  const api=navigator.serviceWorker,worker=api?.controller;
- if(!worker?.scriptURL.endsWith('/sw.js?build=16')||worker.state!=='activated')return;
+ if(!worker?.scriptURL.endsWith('/sw.js?build=17')||worker.state!=='activated')return;
  const id=++checkId;
  const channel=new MessageChannel();
  const finish=ok=>{
@@ -767,7 +771,7 @@ async function verifyOffline(){
    if(checkId===id)savedState(ok?'yes':'no')
  };
  const timer=setTimeout(()=>finish(false),12000);
- channel.port1.onmessage=e=>finish(e.data==='vault-pov-20261209-16');
+ channel.port1.onmessage=e=>finish(e.data==='fgs-vault-root-20261210-17');
  try{worker.postMessage('check-vault',[channel.port2])}catch{finish(false)}
 }
 async function offline(){
@@ -777,8 +781,8 @@ async function offline(){
  try{
    // A saved launch can run with the radio off, including while an update check fails.
    let reg=await api.getRegistration('./');
-   if(!reg||!reg.active?.scriptURL.endsWith('/sw.js?build=16')){
-     reg=await api.register('./sw.js?build=16',{scope:'./',updateViaCache:'none'})
+   if(!reg||!reg.active?.scriptURL.endsWith('/sw.js?build=17')){
+     reg=await api.register('./sw.js?build=17',{scope:'./',updateViaCache:'none'})
    }
    const changed=()=>{
      if(reg.installing?.state==='redundant'||(!reg.installing&&!reg.waiting&&!reg.active))savedState('no');
@@ -800,3 +804,12 @@ addEventListener('online',()=>{
 addEventListener('pageshow',e=>{if(e.persisted)verifyOffline()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verifyOffline()});
 offline();
+
+// An installed legacy worker can answer before the network sees its redirect.
+// Ask only that existing registration to check for the network-first update.
+if (navigator.serviceWorker && navigator.onLine) {
+  const oldScope = new URL('/tools/vault/', location.origin).href;
+  navigator.serviceWorker.getRegistration(oldScope).then(reg => {
+    if (reg?.scope === oldScope) return reg.update();
+  }).catch(() => {});
+}

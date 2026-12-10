@@ -10,22 +10,27 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Vault POV · FGS Tools</title>
-<link rel="manifest" href="./app.webmanifest?build=14"><link rel="icon" href="./mark.svg"><link rel="apple-touch-icon" href="../../assets/brand/icons/FGS-JF-Leaf-192-v3.png">
-<link rel="preload" as="image" href="../../assets/brand/icons/FGS-JF-Leaf-512-v3.png">
+<link rel="canonical" href="https://www.fernandezgrowthsystems.com/vault/">
+<link rel="manifest" href="./app.webmanifest?build=17"><link rel="icon" href="./mark.svg"><link rel="apple-touch-icon" href="/assets/brand/icons/FGS-JF-Leaf-192-v3.png">
+<link rel="preload" as="image" href="/assets/brand/icons/FGS-JF-Leaf-512-v3.png">
 <style>html,body{margin:0;background:#f5f7f2}</style>
 <script src="./opening.js?build=15"></script>
 <link rel="stylesheet" href="./opening.css?build=15">
 <link rel="stylesheet" href="./style.css?build=14">
+<link rel="stylesheet" href="/assets/share-tool.css" data-tool-install-resource>
+<script defer src="/qr-code/qrcode-generator.js" data-tool-install-script></script>
+<script defer src="/assets/share-tool.js" data-tool-install-script></script>
 </head>
 <body>
 <div id="splash">
-  <img src="../../assets/brand/icons/FGS-JF-Leaf-512-v3.png" width="512" height="512" alt="Fernandez Growth Systems" fetchpriority="high">
+  <img src="/assets/brand/icons/FGS-JF-Leaf-512-v3.png" width="512" height="512" alt="Fernandez Growth Systems" fetchpriority="high">
   <a class="recovery" href="./">Taking longer than expected? Reload</a>
 </div>
 <main id="app" inert>
 <header>
 <button id="menu" aria-label="Choose vault and settings"><img src="./mark.svg" width="44" height="44" alt=""><span><small>Vault POV</small><strong id="title">Front Handspring</strong></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
 <div id="buttons">
+<button type="button" hidden data-tool-install-ui class="qr-icon" data-share-tool="Vault POV" data-tool-path="/vault/"></button>
 <button id="install" aria-label="Install or view instructions" title="Add to Home Screen"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M6 11H3v10h18V11h-3"/></svg></button>
 <button id="restart" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 .5 8"/></svg></button>
 <button id="pause" aria-label="Pause" title="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
@@ -55,5 +60,5 @@
 </main>
 <dialog id="sheet"><form method="dialog"><div id="sheetBody"></div></form></dialog>
 <noscript>Enable JavaScript to run this local vault simulation.</noscript>
-<script type="module" src="./app.js?build=16"></script>
+<script type="module" src="./app.js?build=17"></script>
 </body></html>

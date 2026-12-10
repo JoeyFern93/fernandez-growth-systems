@@ -13,11 +13,15 @@
   <script defer src="director.js"></script>
   <script defer src="analysis-runner.js"></script>
   <script defer src="player.js"></script>
+<link rel="stylesheet" href="/assets/share-tool.css" data-tool-install-resource>
+<script defer src="/qr-code/qrcode-generator.js" data-tool-install-script></script>
+<script defer src="/assets/share-tool.js" data-tool-install-script></script>
 </head>
 <body>
   <main>
     <header><div><a href="/tools">All tools</a><h1>Volleyball Replay</h1></div>
-      <label class="file-button">Open local rally<input id="file" type="file" accept="video/*"></label></header>
+      <div class="rally-actions"><button type="button" hidden data-tool-install-ui class="qr-icon" data-share-tool="Volleyball Replay" data-tool-path="/volleyball/"></button>
+<label class="file-button">Open local rally<input id="file" type="file" accept="video/*"></label></div></header>
     <section id="viewer" aria-label="Replay">
       <figure><figcaption><span id="caption">Baseline · Follow Play</span><span id="source">Mock rally</span></figcaption>
         <canvas id="primary" width="960" height="540" aria-label="Mock volleyball rally, primary angle"></canvas>
