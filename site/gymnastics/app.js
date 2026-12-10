@@ -169,9 +169,12 @@ function drill(){
  const picks=game.path.map((seg,i)=>{
    if(!seg.action||['block','wrap','judge','catch'].includes(seg.action)||seg.key==='finish')return '';
    const name=seg.name==='Snap down'?game.path[i-2].name+' · Snap down':seg.name;
-   const copy=seg.action==='lift'&&skill.event===2?'Two-foot rebound':
-     seg.action==='plant'&&skill.twist?'Contact, block and wrap':
-     seg.action==='release'?'Release and catch':prompts[seg.action][0];
+   const copy=seg.action==='lift'&&skill.event===2?(seg.key==='punch'?'Two-foot punch':'Two-foot rebound'):
+     seg.action==='lift'&&seg.key==='kip'?'Lift feet toward the rail':
+     seg.action==='plant'&&skill.twist&&skill.event===0?'Contact, block and wrap':
+     seg.action==='release'?(skill.plan==='gienger'?'Release and catch':'Release to flyaway'):
+     seg.action==='line'?'Hold the marks still':
+     seg.action==='press'&&['hip','kip'].includes(seg.key)?'Press to front support':prompts[seg.action][0];
    return '<button class="choice" data-start="'+i+'"><span>'+name+'</span><small>'+copy+'</small></button>'
  }).join('');
  openSheet('Practice from a cue','<p>'+skill.name+' · Pick a starting point and continue to the finish.</p>'+picks+'<button id="exit" class="soft full">Exit to start</button>');
