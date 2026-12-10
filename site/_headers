@@ -58,6 +58,13 @@ https://:version.:project.pages.dev/*
   X-Robots-Tag: noindex
 
 # The tools directory is available by direct URL and stays unlisted.
+/tools/gymnastics/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+  Cache-Control: no-transform
+
+/tools/gymnastics/sw.js
+  Cache-Control: no-cache
+
 /tools/vault/*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
   Cache-Control: no-transform
