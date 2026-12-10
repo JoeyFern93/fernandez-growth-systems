@@ -73,7 +73,7 @@ https://:version.:project.pages.dev/*
   Cache-Control: no-cache
 
 /tools*
-  X-Robots-Tag: noindex, follow
+  X-Robots-Tag: noindex, nofollow, noarchive
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
 /gymnastics/*

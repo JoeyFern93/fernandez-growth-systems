@@ -1,6 +1,6 @@
 'use strict';
 const CACHE_PREFIX = 'fgs-replay-';
-const CACHE_NAME = CACHE_PREFIX + 'v20-tool-install-20261210';
+const CACHE_NAME = CACHE_PREFIX + 'v21-unlisted-20261210';
 const APP_SHELL = [
   '/qr-code/qrcode-generator.js', '/assets/share-tool.js', '/assets/share-tool.css',
   './tv/quality.js?v=df1580f4c305', './tv/quality.css?v=eb51917b3520',

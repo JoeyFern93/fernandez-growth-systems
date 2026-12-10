@@ -63,3 +63,17 @@ test('new Vault activation never deletes existing legacy or unrelated caches', a
   assert.deepEqual(deleted, [stale]);
   assert.doesNotMatch(site('tools/vault/sw.js'), /caches\.delete|\.unregister\(/);
 });
+
+test('public pages and tool controls never send a visitor to the directory', () => {
+  const pages = ['index.html', 'qr-code/index.html', 'gymnastics/index.html',
+    'vault/index.html', 'vault/app.js', 'room-measure/index.html', 'replay/index.html',
+    'volleyball/index.html', '../apps/site-review/public/index.html'];
+  for (const page of pages) {
+    assert.doesNotMatch(site(page), /(?:href|data-tool-path)\s*=\s*['"](?:https?:\/\/[^/]+)?\/tools(?:\.html|\/)?(?:[?#][^'"]*)?['"]/i, page);
+    assert.doesNotMatch(site(page), /All (?:FGS )?tools\b/i, page);
+  }
+  assert.doesNotMatch(site('assets/tool-install-v1.js'), /['"]\/tools(?:\.html)?['"]/);
+  assert.match(directory, /name="referrer" content="no-referrer"/);
+  assert.match(directory, /name="robots" content="noindex, nofollow/);
+  assert.match(directory, /data-directory-scope="\/tools"/);
+});

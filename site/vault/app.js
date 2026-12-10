@@ -167,7 +167,7 @@ function settings(id=opts.id,draft=null){
    row('judge','Judge view',[[-1,'Left judge'],[1,'Right judge'],[0,'Off']]);
  show('<div class="setup"><small>Vault POV</small><h2>Choose a vault</h2><div class="vaults">'+vaults.map((v,i)=>'<button type="button" data-vault="'+i+'" aria-pressed="'+(id===i)+'">'+v+'</button>').join('')+'</div><p id="placement" class="note"></p>'+primary+switches+
    '<details id="timing"><summary>Timing and playback</summary>'+timing+'</details><details id="controls"><summary>Controls and judge view</summary>'+controls+'</details>'+
-   '<div class="links">'+btn('how','Control guide')+'<a href="/tools">FGS Tools</a></div><p class="note">Stay still. Full rotation may cause discomfort.</p>'+
+   '<div class="links">'+btn('how','Control guide')+'</div><p class="note">Stay still. Full rotation may cause discomfort.</p>'+
    '<div class="foot launch">'+btn('back','Cancel')+btn('play','Start rep',true)+'</div></div>');
  function info(){
    const scored=$('set-scoring').checked,full=$('set-part').value==='signal';
@@ -790,7 +790,7 @@ async function verifyOffline(){
    if(checkId===id)savedState(ok?'yes':'no')
  };
  const timer=setTimeout(()=>finish(false),12000);
- channel.port1.onmessage=e=>finish(e.data==='fgs-vault-root-20261210-19');
+ channel.port1.onmessage=e=>finish(e.data==='fgs-vault-root-20261210-20');
  try{worker.postMessage('check-vault',[channel.port2])}catch{finish(false)}
 }
 async function offline(){

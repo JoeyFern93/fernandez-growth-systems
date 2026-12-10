@@ -3,8 +3,6 @@
 
   const path = location.pathname.replace(/\/$/, '');
   const apps = {
-    '/tools': { id: 'directory', name: 'FGS Tools', worker: '/tools-directory-sw.js', scope: '/tools' },
-    '/tools.html': { id: 'directory', name: 'FGS Tools', worker: '/tools-directory-sw.js', scope: '/tools' },
     '/room-measure': { id: 'room-measure', name: 'Room Measure', worker: '/room-measure/sw.js', scope: '/room-measure/' },
     '/room-measure/index.html': { id: 'room-measure', name: 'Room Measure', worker: '/room-measure/sw.js', scope: '/room-measure/' },
     '/qr-code': { id: 'qr-code', name: 'FGS QR Code Generator' },
@@ -13,7 +11,11 @@
     '/replay': { id: 'replay', name: 'Replay Cam' },
     '/replay/index.html': { id: 'replay', name: 'Replay Cam' }
   };
-  const app = apps[path];
+  // The unlisted directory supplies its own worker information.
+  const directory = document.currentScript?.dataset;
+  const app = directory?.directoryWorker && directory.directoryScope ? {
+    id: 'directory', name: 'FGS Tools', worker: directory.directoryWorker, scope: directory.directoryScope
+  } : apps[path];
   const triggers = [...document.querySelectorAll('[data-tool-install]')];
   if (!app || !['https:', 'http:'].includes(location.protocol)) {
     triggers.forEach(button => { button.hidden = true; });
