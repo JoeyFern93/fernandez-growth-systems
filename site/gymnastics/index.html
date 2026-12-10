@@ -23,7 +23,7 @@
 <section id="stage" aria-label="First-person practice space">
 <canvas id="gym"></canvas>
 <div class="top"><button id="pick" aria-label="Choose a skill"><span id="skill"></span><svg viewBox="0 0 24 24"><path d="M6 9L12 15L18 9"/></svg></button><div class="tools"><button id="drill" title="Practice from a cue" aria-label="Practice from a cue"><svg viewBox="0 0 24 24"><path d="M4 5H5M4 12H5M4 19H5M10 5H20M10 12H20M10 19H20"/></svg></button><button id="reset" aria-label="Restart rep"><svg viewBox="0 0 24 24"><path d="M4 4V10H10M4 10A8 8 0 1 1 5 17"/></svg></button><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5V19M15 5V19" stroke-width="3.5"/></svg></button></div></div>
-<div id="progress"></div><div id="timer"></div><div id="targets"></div><div id="note" role="status"></div>
+<div id="progress"></div><div id="timer"></div><div id="targets"></div><canvas id="trace" hidden aria-hidden="true"></canvas><div id="note" role="status"></div>
 <div id="transport" hidden><button id="back" aria-label="Previous frame">−1</button><button id="toggle">Pause</button><input id="seek" aria-label="Replay position" type="range" min="0" max="1000" value="0"><button id="next" aria-label="Next frame">+1</button><button id="rate">½×</button></div>
 </section>
 <footer><div class="instruction"><div id="tag"></div><h1 id="cue">Loading the gym…</h1><p id="hint"></p></div><div id="actions"><button id="action">Start POV</button><button id="secondary">Watch demo</button></div></footer>

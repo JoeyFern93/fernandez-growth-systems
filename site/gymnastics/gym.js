@@ -84,7 +84,7 @@ function hall(event){
        b(s*1.23,.21,z,.32,.12,.62,0x1c415d);
        for(let k of [-1,1])b(s*1.23,y/2,z+k*1.0,.013,Math.hypot(y-.2,2),.014,0x647881,-k*Math.atan2(2,y-.2)/rad);
      }
-     if(z<9)rod(g,2.44,.021,0xe6b480,[0,y,z]);
+     // Rails are drawn separately so the occupied one can flex with the grip.
    }
  }
  for(let s of [-1,1]){
@@ -147,7 +147,10 @@ export async function makeGym(canvas){
      draw(9,[-3.6,1.49,21.71],[[cos(wave),-sin(wave),0],[sin(wave),cos(wave),0],[0,0,1]]);
      if(s.ro)draw(13,origin);
    }
-   if(s.event===1)draw(12,[0,2.55-v.flex,10]);
+   if(s.event===1){
+     draw(12,[0,2.55-(s.low?0:v.flex),10]);
+     draw(12,[0,1.72-(s.low?v.flex:0),8.13])
+   }
    const points=[];
    for(const {hip,knee,ankle,toe} of v.limbs){
      limb(14,hip,knee);limb(15,knee,ankle);limb(16,ankle,toe)

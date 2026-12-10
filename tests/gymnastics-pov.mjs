@@ -2,7 +2,7 @@ import fs from 'fs';
 import assert from 'node:assert/strict';
 const path=new URL('../site/gymnastics/',import.meta.url);
 const src=n=>fs.readFileSync(new URL(n+'.js',path),'utf8'),url=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64');
-const mot=url(src('motion')), {pose,skills,sequence}=await import(mot),{Practice}=await import(url(src('practice').replace('./motion.js',mot)));
+const mot=url(src('motion')), {pose,skills,sequence,programs}=await import(mot),{Practice}=await import(url(src('practice').replace('./motion.js',mot)));
 let count=0;
 for(let i=0;i<skills.length;i++)for(let mode of ['Guided','Timed','Continuous'])for(let assist of [true,false])for(let side of [1,-1]){
  const g=new Practice(skills[i],{mode,window:5,dir:side,entry:side},'play');
@@ -63,3 +63,57 @@ run.beat(-1);run.tick(.2);run.beat(1);run.tick(.2);assert(run.time>0);
 for(let i=0;i<60;i++)run.tick(.05);
 assert.equal(run.speed,0);assert.equal(run.action,'run');
 console.log('Timeout, retry, approach, visible targets, rail contacts and eye continuity OK');
+
+const bars=skills.filter(s=>s.event===1);
+for(const group of programs)assert(bars.filter(s=>s.levels.includes(group)).length>=2,group);
+assert(!bars.some(s=>s.levels.includes('Gold')&&/giant/i.test(s.name)));
+const giant=skills[8],cycle=u=>pose(giant,{key:'giant',z:0},u);
+assert.equal(cycle(1).angle-cycle(0).angle,-360);
+assert(cycle(.25).eye[2]<10&&cycle(.75).eye[2]>10);
+assert(cycle(.51).eye[2]>cycle(.49).eye[2]&&cycle(.50).cam[2][2]>0);
+assert(cycle(.51).angle-cycle(.49).angle<cycle(.02).angle-cycle(0).angle);
+for(const s of bars){
+  let near=Infinity;
+  for(const seg of sequence(s)){
+    if(['land','dismount','fly'].includes(seg.key))continue;
+    for(let n=0;n<=100;n++){
+      const f=pose(s,seg,n/100);
+      for(const h of f.hands)assert.deepEqual(h.p,h.target,s.name);
+      for(const leg of f.limbs){
+        assert(leg.toe[1]>.2,s.name);
+        near=Math.min(near,Math.hypot(leg.ankle[1]-f.railY,leg.ankle[2]-f.railZ));
+      }
+    }
+  }
+  if(s.plan==='kip'||s.plan==='long')assert(near>.06&&near<.15,s.name);
+}
+let landings=0;
+for(const s of skills){
+  const path=sequence(s),idx=path.findIndex(p=>p.action==='stick');
+  if(idx<0)continue;
+  for(const mode of ['Guided','Timed','Continuous']){
+    const g=new Practice(s,{mode,window:5},'play');g.select(idx);
+    g.time=(g.opens-.01)*g.seg.seconds;
+    assert(!g.accept('stick'));g.time=g.opens*g.seg.seconds;
+    assert(g.accept('stick'));assert(!g.accept('stick'));
+    let frames=0;while(g.index===idx&&frames++<100)g.tick(.01);
+    assert(g.seg.key==='land'&&frames<=26,s.name+' '+mode+' '+frames);
+    landings++;
+  }
+  if(s.event===2&&s.turns){
+    const flight=path[idx];
+    for(const dir of [-1,1]){
+      const last=pose(s,flight,1,{dir}),land=pose(s,path[idx+1],0,{dir});
+      assert.equal(last.angle,360*s.turns);
+      assert(Math.abs(Math.sin((land.turn-last.turn)*Math.PI/360))<1e-6,s.name);
+      if(s.turns===2)assert(path.some(p=>p.action==='hold'&&p.b===.5));
+      if(!s.twist)continue;
+      const gate=path.findIndex(p=>p.action==='wrap'),g=new Practice(s,{mode:'Guided',dir},'play');
+      g.select(gate-1);assert(!g.accept('wrap'));g.select(gate);
+      for(let j=0;j<90;j++)g.tick(.03);
+      assert.equal(g.u,0);assert(g.accept('wrap'));assert(!g.accept('wrap'));
+      assert.equal(last.turn-pose(s,path[gate],0,{dir}).turn,s.twist*dir);
+    }
+  }
+}
+console.log('Bar direction, grip, kip clearance, groups, double saltos, signed twists and',landings,'landing windows OK');

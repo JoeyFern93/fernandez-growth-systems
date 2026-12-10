@@ -25,25 +25,119 @@ export const skills=[
  ['Round-off → Rebound','round','bounce'],['Round-off → Back handspring','round','back'],['Round-off → Back handspring → Back tuck','round','back','tuck'],
  ['Round-off → Back handspring → Back pike','round','back','pike'],['Round-off → Back handspring → Back layout','round','back','layout']].map(([name,...pass],i)=>({name,event:2,i,pass}))
 ];
+// Training groups index individual progressions, never routine credit or scoring.
+export const programs=['Gold','Platinum','Diamond','4','5','6','7','8','9','10'];
+const group=s=>s.split(' ');
+Object.assign(skills[8],{plan:'giant',levels:group('Platinum Diamond 7 8 9 10')});
+Object.assign(skills[9],{plan:'pair',levels:group('Diamond 7 8 9 10')});
+Object.assign(skills[10],{plan:'gienger',levels:group('10'),advanced:true});
+const barLibrary=[
+ ['Glide kip','kip','Gold Platinum Diamond 4 5 6 7 8 9 10',true],
+ ['Cast to horizontal','cast','Gold 4',true],
+ ['Cast → Back hip circle','hip','Gold 4',true],
+ ['Two back hip circles','hips','Gold',true],
+ ['Tap swing → Counterswing','tap','Gold Platinum 4 5 6'],
+ ['Long hang kip','long','Gold Platinum Diamond 4 5 6 7 8 9 10'],
+ ['Clear hip above horizontal','clear','Platinum Diamond 5 6 7 8',true],
+ ['Cast to handstand','handstand','Platinum Diamond 6 7 8 9 10'],
+ ['Clear hip to handstand','free','Platinum Diamond 6 7 8 9 10'],
+ ['Tap swing → Tucked flyaway','tuckOut','Platinum Diamond 5 6 7 8'],
+ ['Tap swing → Layout flyaway','layOut','Diamond 5 6 7 8 9'],
+ ['Cast → Giant → Layout flyaway','connected','Diamond 7 8 9'],
+ ['Giant → Full-twisting flyaway','fullOut','8 9 10'],
+ ['Two giants → Double tuck flyaway','doubleOut','9 10']
+];
+for(const [name,plan,levels,low=false] of barLibrary)skills.push({
+ name,event:1,i:skills.length,plan,levels:group(levels),low,advanced:['fullOut','doubleOut'].includes(plan),
+ twist:plan==='fullOut'?360:0
+});
+for(const [name,shape,turns,twist,front=false] of [
+ ['Back layout · ½ twist','layout',1,180],
+ ['Back layout · Full twist','layout',1,360],
+ ['Back layout · 1½ twists','layout',1,540],
+ ['Back layout · Double twist','layout',1,720],
+ ['Double back tuck','tuck',2,0],
+ ['Double back pike','pike',2,0],
+ ['Punch front tuck · ½ twist','tuck',1,180,true],
+ ['Punch front tuck · Full twist','tuck',1,360,true],
+ ['Double front tuck','tuck',2,0,true]
+]){
+ const pass=front?['punch',shape]:['round','back',shape];
+ skills.push({name:(front?'':'RO → BHS → ')+name,event:2,i:skills.length,pass,twist,turns,advanced:true})
+}
+
+function bars(s,put){
+ const plan=s.plan;
+ function arc(key,name,duration,action,a=0,b=1,more={}){
+   put(key,name,duration,action,{a,b,...more})
+ }
+ function giant(j,n){
+   const suffix=n>1?' · '+j+'/'+n:'';
+   arc('giant','Handstand'+suffix,.23,'press',0,.07);
+   arc('giant','Tap through bottom'+suffix,.87,'lift',.07,.49);
+   arc('giant','Rise to handstand'+suffix,.94,'line',.49,.96);
+   arc('giant','Finish over the bar',.14,'',.96,1)
+ }
+ function cast(to=180){
+   arc('cast','Drive the cast',.17,'cast',0,.12,{to});
+   arc('cast',to===180?'Cast to handstand':'Cast to horizontal',.64,'line',.12,1,{to})
+ }
+ function swing(launch=false){
+   arc('tap','Backswing',.32,'press',0,.20);
+   arc('tap','Tap through bottom',.49,'lift',.20,.48);
+   if(launch)arc('tap','Flyaway release',.48,'release',.48,1,{launch:true});
+   else{
+     arc('tap','Forward swing',.6,'line',.48,1);
+     arc('return','Counterswing',1.41,'',0,1)
+   }
+ }
+ if(plan==='kip'||plan==='long'){
+   arc('kip',s.low?'Glide on low bar':'Swing on high bar',.78,'lift',0,.39);
+   arc('kip','Bring feet to rail',.40,'pull',.39,.65);
+   arc('kip','Roll into support',.54,'press',.65,.91);
+   arc('kip','Front support',.20,'',.91,1);return
+ }
+ if(plan==='cast'){cast(90);arc('lower','Return to support',.68,'');return}
+ if(plan==='hip'||plan==='hips'||plan==='clear'||plan==='free'){
+   cast(90);arc('lower','Return toward the bar',.56,'press');
+   const n=plan==='hips'?2:1;
+   for(let j=1;j<=n;j++){
+     const clear=plan==='clear'||plan==='free',suffix=n>1?' · '+j+'/2':'';
+     arc('hip',(clear?'Clear hip':'Back hip circle')+suffix,.55,'pull',0,.54);
+     arc('hip',(clear?'Open the shoulders':'Finish in support')+suffix,.52,clear?'line':'press',.54,1)
+   }
+   if(plan==='free'||plan==='clear')arc('rise',plan==='free'?'Rise to handstand':'Rise above horizontal',.42,'',0,1,{to:plan==='free'?180:115});
+   return
+ }
+ if(plan==='tap'){swing();return}
+ if(plan==='handstand'||plan==='connected')cast();
+ if(plan==='handstand')return;
+ if(['tuckOut','layOut'].includes(plan))swing(true);
+ else{
+   const n=['pair','gienger','doubleOut'].includes(plan)?2:1;
+   for(let j=1;j<=n;j++)giant(j,n);
+   if(plan==='pair'||plan==='giant')return;
+   arc('giant','Forward swing',1.12,'lift',0,.49,{launch:true});
+   arc('giant','Release from high bar',.32,'release',.49,.63,{launch:true});
+ }
+ if(plan==='gienger'){
+   arc('fly','Piked Gienger',.83,'catch');
+   arc('hang','Same-bar catch',.68,'');return
+ }
+ const flips=plan==='doubleOut'?2:1,duration=flips===2?1.19:1.02;
+ const first=plan==='fullOut'?'wrap':plan==='tuckOut'||flips===2?'close':'line';
+ arc('dismount','Leave the high bar',duration*.12,first,0,.12,{flips,duration});
+ if(flips===2)arc('dismount','First rotation',duration*.38,'hold',.12,.5,{flips,duration});
+ const start=flips===2?.5:.12;
+ arc('dismount','Open to the mat',duration*(1-start),'stick',start,1,{flips,duration});
+ arc('land','Balance',.32,'',0,1,{z:12.94})
+}
 export function sequence(s){
  let list=[],z=s.event===2?4.85:0,rev=false;
  function addPhase(key,name,seconds,action='',extra={}){
   let item={key,name,seconds,action,z,rev,...extra};list.push(item);return item
  }
- if(s.event===1){
-   for(let j=0;j<(s.i?2:1);j++){
-     const n=s.i?' · '+(j+1)+'/2':'';
-     addPhase('giant','Handstand'+n,.28,'press',{a:0,b:.12});
-     addPhase('giant','Downswing'+n,.82,'lift',{a:.12,b:.50});
-     addPhase('giant','Rise to handstand'+n,1.03,'open',{a:.50,b:1});
-   }
-   if(s.i===2){
-     addPhase('giant','Forward swing',1.34,'release',{a:0,b:.63,launch:true});
-     addPhase('fly','Piked Gienger',.83,'catch');
-     addPhase('hang','Same-bar catch',.68)
-   }
-   return list;
- }
+ if(s.event===1){bars(s,addPhase);return list}
  if(!s.event)addPhase('salute','Judge signal',1.16,'salute');
  const mark=s.event===2?8.1:s.ro?13.65:15;
  const run=addPhase('run','Approach',s.event===2?1.1:3.1,'run',{end:mark-(s.event===2?1.45:4.5)});
@@ -72,8 +166,16 @@ export function sequence(s){
        addPhase(k,'Snap down',duration*.43,s.pass.at(-1)===k?'stick':'lift',{a:.57,b:1,len});
      }else if(k==='punch')addPhase(k,label,duration,'lift',{len});
      else{
-       if(k!=='bounce')addPhase(k,label,duration*.15,k==='layout'?'open':'close',{len,a:0,b:.15});
-       addPhase(k,k==='bounce'?label:'Open for landing',duration*(k==='bounce'?1:.85),'stick',{len,a:k==='bounce'?0:.15,b:1});
+       const turns=s.turns||1,dur=turns===2?1.05:s.twist?.89:duration;
+       const addPart=(name,action,a,b)=>addPhase(k,name,dur*(b-a),action,{len,turns,dur,a,b});
+       if(k!=='bounce'){
+         addPart(label,k==='layout'?'line':'close',0,.14);
+         if(s.twist)addPart('Initiate the twist','wrap',.14,.20);
+         if(turns===2)addPart('First salto','hold',.14,.50)
+       }
+       const from=k==='bounce'?0:s.twist?.20:turns===2?.50:.14;
+       addPart(k==='bounce'?label:s.twist?s.twist+'° twist':turns===2?'Second salto':'Open for landing','stick',from,1);
+       if(s.twist%360===180)rev=!rev;
      }
      if(k==='round')rev=true;
      z+=len;
@@ -94,7 +196,9 @@ export function pose(s,seg,t,opt={}){
  let lock=0,anchor=null,bar=false,hip=null,foldLeg=0,piked=false;
  const ground=s.event===2?floorY:0;
  const table=(i)=>[side?0:(s.turn?-1:1)*.19*i,1.254+(side?-.01*entry*i:0),18.61-(side?.19*entry*i:0)];
- const rail=i=>[i*.188,2.55-flex,10];
+ const railY=s.low?1.72:2.55,railZ=s.low?8.13:10;
+ let barCam=null;
+ const rail=i=>[i*.188,railY-flex,railZ];
  const handHeight=opt.reach??0;
  if(k==='salute'){signal=smooth(.1,.9,u);salute=opt.salute||0;}
  if(k==='run'||k==='circle'){
@@ -161,57 +265,115 @@ export function pose(s,seg,t,opt={}){
  }
  if(k==='punch'){y-=.10*sin(PI*u);z+=seg.len*u;head=17-9*u;circle=1;stick=smooth(.04,.99,u)}
  if(['bounce','tuck','pike','layout'].includes(k)){
-    const launch=k==='bounce'?.50:k==='tuck'?.77:k==='pike'?.79:.82;
+    const launch=seg.dur;
     const folded=k==='tuck'||k==='pike',fold=folded?smooth(.04,.31,u)*(1-smooth(.63,.92,u)):0;
     // Ballistic centre-of-mass proxy. Joint shape changes move the eyes relative to it.
     // Close to rotate faster, then open before the landing. Never boost COM midflight.
-    p=k==='bounce'?0:360*(u-(k==='tuck'?.082:k==='pike'?.060:.012)*sin(2*PI*u));
+    p=k==='bounce'?0:360*seg.turns*(u-(k==='tuck'?.082:k==='pike'?.060:.012)*sin(2*PI*u));
     const r=.70-(k==='tuck'?.30:.18)*fold;
     y=floorY+.88+4.905*launch*launch*u*(1-u)+r*cos(p*D);
     z+=seg.len*u+r*sin(p*D);
     head=8+(k==='pike'?31:k==='tuck'?20:0)*fold+14*sin(PI*smooth(.62,.98,u));
-    foldLeg=fold;piked=k==='pike';stick=1-smooth(.02,.2,u)+smooth(.69,.94,u);wrap=fold;extend=k==='layout'?1-stick:0;
+    foldLeg=fold;piked=k==='pike';stick=1-smooth(.02,.2,u)+smooth(.73,.96,u);
+    const twist=s.twist||0;
+    a+=twist*dir*smooth(.20,.82,u);
+    wrap=twist?smooth(.20,.34,u)*(1-smooth(.64,.84,u)):fold;
+    extend=k==='layout'?(1-stick)*(1-wrap):0;
  }
  if(k==='land'||k==='finish'){
+    if(s.event===1)z=seg.z;
     const squish=k==='land'?sin(PI*u)**2:0;
     y=1.58+.12-.18*squish;head=9+10*squish;stick=k==='land'?1-.65*smooth(.55,1,u):.35*(1-u);
     if(!s.event)a=(s.turn&&s.twist!==180?A:0)+(opt.judge||0);
     if(k==='finish')salute=opt.salute||0;
  }
- if(s.event===1){
-    bar=true;anchor=rail;
-    const launch=giantAngle(.63),catchA=232;
-    let th=k==='giant'?giantAngle(u):k==='hang'?mix(catchA,180,ease(u)):mix(launch,360+catchA,snap(u,false));
-    const g=sin(th*D/2);
-    flex=k==='giant'?.05*g**4*(seg.launch?1-smooth(.56,.63,u):1):k==='hang'?.027*ease(u):0;
-    p=180+th;head=-74;
-    a=k==='giant'?0:k==='hang'?180*dir:180*dir*smooth(.17,.76,u);
-    const dist=.467+.033*sin(th*2*D)*g*g;
-    y=2.55-flex+dist*cos(th*D);z=10+dist*sin(th*D);lock=1;grab=1;
-    if(k==='fly'){
-      const fold=smooth(.04,.32,u)*(1-smooth(.6,.94,u));
-      const start=launch*D,end=catchA*D;
-      const radius=angle=>.467+.033*sin(2*angle)*sin(angle/2)**2;
-      y=2.55+mix(radius(start)*cos(start),radius(end)*cos(end),u)+4.905*.83**2*u*(1-u)+.20*fold*cos(th*D);
-      z=10+mix(radius(start)*sin(start),radius(end)*sin(end),u)-.46*sin(PI*u)+.21*fold*sin(th*D);
-      lock=1-smooth(0,.14,u)+smooth(.78,1,u);grab=1-smooth(0,.06,u)+smooth(.985,1,u);
-      foldLeg=fold;piked=true;wrap=fold;head=-74+99*fold;
-    }
-    if(!opt.stable&&(k==='hang'||k==='fly'&&u>.63))anchor=i=>rail(-i);
+ if(s.event===1&&k!=='land'){
+   bar=true;anchor=rail;
+   // From handstand descend between the rails (-Z), then travel feet-first
+   // toward +Z at the bottom. The gaze and the body share the same signed arc.
+   const launch=giantAngle(.63),catchA=232;
+   let theta=0,dist=.467,look=16;
+   grab=lock=1;
+   if(k==='giant'||k==='fly'||k==='hang'||k==='tap'||k==='return'||k==='dismount'){
+     const swing=k==='return'?1-u:u;
+     const swingAngle=180+ (launch-180)*sin((swing-.48)*PI/(swing<.48?.96:1.04));
+     const th=k==='giant'?giantAngle(u):k==='hang'?mix(catchA,180,ease(u)):k==='fly'?mix(launch,360+catchA,snap(u,false)):k==='dismount'?launch:swingAngle;
+     const g=sin(th*D/2),rad=angle=>.467+.033*sin(2*angle*D)*sin(angle*D/2)**2;
+     theta=-th;dist=rad(th);
+     flex=k==='giant'?.05*g**4*(seg.launch?1-smooth(.53,.63,u):1):
+       k==='hang'?.027*ease(u):k==='tap'||k==='return'?.035*g**4*(seg.launch?1-smooth(.64,1,u):1):0;
+     p=180-th;head=-74;
+     a=k==='hang'?180*dir:k==='fly'?180*dir*smooth(.17,.76,u):0;
+     if(k==='fly'||k==='dismount'){
+       const tuck=s.plan==='tuckOut'||s.plan==='doubleOut';
+       const fold=k==='fly'?smooth(.04,.32,u)*(1-smooth(.6,.94,u)):tuck?smooth(.12,.29,u)*(1-smooth(.68,.92,u)):0;
+       const y0=2.55+rad(launch)*cos(launch*D),z0=10-rad(launch)*sin(launch*D);
+       if(k==='fly'){
+         y=mix(y0,2.55+rad(catchA)*cos(catchA*D),u)+4.905*.83**2*u*(1-u)+.20*fold*cos(th*D);
+         z=mix(z0,10-rad(catchA)*sin(catchA*D),u)+.52*sin(PI*u)-.21*fold*sin(th*D);
+         lock=1-smooth(0,.14,u)+smooth(.79,1,u);grab=1-smooth(0,.06,u)+smooth(.985,1,u);
+         wrap=fold;piked=true;head=-74+99*fold
+       }else{
+         const angle=180-launch,amount=seg.flips*360+angle;
+         p=angle-amount*(u-(tuck?.047:.014)*sin(2*PI*u));
+         const radius=.62-.27*fold;
+         const cy=mix(y0-.62*cos(angle*D),1.08,u)+4.905*seg.duration**2*u*(1-u);
+         y=cy+radius*cos(p*D);z=mix(z0-.62*sin(angle*D),12.94,u)+radius*sin(p*D);
+         lock=1-smooth(0,.085,u);grab=1-smooth(0,.04,u);
+         head=mix(-74,9,smooth(0,.22,u))+22*fold;
+         stick=smooth(.73,.97,u);
+         a=s.twist*dir*smooth(.12,.80,u);
+         wrap=s.twist?smooth(.12,.30,u)*(1-smooth(.57,.83,u)):fold;
+         extend=1-Math.max(wrap,stick)
+       }
+       foldLeg=fold
+     }
+     if(k==='hang'||k==='fly'&&u>.63)anchor=i=>rail(-i)
+   }else if(k==='kip'){
+     // Glide out, reverse, lift straight legs to the rail, then bring the hips
+     // through. Angles are interpolated pose keys, not a measured athlete.
+     const glide=s.low?13:23;
+     const keys=[[0,-134,0,s.low?68:22],[.18,-172,0,s.low?74:24],[.39,-180-glide,-34,45],
+       [.52,-162,-34,108],[.60,-129,-30,130],[.68,-94,-49,103],
+       [.74,-66,-53,70],[.83,-27,-25,33],[.94,-2,-2,4],[1,0,0,0]];
+     const j=Math.max(1,keys.findIndex(row=>row[0]>=u));
+     const v=keys[j-1],w=keys[j],f=(u-v[0])/(w[0]-v[0]);
+     function key(c){
+       const slope=n=>n===0||n===keys.length-1||((keys[n][c]-keys[n-1][c])*(keys[n+1][c]-keys[n][c])<=0)?0:
+         (keys[n+1][c]-keys[n-1][c])/(keys[n+1][0]-keys[n-1][0]);
+       return mix(v[c],w[c],ease(f))+(w[0]-v[0])*f*(1-f)*((1-f)*slope(j-1)-f*slope(j))
+     }
+     theta=key(1);p=key(2);piked=true;foldLeg=key(3)/116;
+     dist=mix(.47,.53,smooth(.39,.65,u));
+     look=14+66*smooth(.1,.38,u)*(1-smooth(.39,.61,u))-10*smooth(.63,.91,u)
+   }else{
+     const circle=k==='hip',lift=k==='cast'||k==='rise',amount=k==='lower'?1-ease(u):lift?seg.to/90*ease(u):0;
+     const clear=s.plan==='clear'||s.plan==='free';
+     theta=circle?-360*(u-.045*sin(2*PI*u)):14*sin(PI*amount/2);
+     p=circle?theta:90*amount;
+     dist=.53-(circle&&!clear?.085*sin(PI*u)**2:.063*amount/2);
+     if(circle&&clear)dist+=.06*sin(PI*u)**2;
+     look=circle?4+10*sin(PI*u)**2:4+12*amount/2;
+     flex=circle?.023*sin(PI*u)**2:0;
+   }
+   if(k!=='fly'&&k!=='dismount'){
+     y=railY-flex+dist*cos(theta*D);z=railZ+dist*sin(theta*D);
+     if(k!=='hang')barCam=pitch(90+theta+look)
+   }
  }
  // The restrained option follows the same moving eye point. Both views are first person.
- let cam=aim(p,a,head);
+ let cam=barCam||aim(p,a,head);
  if(opt.stable){
     if(bar){
       // A fixed heading avoids repeated whip pans every time the eyes cross the rail.
-      const h=Math.atan2(y-2.55+flex,Math.hypot(10-z,.17))/D;
-      cam=aim(0,0,h)
+      const h=Math.atan2(y-railY+flex,Math.hypot(railZ-z,.17))/D;
+      cam=aim(0,k==='fly'||k==='hang'?a:0,k==='dismount'?mix(h,10,smooth(.01,.20,u)):h)
     }else cam=aim(0,a,mix(10,76,lock));
  }
  const eye=[x,y,z];
  // Spot the support from the athlete's eyes. Hand anchors define screen right
  // during inversion, including quarter entries where the hands are staggered.
- if(bar&&k!=='giant'&&!opt.stable){
+ if(bar&&(k==='fly'||k==='hang')&&!opt.stable){
    const f=norm(sub(rail(0),eye)),up=norm(cross(f,[-1,0,0]));
    cam=blend(cam,[cross(up,f),up,f],k==='hang'?1:smooth(.885,.975,u));
  }
@@ -232,7 +394,7 @@ export function pose(s,seg,t,opt={}){
  if(foldLeg>0){
     const hipAngle=(piked?116:128)*D*foldLeg,legAngle=hipAngle-(piked?1:128)*D*foldLeg;
     for(const i of [-1,1]){
-       const hip=add(eye,rot(torso,[i*.091,-.655+.085*foldLeg,-.058]));
+       const hip=add(eye,rot(torso,[i*.091,-.655+.085*Math.min(1,foldLeg),-.058]));
        const knee=add(hip,rot(torso,[0,-.416*cos(hipAngle),.416*sin(hipAngle)]));
        const ankle=add(knee,rot(torso,[0,-.409*cos(legAngle),.409*sin(legAngle)]));
        const toe=add(ankle,rot(torso,[0,-.164*cos(legAngle+.29),.164*sin(legAngle+.29)]));
@@ -264,10 +426,10 @@ export function pose(s,seg,t,opt={}){
    el=lerp(el,[i*.23,-.163,.31],stick);
    m=blend(m,mat(cam,pitch(-3)),stick);
    let shoulder=world([i*.224,-.202,-.072]),palm=world(pos),elbow=world(el),target;
-   if(foldLeg){
+   if(foldLeg&&k!=='kip'){
       const leg=limbs[i===-1?0:1];
       const grip=add(lerp(leg.knee,leg.ankle,piked?.44:.18),rot(torso,[i*.066,0,.046]));
-      palm=lerp(palm,grip,foldLeg);
+      palm=lerp(palm,grip,foldLeg*(s.twist?1-wrap:1));
       elbow=lerp(elbow,add(lerp(shoulder,grip,.5),rot(torso,[i*.10,-.06,-.04])),foldLeg);
       m=blend(m,mat(torso,mat(yaw(-i*32),pitch(piked?-4:33))),foldLeg)
    }
@@ -284,5 +446,5 @@ export function pose(s,seg,t,opt={}){
    }
    return {p:palm,m,elbow,shoulder,target,closed:grab>.5||wrap>.5||run>.45&&circle<0}
  });
- return {eye,cam,hands,limbs,signal,flex,angle:p,turn:a,lock}
+ return {eye,cam,hands,limbs,signal,flex,angle:p,turn:a,lock,railY,railZ}
 }

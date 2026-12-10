@@ -4,7 +4,7 @@ export class Practice {
    this.skill=skill;this.settings=settings;this.path=sequence(skill);this.kind=kind;
    this.total=this.path.reduce((n,a)=>n+a.seconds,0);
    this.paused=false;this.misses=0;this.assisted=false;this.accepted=[];this.side=0;this.rate=.5;
-   this.select(0);
+   this.boost=0;this.select(0);
  }
  select(index){
    this.index=index;this.time=this.age=this.speed=0;this.lastBeat=-10;this.lastSide=0;this.beats=0;
@@ -18,8 +18,12 @@ export class Practice {
  get active(){return this.kind==='play'&&!this.paused}
  get opens(){
    if(['run','circle','block','wrap'].includes(this.action))return 0;
-   if(this.action==='stick')return .64;
+   if(this.action==='stick'){
+     if(this.skill.twist)return this.skill.event===0?.87:.79;
+     return this.skill.turns===2||this.seg.flips===2?.65:.62
+   }
    if(this.action==='catch')return .975;
+   if(this.action==='release'||this.action==='line'||this.action==='hold')return 1;
    if(this.action==='judge'||this.action==='salute'||this.action==='plant'||this.action==='block')return 1;
    return this.settings.mode==='Continuous'?.7:1
  }
@@ -36,13 +40,13 @@ export class Practice {
    this.select(i);this.time=t;this.kind='watch'
  }
  resetInput(){
-   this.lastBeat=-10;this.lastSide=0;this.speed=0;
-   if(this.held){this.assisted=this.beforeAssist;this.held=false;if(this.action==='block')this.time=0}
+   this.lastBeat=-10;this.lastSide=0;this.speed=0;this.boost=0;
+   if(this.held){this.assisted=this.beforeAssist;this.held=false;if(this.action==='block'||this.action==='wrap')this.time=0}
  }
  retry(){
    if(!this.over&&!this.active)return;
    if(this.kind==='done')return;
-   const i=this.index;this.kind='play';this.select(i);
+   const i=this.index;this.kind='play';this.boost=0;this.select(i);
    if(this.action==='judge')this.side=0;
    if(this.action==='block')this.time=0;
    if(this.action==='stick'&&this.from===i)this.time=this.seg.seconds*(this.skill.twist?.88:.57);
@@ -61,6 +65,7 @@ export class Practice {
    if(type==='judge'&&Math.abs(side)!==1)return false;
    if(type==='judge')this.side=side;
    this.beforeAssist=this.assisted;this.assisted||=assist;
+   this.boost=type==='stick'?.72:.32;
    if(type==='stick'||type==='circle'||type==='catch'||this.u<1){this.held=true;return true}
    this.finishGate();return true
  }
@@ -100,11 +105,21 @@ export class Practice {
      this.misses++;this.kind='miss';this.problem=({wrap:'Wrap missed. The twist did not start.',plant:'Both hands were needed for support.',catch:'The regrasp window closed.',block:'The push was late.',release:'The release window closed.',stick:'The landing window closed.'})[a]||'Time ran out at '+seg.name.toLowerCase()+'.';return
    }
    let rate=pace;
+   this.boost=Math.max(0,this.boost-dt);
    if(a==='circle')rate=seg.seconds/(m==='Continuous'?1.55:2.8);
    if(a==='block'&&!this.held)rate=0;
+   if(a==='wrap'&&!this.held&&seg.key!=='leave')rate=0;
    if(a==='stick'&&this.u>=.58)rate*=m==='Continuous'?.72:.48;
-   if(seg.key==='vaultAir'&&this.skill.twist&&m!=='Continuous')rate*=.49;
-   this.time=Math.min(seg.seconds,this.time+dt*rate);
+   const complex=this.skill.twist||this.skill.turns===2||seg.flips===2;
+   if(a==='stick'&&complex&&m!=='Continuous')rate*=.66;
+   // A confirmed action gives immediate visual follow-through. Resume slow
+   // recognition before the next cue and never accelerate through a twist.
+   if(this.held&&a==='stick')rate=Math.max(1.18,seg.seconds*(1-this.opens)/.25);
+   else if(seg.key==='land')rate=1.18;
+   else if(this.held&&a==='circle')rate=Math.max(rate,seg.seconds/.60);
+   else if((this.held||this.boost>0)&&rate>0&&!(a==='stick'&&complex)&&!['fly','dismount'].includes(seg.key))rate=Math.max(rate,.92);
+   const end=a==='stick'&&!this.held?.96:1;
+   this.time=Math.min(seg.seconds*end,this.time+dt*rate);
    if(this.u>=1&&(this.held||!a)){
      if(this.held)this.finishGate();else this.advance()
    }
