@@ -192,11 +192,25 @@ function settings(id=opts.id,draft=null){
    else{Object.assign(opts,values);displayJudge();store();begin(part,false)}
  };
  $('back').onclick=()=>miss?stop(true):close();
- $('how').onclick=()=>{menuDraft=read();instructions(false)}
+ $('how').onclick=()=>{menuDraft=read();instructions()}
 }
-function instructions(install=true){
- show('<small>Vault POV</small><h2>'+(install?'Add to Home Screen':'Control guide')+'</h2>'+(install?'<p><b>iPhone or iPad</b> · Open this page in Safari. Tap Share, then Add to Home Screen. Choose Open as Web App if shown, then Add.</p><p class="note"><b>Android</b> · Use the Chrome menu and choose Install app or Add to Home screen.</p><p class="note" id="offline">'+(offlineDetail())+'</p>':'')+'<p><b>Moving hurdle</b> · Keep running until Circle now. Trace while the runway moves. The countdown shows time to the marker. With No timer, a missed circle waits there. Choose Pause at marker for the original drill.</p><p><b>Twists</b> · The turn starts at one-fifth speed by default. Use the speed button during flight to change it. Expand the turning POV for a rotating view or keep the stable camera and watch the window.</p><p>Click or tap the judge label to switch views. Choose Off in the vault menu to hide it.</p><h3>Optional scoring and tips</h3><p>Switch on Scoring for a full rep. The selected vault sets the FIG difficulty value. Input execution starts at 10.00. A missed input costs 0.10, a broken push or hold costs 0.30, and a stage timeout costs 0.50. Deductions stop at 1.00 per stage. Response time changes the time available, while playback and camera choices leave the point values alone. Early holds count. Drills and assisted reps stay unscored. The result is for the game only.</p><p>Switch on Tips for short facts about each phase. Read the vault notes again in the recap.</p><h3>Salutes</h3><p>Once the judge signals, swipe or drag up on either side. After sticking, turn toward either judge. Swipe up with both fingers, one on each side. A single mouse drag raises both arms for the final salute.</p><h3>Approach</h3><p>Alternate taps or mouse buttons. On a trackpad select Click opposite sides. Trace both rings with two fingers, or draw one loop with the mouse.</p><h3>Table</h3><p>Start with one finger on each print. For a straight block, slide both up. For a twist, slide both fingers up and slightly inward. A small squeeze counts. Leave space between your fingers. The dots only show the direction. Easy accepts a short stroke. Choose Precise under Touch block for a longer push and tighter wrap. Lift and replant on both prints to retry. You can choose Parallel swipe under Controls and judge view. With a mouse, click one print and drag from the second toward the arrow. These are rehearsal controls.</p><h3>Stick</h3><p>The circles are active as soon as they appear. Press both sides or hold the left mouse button. A check shows each press. The rings shrink toward touchdown. Keep holding until you see Stuck. The arms open and reach forward as the feet come down. Pick Untimed hold to practice after landing.</p><p>Choose Allow assist to practice with a single finger. Assisted actions are marked in the recap.</p><div class="foot">'+btn('back','Done',true)+(promptInstall?btn('add','Install app'):'')+'</div>');
- $('back').onclick=()=>install?close():settings(menuDraft.id,menuDraft);if($('add'))$('add').onclick=()=>{promptInstall.prompt();promptInstall=null}
+function instructions(){
+ show('<small>Vault POV</small><h2>Control guide</h2><p><b>Moving hurdle</b> · Keep running until Circle now. Trace while the runway moves. The countdown shows time to the marker. With No timer, a missed circle waits there. Choose Pause at marker for the original drill.</p><p><b>Twists</b> · The turn starts at one-fifth speed by default. Use the speed button during flight to change it. Expand the turning POV for a rotating view or keep the stable camera and watch the window.</p><p>Click or tap the judge label to switch views. Choose Off in the vault menu to hide it.</p><h3>Optional scoring and tips</h3><p>Switch on Scoring for a full rep. The selected vault sets the FIG difficulty value. Input execution starts at 10.00. A missed input costs 0.10, a broken push or hold costs 0.30, and a stage timeout costs 0.50. Deductions stop at 1.00 per stage. Response time changes the time available, while playback and camera choices leave the point values alone. Early holds count. Drills and assisted reps stay unscored. The result is for the game only.</p><p>Switch on Tips for short facts about each phase. Read the vault notes again in the recap.</p><h3>Salutes</h3><p>Once the judge signals, swipe or drag up on either side. After sticking, turn toward either judge. Swipe up with both fingers, one on each side. A single mouse drag raises both arms for the final salute.</p><h3>Approach</h3><p>Alternate taps or mouse buttons. On a trackpad select Click opposite sides. Trace both rings with two fingers, or draw one loop with the mouse.</p><h3>Table</h3><p>Start with one finger on each print. For a straight block, slide both up. For a twist, slide both fingers up and slightly inward. A small squeeze counts. Leave space between your fingers. The dots only show the direction. Easy accepts a short stroke. Choose Precise under Touch block for a longer push and tighter wrap. Lift and replant on both prints to retry. You can choose Parallel swipe under Controls and judge view. With a mouse, click one print and drag from the second toward the arrow. These are rehearsal controls.</p><h3>Stick</h3><p>The circles are active as soon as they appear. Press both sides or hold the left mouse button. A check shows each press. The rings shrink toward touchdown. Keep holding until you see Stuck. The arms open and reach forward as the feet come down. Pick Untimed hold to practice after landing.</p><p>Choose Allow assist to practice with a single finger. Assisted actions are marked in the recap.</p><div class="foot">'+btn('back','Done',true)+'</div>');
+ $('back').onclick=()=>settings(menuDraft.id,menuDraft)
+}
+async function addToHome(){
+ if(promptInstall){
+   const offer=promptInstall;
+   promptInstall=null;
+   try {await offer.prompt();if((await offer.userChoice)?.outcome==='accepted')return} catch {}
+ }
+ const help=installed||matchMedia('(display-mode: standalone)').matches||navigator.standalone ?
+   '<p>Vault POV is already open as an app or installed on this device.</p>' :
+   '<p><b>iPhone or iPad</b> Open in Safari. Tap Share, choose Add to Home Screen, then tap Add. Leave Open as Web App on if shown.</p>'+
+   '<p><b>Android</b> Open the Chrome menu and choose Install app or Add to Home screen. Confirm the installation.</p>'+
+   '<p><b>Computer</b> Choose Install in Chrome or Edge, or File and Add to Dock in Safari. If unavailable, bookmark this page.</p>';
+ show('<small>Vault POV</small><h2>Add to Home Screen</h2>'+help+'<p class="note" id="offline">'+offlineDetail()+'</p><div class="foot">'+btn('back','Done',true)+'</div>');
+ $('back').onclick=close
 }
 function stop(failed=false){
  if(phase==='ready'||phase==='done')return;
@@ -278,8 +292,9 @@ action.onclick=()=>{if(phase==='ready'||phase==='done')begin(phase==='done'?star
 const shareButton=document.querySelector('[data-share-tool]');
 shareButton.addEventListener('toolshareopen',()=>{paused=true;clear()});
 shareButton.addEventListener('toolshareclose',()=>{paused=false;clear()});
-$('install').onclick=()=>instructions();$('menu').onclick=()=>settings();$('pause').onclick=()=>stop();$('restart').onclick=()=>begin(startAt);
+$('install').onclick=addToHome;$('menu').onclick=()=>settings();$('pause').onclick=()=>stop();$('restart').onclick=()=>begin(startAt);
 modal.addEventListener('cancel',e=>{e.preventDefault();if(miss)stop(true);else close()});
+addEventListener('appinstalled',()=>{installed=true;promptInstall=null});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstall=e});
 addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)stop()});addEventListener('pagehide',()=>{if(!paused)stop()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!paused)stop()});
@@ -763,7 +778,7 @@ function offlineDetail(){
 let checkId=0;
 async function verifyOffline(){
  const api=navigator.serviceWorker,worker=api?.controller;
- if(!worker?.scriptURL.endsWith('/sw.js?build=17')||worker.state!=='activated')return;
+ if(!worker?.scriptURL.endsWith('/sw.js?build=18')||worker.state!=='activated')return;
  const id=++checkId;
  const channel=new MessageChannel();
  const finish=ok=>{
@@ -771,7 +786,7 @@ async function verifyOffline(){
    if(checkId===id)savedState(ok?'yes':'no')
  };
  const timer=setTimeout(()=>finish(false),12000);
- channel.port1.onmessage=e=>finish(e.data==='fgs-vault-root-20261210-17');
+ channel.port1.onmessage=e=>finish(e.data==='fgs-vault-root-20261210-18');
  try{worker.postMessage('check-vault',[channel.port2])}catch{finish(false)}
 }
 async function offline(){
@@ -781,8 +796,8 @@ async function offline(){
  try{
    // A saved launch can run with the radio off, including while an update check fails.
    let reg=await api.getRegistration('./');
-   if(!reg||!reg.active?.scriptURL.endsWith('/sw.js?build=17')){
-     reg=await api.register('./sw.js?build=17',{scope:'./',updateViaCache:'none'})
+   if(!reg||!reg.active?.scriptURL.endsWith('/sw.js?build=18')){
+     reg=await api.register('./sw.js?build=18',{scope:'./',updateViaCache:'none'})
    }
    const changed=()=>{
      if(reg.installing?.state==='redundant'||(!reg.installing&&!reg.waiting&&!reg.active))savedState('no');

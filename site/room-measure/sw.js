@@ -1,6 +1,6 @@
 'use strict';
 const CACHE_PREFIX = 'fgs-root-room-measure-';
-const CACHE_NAME = CACHE_PREFIX + '2026-12-10';
+const CACHE_NAME = CACHE_PREFIX + '2026-12-10-2';
 const NAVIGATION_PATHS = new Set(['/room-measure/', '/room-measure/index.html']);
 const SHELL = ['/room-measure/', '/room-measure/manifest.webmanifest',
   '/qr-code/qrcode-generator.js', '/assets/share-tool.js', '/assets/share-tool.css',

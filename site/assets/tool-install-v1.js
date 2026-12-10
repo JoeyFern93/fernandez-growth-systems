@@ -8,6 +8,7 @@
     '/room-measure': { id: 'room-measure', name: 'Room Measure', worker: '/room-measure/sw.js', scope: '/room-measure/' },
     '/room-measure/index.html': { id: 'room-measure', name: 'Room Measure', worker: '/room-measure/sw.js', scope: '/room-measure/' },
     '/qr-code': { id: 'qr-code', name: 'FGS QR Code Generator' },
+    '/volleyball': { id: 'volleyball', name: 'Volleyball Replay', banner: false },
     '/replay': { id: 'replay', name: 'Replay Cam' },
     '/replay/index.html': { id: 'replay', name: 'Replay Cam' }
   };
@@ -38,7 +39,7 @@
   const bannerCopy = create('div', 'tool-install-banner-copy');
   bannerCopy.append(create('strong', '', `${app.name}, one tap away`),
     create('span', '', 'Open this tool from your home screen.'));
-  const bannerAction = create('button', 'tool-install-action', 'Add as app');
+  const bannerAction = create('button', 'tool-install-action', 'Add to Home Screen');
   bannerAction.type = 'button';
   const dismiss = create('button', 'tool-install-dismiss', '×');
   dismiss.type = 'button';
@@ -64,7 +65,7 @@
   const status = create('p', 'tool-install-status');
   status.setAttribute('role', 'status');
   status.hidden = true;
-  const nativeAction = create('button', 'tool-install-action tool-install-native', 'Add as app');
+  const nativeAction = create('button', 'tool-install-action tool-install-native', 'Add to Home Screen');
   nativeAction.type = 'button';
   nativeAction.hidden = true;
 
@@ -100,10 +101,10 @@
   }
   function sync() {
     const added = standalone || installedThisVisit;
-    banner.hidden = added || wasDismissed();
+    banner.hidden = app.banner === false || added || wasDismissed();
     triggers.forEach(button => {
       button.hidden = false;
-      button.textContent = added ? 'App options' : 'Add as app';
+      button.textContent = added ? 'App options' : 'Add to Home Screen';
       button.setAttribute('aria-haspopup', 'dialog');
       button.setAttribute('aria-controls', dialog.id);
     });

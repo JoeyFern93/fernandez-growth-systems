@@ -9,7 +9,7 @@ self.addEventListener('fetch', event => {
   const home = '/tools/room-measure';
   const navigation = request.mode === 'navigate';
   if (navigation && ![home, home + '/', home + '.html'].includes(url.pathname)) return;
-  event.respondWith(fetch(request).catch(async () => {
+  event.respondWith(fetch(request, navigation ? {cache: "no-store"} : {}).catch(async () => {
     for (const name of await caches.keys()) {
       if (!name.startsWith('fgs-room-measure-')) continue;
       const cache = await caches.open(name);

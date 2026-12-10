@@ -13,7 +13,7 @@
   function update() {
     const button = document.querySelector(triggerSelector);
     if (!button) return;
-    button.textContent = pendingPrompt || canSelfInstall ? 'Install Site Review' : 'How to install';
+    button.textContent = 'Add to Home Screen';
     button.hidden = installed || standalone.matches || navigator.standalone === true;
   }
 

@@ -36,4 +36,6 @@ p{font-size:.87rem;color:#bbccbc;margin:.55rem 0}
 #tracked.marking #ring{border-color:white}
 
 .rally-actions{display:flex;align-items:center;gap:8px;flex:none}
-@media(max-width:460px){header{flex-wrap:wrap;gap:8px}.rally-actions{margin-left:auto}}
+.rally-actions [data-tool-install]{font-size:.9rem;min-height:42px}
+@media(max-width:720px){header{flex-wrap:wrap;gap:8px}.rally-actions{margin-left:auto;max-width:100%;gap:6px}.rally-actions [data-tool-install]{max-width:115px;font-size:.8rem;line-height:1.2;text-wrap:balance}}
+@media(max-width:380px){.rally-actions [data-tool-install]{max-width:92px;padding:3px 5px}.file-button{padding-inline:6px}}

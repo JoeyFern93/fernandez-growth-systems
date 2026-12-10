@@ -28,3 +28,6 @@
   cursor: pointer;
 }
 .review-install-dialog button:focus-visible { outline: 3px solid #477b45; outline-offset: 3px; }
+
+#landing [data-install-review]{margin-bottom:18px;background:white;color:#174631;border:1px solid #91af9b;min-height:44px}
+@media(max-width:365px){#mast .bar{gap:6px}#mast .brand span{display:none}#mast .bar>a:last-child{white-space:nowrap}}

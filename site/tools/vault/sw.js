@@ -22,7 +22,7 @@ self.addEventListener('fetch', event => {
     if (!starts.has(url.pathname)) return;
     // Forward the browser's original request, including its query, to Pages.
     // Offline, relative imports must still resolve under the old address.
-    event.respondWith(fetch(request).catch(async () => {
+    event.respondWith(fetch(request, {cache: "no-store"}).catch(async () => {
       const old = await legacy();
       if (!old) return Response.error();
       return url.pathname.startsWith(home + 'update') ?

@@ -34,7 +34,7 @@
     const native = deferred || canSelfInstall || prompting;
     button.hidden = installed || standalone.matches || navigator.standalone === true;
     button.setAttribute('aria-disabled', String(prompting));
-    button.textContent = native ? 'Install Replay Cam' : 'How to install';
+    button.textContent = 'Add to Home Screen';
     if (button.hidden) {
       closeHelp();
       status.hidden = true;
@@ -96,7 +96,7 @@
       canSelfInstall = false;
       status.textContent = error.name === 'AbortError'
         ? 'Installation did not finish. You can keep using Replay Cam here.'
-        : 'Your browser could not start installation. Choose How to install for the browser menu steps.';
+        : 'Your browser could not start installation. Tap Add to Home Screen again for the browser menu steps.';
       status.hidden = false;
     } finally {
       prompting = false;

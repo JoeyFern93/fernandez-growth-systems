@@ -1,7 +1,7 @@
 # Add a tool to the home screen
 
-The shared install UI is used by Replay Cam, QR Code Generator, Room Measure, and the tools directory.
-It always provides an **Add as app** button and a dismissible suggestion. A real
+The shared install UI is used by QR Code Generator, Room Measure, Volleyball Replay and the tools directory.
+It provides an **Add to Home Screen** button and an optional dismissible suggestion. A real
 `beforeinstallprompt` event enables the browser's native prompt, invoked only by
 a user click. Other browsers receive device-specific instructions. An installed
 app window shows **App options** instead; this does not infer whether another
@@ -13,7 +13,7 @@ tool from the same site was separately installed.
    `/assets/tool-install-v1.js` to the page. Add a visible button:
 
    ```html
-   <button type="button" data-tool-install data-tool-install-ui>Add as app</button>
+   <button type="button" data-tool-install data-tool-install-ui>Add to Home Screen</button>
    ```
 
 2. Give that tool its own manifest with stable, distinct `id`, `start_url`, and
@@ -47,6 +47,7 @@ stable even when the manifest filename itself changes.
 | Vault POV | `./` (resolves to `/`) | `/vault/` | `/vault/` |
 | Room Measure | `/tools/room-measure` | `/room-measure/` | `/room-measure/` |
 | QR Code Generator | `/tools/qr-code/` | `/qr-code/` | None |
+| Volleyball Replay | `/volleyball/` | `/volleyball/` | None |
 | Replay Cam | `/replay/` | `/replay/` | `/replay/` |
 
 Keep the old manifest URLs readable for previously installed apps. IDs are

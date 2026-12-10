@@ -1,6 +1,6 @@
 'use strict';
 const CACHE_PREFIX = 'fgs-tools-directory-';
-const CACHE_NAME = CACHE_PREFIX + '2026-12-10-root-tools';
+const CACHE_NAME = CACHE_PREFIX + '2026-12-10-root-tools-2';
 const NAVIGATION_PATHS = new Set(['/tools', '/tools.html']);
 const SHELL = ['/tools', '/assets/site.css', '/assets/tools.css', '/assets/service.js', '/assets/tools-preview.js', '/assets/fgs-review-bridge.js',
   '/assets/tool-install-v1.js', '/assets/tool-install-v1.css', '/tools-directory.webmanifest',

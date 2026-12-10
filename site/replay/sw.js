@@ -1,12 +1,12 @@
 'use strict';
 const CACHE_PREFIX = 'fgs-replay-';
-const CACHE_NAME = CACHE_PREFIX + 'v19-tool-share-20261210';
+const CACHE_NAME = CACHE_PREFIX + 'v20-tool-install-20261210';
 const APP_SHELL = [
   '/qr-code/qrcode-generator.js', '/assets/share-tool.js', '/assets/share-tool.css',
   './tv/quality.js?v=df1580f4c305', './tv/quality.css?v=eb51917b3520',
-  './', './css/app-v10.css?v=1691ba92efd2', './css/dashboard-v11.css?v=bb7adb4edd7a', './js/dashboard-v11.js?v=4b4ca30c573a',
+  './', './css/app-v10.css?v=1691ba92efd2', './css/dashboard-v11.css?v=91608a54a884', './js/dashboard-v11.js?v=4b4ca30c573a',
   './js/frame-times-v1.js?v=2d651db02d37', './js/frame-export-v1.js?v=ff4b11081252', './js/app-v11.js?v=bfcf94b682da', './js/replay-ui.js?v=5994a7be705f',
-  './tv/pair-endpoint.js?v=7e5069636023', './tv/pair.js?v=05e0af7b9285', './tv/relay-media.js?v=1aca8c4075b3', './tv/pair.css?v=7a29e5dfe7ee', './manifest-v3.webmanifest', './js/install-v4.js?v=32944f14ecd6',
+  './tv/pair-endpoint.js?v=7e5069636023', './tv/pair.js?v=05e0af7b9285', './tv/relay-media.js?v=1aca8c4075b3', './tv/pair.css?v=7a29e5dfe7ee', './manifest-v3.webmanifest', './js/install-v4.js?v=6771de0bc46f',
   '../favicon-v5.ico', '../favicon-v5.svg', '../favicon-v5-32.png', '../assets/tool-install-v1.css?v=4122f70c207f',
   '../assets/brand/website/fgs-brand-v3.css?v=8832ab1a9e06', '../assets/brand/replay-brand-v3.css?v=465557656770',
   '../assets/brand/fonts/Nunito-Variable.woff2', '../assets/brand/icons/FGS-JF-Leaf-Green-v3.svg',

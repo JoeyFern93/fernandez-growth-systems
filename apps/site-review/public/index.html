@@ -26,6 +26,7 @@
   <main id="main" tabindex="-1">
     <noscript>Enable JavaScript to open a website and save feedback.</noscript>
     <section id="landing" class="landing shell" hidden>
+      <button type="button" data-install-review hidden>Add to Home Screen</button>
       <h1>Review a website</h1>
       <p>Enter a website to start a review. Tap <strong>Leave feedback</strong> while browsing. Everyone using the same review link can read the feedback under <strong>Notes</strong>.</p>
       <form id="create">
@@ -41,7 +42,6 @@
         <p id="saved-review-hint">Reviews you manage in this browser appear here. To bring back an earlier review, open its private owner link.</p>
         <ul id="saved-review-list"></ul>
       </section>
-      <button type="button" class="text-button install" data-install-review hidden>How to install</button>
       <p class="desktop-alternative" data-desktop-chrome hidden><a href="/chrome/">Review directly in Chrome with the FGS extension</a></p>
     </section>
     <section id="loading" class="shell loading"><h1>Opening your review…</h1><p id="loading-message" role="status"></p><button type="button" id="reload" hidden>Try again</button> <a href="/" id="back-home" hidden>Start a new review</a></section>

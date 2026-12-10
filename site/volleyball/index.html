@@ -4,8 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self'; media-src blob:; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self'; media-src blob:; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex, nofollow">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="192x192" href="/assets/brand/icons/FGS-JF-Leaf-192-v3.png">
+  <link rel="stylesheet" href="/assets/tool-install-v1.css">
+  <script defer src="/assets/tool-install-v1.js?v=20261210-2"></script>
   <title>Volleyball Replay | Fernandez Growth Systems</title>
   <link rel="stylesheet" href="volleyball.css">
   <script defer src="court.js"></script>
@@ -21,7 +25,8 @@
   <main>
     <header><div><a href="/tools">All tools</a><h1>Volleyball Replay</h1></div>
       <div class="rally-actions"><button type="button" hidden data-tool-install-ui class="qr-icon" data-share-tool="Volleyball Replay" data-tool-path="/volleyball/"></button>
-<label class="file-button">Open local rally<input id="file" type="file" accept="video/*"></label></div></header>
+<button type="button" data-tool-install>Add to Home Screen</button>
+      <label class="file-button">Open local rally<input id="file" type="file" accept="video/*"></label></div></header>
     <section id="viewer" aria-label="Replay">
       <figure><figcaption><span id="caption">Baseline · Follow Play</span><span id="source">Mock rally</span></figcaption>
         <canvas id="primary" width="960" height="540" aria-label="Mock volleyball rally, primary angle"></canvas>
