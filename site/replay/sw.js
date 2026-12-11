@@ -1,9 +1,9 @@
 'use strict';
 const CACHE_PREFIX = 'fgs-replay-';
-const CACHE_NAME = CACHE_PREFIX + 'v18-7e5069636023';
+const CACHE_NAME = CACHE_PREFIX + 'v19-menu-fit-20261211';
 const APP_SHELL = [
   './tv/quality.js?v=df1580f4c305', './tv/quality.css?v=eb51917b3520',
-  './', './css/app-v10.css?v=1691ba92efd2', './css/dashboard-v11.css?v=bb7adb4edd7a', './js/dashboard-v11.js?v=4b4ca30c573a',
+  './', './css/app-v10.css?v=1691ba92efd2', './css/dashboard-v11.css?v=menu-fit-20261211', './js/dashboard-v11.js?v=4b4ca30c573a',
   './js/frame-times-v1.js?v=2d651db02d37', './js/frame-export-v1.js?v=ff4b11081252', './js/app-v11.js?v=bfcf94b682da', './js/replay-ui.js?v=5994a7be705f',
   './tv/pair-endpoint.js?v=7e5069636023', './tv/pair.js?v=05e0af7b9285', './tv/relay-media.js?v=1aca8c4075b3', './tv/pair.css?v=7a29e5dfe7ee', './manifest-v3.webmanifest', './js/install-v4.js?v=32944f14ecd6',
   '../favicon-v5.ico', '../favicon-v5.svg', '../favicon-v5-32.png', '../assets/tool-install-v1.css?v=4122f70c207f',
