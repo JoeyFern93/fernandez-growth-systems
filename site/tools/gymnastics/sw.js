@@ -1,7 +1,7 @@
 'use strict';
 const root = new URL('./', self.registration.scope);
 const prefix = 'fgs-practice:' + root.pathname + ':';
-const release = '20261211-1';
+const release = '20261211-2';
 const version = prefix + release;
 const assets = ['./','app.webmanifest','/pov-assets/boot.js','/pov-assets/viewport.js','/pov-assets/press.js','/pov-assets/app.js','/pov-assets/style.css','/pov-assets/layout.css','/pov-assets/gym.js','/pov-assets/motion.js','/pov-assets/practice.js','/pov-assets/profile.js','/pov-assets/gym.bin','/pov-assets/install.js','/pov-assets/leaf.svg','/pov-assets/icon.png','/pov-assets/qrcode-generator.js','/assets/share-tool.js','/assets/share-tool.css','/assets/tool-install-v1.css','/assets/brand/icons/FGS-JF-Leaf-192-v3.png','/assets/brand/icons/FGS-JF-Leaf-512-v3.png'];
 const urls = [...new Set(assets.map(path=>new URL(path,root).href))];

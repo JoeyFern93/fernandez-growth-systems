@@ -693,7 +693,7 @@ async function prepareOffline(){
    const channel=new MessageChannel();
    const answer=await new Promise(resolve=>{
      const timer=setTimeout(()=>{channel.port1.close();resolve(false)},4200);
-     channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data==='20261211-1')};
+     channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data==='20261211-2')};
      worker.postMessage('practice-ready',[channel.port2]);
    });
    offline=!!answer;update(true);

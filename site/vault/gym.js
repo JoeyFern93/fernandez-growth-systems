@@ -62,11 +62,12 @@ function decode(buf){
  }
  return out
 }
+export const tablePlantZ=18.77;
 export function contact(settings,s){
  let d=settings.turn,half=!!settings.id,mode=half?settings.grip:0,side=mode!==0;
  let dx=(.185+settings.id*.005)*s;
  let yaw=!half?0:side&&(mode===1||s===d)?90*d:180*d;
- let x=side?0:half?-dx:dx,z=18.61-(side?dx*d:0);
+ let x=side?0:half?-dx:dx,z=tablePlantZ-(side?dx*d:0);
  return {p:[x,1.245+.0529*(z-18.61),z],yaw}
 }
 export function handIcon(ctx,x,y,size,side,yaw,fill,stroke){
@@ -80,7 +81,7 @@ export function handIcon(ctx,x,y,size,side,yaw,fill,stroke){
 export function map(canvas,s){
  let c=canvas.getContext('2d');canvas.width=300;canvas.height=280;c.fillStyle='#b35132';c.beginPath();c.roundRect(30,20,240,222,44);c.fill();
  c.strokeStyle='#fca779';c.lineWidth=3;c.stroke();c.fillStyle='#bed6e1';c.textAlign='center';c.font='bold 21px system-ui';c.fillText('RUNWAY',150,271);
- for(let i of [-1,1]){let {p,yaw}=contact(s,i);handIcon(c,150+255*p[0],134-250*(p[2]-18.61),98,i,yaw,i<0?'#55f1d0':'#ffcd69','#06253b')}
+ for(let i of [-1,1]){let {p,yaw}=contact(s,i);handIcon(c,150+255*p[0],130-171*(p[2]-18.55),82,i,yaw,i<0?'#55f1d0':'#ffcd69','#06253b')}
 }
 export async function makeGym(display){
  // A WebKit WebGL layer can stay transparent under the HUD, even with

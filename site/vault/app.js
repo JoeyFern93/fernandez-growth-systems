@@ -2,8 +2,8 @@ import '/pov-assets/press.js';
 import {scoreBook,report,preview,tip,review} from './score.js?build=22';
 import {wrapGuide,wrapCheck,drawWrap} from './wrap.js?build=16';
 import {mark,leadMark,flightAt,flightSeconds,boardSeconds,runIn,joinBoard} from './motion.js?build=22';
-import {makeGym,contact,handIcon,map,clamp,ease,mix} from './gym.js?build=22';
-import {judgeDraw,loaded} from './judge.js?build=22';
+import {makeGym,contact,tablePlantZ,handIcon,map,clamp,ease,mix} from './gym.js?build=23';
+import {judgeDraw,loaded} from './judge.js?build=23';
 const $=id=>document.getElementById(id), stage=$('stage'), hud=$('guide'), ctx=hud.getContext('2d'), modal=$('sheet'), body=$('sheetBody'), pads=$('pads'),action=$('action');
 const vaults=['Front Handspring','Half-On / No Twist Off','Half-On / Half Twist Off','Half-On / Full Twist Off','Tsuk · Entry drill','Tucked Tsukahara','Yurchenko · Entry drill','Tucked Yurchenko'];
 const patterns=['Both toward the runway','Both sideways · 90°','One sideways, one back · T'];
@@ -600,7 +600,7 @@ function view(full=opts.full){
    v.striding=lead.duration-age>.42;
    v.cycle=(cadence+age*1.58)%1;
    v.gather=clamp(1-(lead.duration-age)/.42);
-   v.z=v.lead?lead.at(age):u<.37?mix(mark,16.35,u/.37):mix(16.35,18.55+c,k+k*k-k*k*k);
+   v.z=v.lead?lead.at(age):u<.37?mix(mark,16.35,u/.37):mix(16.35,tablePlantZ-.06+c,k+k*k-k*k*k);
    const startSwing=.14*ease((arcMotion-.32)/.68);
    v.swing=v.lead?mix(startSwing,.188,ease(age/lead.duration)):mix(lead.duration?.188:startSwing,.423,clamp(u/.423));
    v.lift=u<.37?.16*Math.sin(Math.PI*u/.37):.33*a0+.27*Math.sin(Math.PI*k);
@@ -612,7 +612,7 @@ function view(full=opts.full){
      const round=clamp(u/.47),reach=clamp((u-.47)/.53),turn=ease(round);
      v.mat=u<.47;v.mixShot=0;v.yaw=180*opts.turn*turn;
      v.pitch=u<.47?mix(82,0,turn):(full?-276:84)*ease(reach);
-     v.z=u<.47?mix(14.8,16.35,round):mix(16.35,18.55+c,reach);
+     v.z=u<.47?mix(14.8,16.35,round):mix(16.35,tablePlantZ-.06+c,reach);
      v.lift=u<.47?mix(-.77,.22,turn):mix(.22,.33,ease(reach))+.39*Math.sin(Math.PI*reach);
      v.plant=u<.47?1-ease(round/.33):ease((reach-.53)/.47);
      v.hits=v.mat?[1,1]:[0,0];v.circle=-1;v.swing=0
@@ -620,7 +620,7 @@ function view(full=opts.full){
  }
  if(['contact','block','wrap','flight'].includes(phase)){
    let support=phase==='flight'?ease(flightClock/.165):0;
-   v.yaw=mix(a,h?180*opts.turn:0,support);v.lift=.33+.04*support;v.z=18.55+mix(c,h?.17:-.02,support);v.pitch=mix(c===0?84:64,84,support);
+   v.yaw=mix(a,h?180*opts.turn:0,support);v.lift=.33+.04*support;v.z=tablePlantZ-.06+mix(c,h?.17:-.02,support);v.pitch=mix(c===0?84:64,84,support);
 
    v.plant=1;v.hits=phase==='contact'?accepted.map(Number):[1,1];
 
@@ -839,7 +839,7 @@ async function verifyOffline(){
    if(checkId===id)savedState(ok?'yes':'no')
  };
  const timer=setTimeout(()=>finish(false),12000);
- channel.port1.onmessage=e=>finish(e.data==='fgs-vault-root-20261211-22');
+ channel.port1.onmessage=e=>finish(e.data==='fgs-vault-root-20261211-23');
  try{worker.postMessage('check-vault',[channel.port2])}catch{finish(false)}
 }
 async function offline(){

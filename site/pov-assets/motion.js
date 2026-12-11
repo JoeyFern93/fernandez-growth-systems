@@ -192,7 +192,7 @@ export function sequence(s){
 }
 const giantAngle=u=>360*u-40.5*sin(2*PI*u);
 const snap=(u,slow)=>u-(slow?0:.068)*sin(2*PI*u);
-const floorY=.118;
+const floorY=.118, tablePlantZ=18.77;
 export function pose(s,seg,t,opt={}){
  const k=seg.key,u=mix(seg.a??0,seg.b??1,clamp(t)),dir=opt.dir||1,entry=opt.entry||1;
  const side=s.tsuk||s.i>0&&s.i<4&&opt.grip>0;
@@ -201,7 +201,7 @@ export function pose(s,seg,t,opt={}){
  let signal=0,flex=0,run=0,cycle=0,circle=-1,stick=0,salute=0,wrap=0,extend=0,grab=0;
  let lock=0,anchor=null,bar=false,hip=null,foldLeg=0,piked=false;
  const ground=s.event===2?floorY:0;
- const table=(i)=>[side?0:(s.turn?-1:1)*.19*i,1.245+(side?-.0100*entry*i:0),18.61-(side?.19*entry*i:0)];
+ const table=(i)=>[side?0:(s.turn?-1:1)*.19*i,1.2534+(side?-.0100*entry*i:0),tablePlantZ-(side?.19*entry*i:0)];
  const railY=s.low?1.73:2.53,railZ=s.low?8.38:10;
  let barCam=null;
  const rail=i=>[i*.188,railY-flex,railZ];
@@ -252,21 +252,21 @@ export function pose(s,seg,t,opt={}){
    if(k==='entry'){
      const lift=smooth(.025,.98,u);
      y=mix(1.815,1.93,lift)+.28*sin(PI*u)-.064*sin(PI*clamp(u/.19));
-     z=mix(16.35,18.61-(side?0:.244),u);
+     z=mix(16.35,tablePlantZ-(side?0:.244),u);
      a=s.ro?A:B*smooth(.24,.92,u);
      p=138*lift;head=mix(23,-61,lift);
      lock=smooth(.55,.97,u);circle=1;extend=1;
    }else{
      const h=k==='support'?u:1;
      p=mix(138,180,h);a=mix(B,A,h);head=mix(-61,-98,h);
-     y=mix(1.93,1.77,h);z=18.61-(side?0:.244)*(1-h);
+     y=mix(1.93,1.77,h);z=tablePlantZ-(side?0:.244)*(1-h);
      lock=1;
      if(k==='leave'){y+=.108*u;z+=.14*u;lock=1-u;wrap=.2*u}
      if(k==='vaultAir'){
        const f=s.tuck?smooth(.11,.32,u)*(1-smooth(.64,.9,u)):0;
        const spin=s.twist*dir*smooth(.035,.88,u);
        a=A+spin;p=180+(s.tuck?540:180)*snap(u,!s.tuck);
-       const from=s.twist?18.75:18.61,fromH=s.twist?1.878:1.77;
+       const from=tablePlantZ+(s.twist?.14:0),fromH=s.twist?1.878:1.77;
        const hipY=mix(fromH+.59,1.0,u)+4.905*seg.seconds**2*u*(1-u);
        y=hipY+(.59+.11*u-.29*f)*cos(p*D);
        z=mix(from,22,u)+(.59-.25*f)*sin(p*D);
