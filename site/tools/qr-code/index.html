@@ -23,13 +23,28 @@
 <header>
 <p class="eyebrow">FERNANDEZ GROWTH SYSTEMS</p>
 <h1>QR Code Generator</h1>
-<p>Turn a website link into a QR code you can print or share. No account needed. Your link is processed in your browser.</p>
+<p>Turn a website link into a QR code you can print or share. No account needed. Your link and optional logo are processed in your browser.</p>
 <button type="button" data-tool-install data-tool-install-ui>Add as app</button>
 </header>
 <div class="grid">
 <form id="qr-form">
 <label for="destination">Website address</label>
 <input type="text" inputmode="url" autocapitalize="none" spellcheck="false" id="destination" placeholder="example.com/page" required maxlength="1024">
+<details open>
+<summary>Customize appearance</summary>
+<div class="appearance-grid">
+<div><label for="qr-ink">QR color</label><input type="color" id="qr-ink" value="#000000"></div>
+<div><label for="qr-paper">Background color</label><input type="color" id="qr-paper" value="#ffffff"></div>
+<div><label for="qr-preset">Color preset</label><select id="qr-preset"><option value="classic">Classic</option><option value="fern">Fern green</option><option value="navy">Deep navy</option><option value="custom">Custom</option></select></div>
+<div><label for="qr-resolution">PNG size</label><select id="qr-resolution"><option value="512">512 px</option><option value="1024" selected>1024 px</option><option value="2048">2048 px</option></select></div>
+</div>
+<label for="qr-logo">Center logo or image</label>
+<input type="file" id="qr-logo" accept="image/png,image/jpeg,image/webp">
+<p class="hint" id="logo-info">PNG, JPG or WebP, up to 5 MB. Transparent margins are trimmed automatically. Images stay on this device.</p>
+<div id="logo-options" hidden><label for="qr-logo-size">Logo size</label><select id="qr-logo-size"><option value="0.11">Small</option><option value="0.18" selected>Medium</option><option value="0.25">Large</option></select></div>
+<button type="button" id="reset-appearance">Reset appearance</button>
+<p class="hint">Use a dark QR on a light background. Scan your finished code before printing.</p>
+</details>
 <details>
 <summary>Optional campaign tracking</summary>
 <p>Add tags to see visits from your QR campaign in analytics on the destination website.</p>
@@ -55,3 +70,4 @@
 </main>
 </body>
 </html>
+
