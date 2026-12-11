@@ -302,3 +302,13 @@ form{--pad:clamp(16px,4vw,26px);padding:var(--pad)}
   #buttons {gap:3px}
   #buttons button {width:36px}
 }
+
+#installOffer{display:flex;align-items:center;gap:6px;font-size:12px}#installOffer[hidden],#install[hidden]{display:none!important}
+#installOffer button{min-height:32px;padding:4px 8px}footer:has(#installOffer:not([hidden])){flex-wrap:wrap}#installOffer{flex-basis:100%}
+
+#app footer{display:grid;grid-template-columns:minmax(0,1fr) auto;height:auto;min-height:0;padding-bottom:max(10px,env(safe-area-inset-bottom))}.vault-actions,#vTools{display:flex;gap:6px}.vault-actions button{min-height:44px;padding:4px 12px}#vTools[hidden],.vault-actions:empty{display:none}#vTools button{min-height:32px;font-size:12px}#app #words{overflow:auto;max-height:17dvh}#app #installOffer{grid-column:1/-1}
+@media(max-width:620px){#app footer{grid-template-columns:1fr;gap:5px}.vault-actions button{flex:1}#vTools{grid-row:2}.vault-actions:has(#action[hidden]):has(#watchDemo[hidden]){display:none}}
+
+#vJudges:not([hidden]){display:flex;gap:6px}#vJudges button{min-height:44px}
+
+button{touch-action:manipulation}button svg,button svg *{pointer-events:none}

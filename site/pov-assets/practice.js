@@ -37,6 +37,7 @@ export class Practice {
  }
  get available(){return this.active&&!!this.action&&this.u>=this.opens-1e-7&&!this.commit&&!this.held}
  get window(){
+   if(this.untimedLesson)return Infinity;
    if(this.action==='catch')return this.settings.mode==='Continuous'?1.25:this.settings.mode==='Timed'?this.settings.window:(this.settings.catchSec||2.5);
    if(this.action==='run'||this.action==='judge'||this.settings.mode==='Guided')return Infinity;
    return this.settings.mode==='Timed'?this.settings.window:this.action==='circle'?1.75:this.action==='salute'?2.6:this.action==='stick'?1.35:1.05
@@ -124,7 +125,7 @@ export class Practice {
      return
    }
    if(a==='catch'&&!this.held&&this.u>=this.opens){
-     this.time=seg.seconds*(this.opens+(.982-this.opens)*clamp(this.gateAge/this.window));return
+     this.time=seg.seconds*(this.opens+(.982-this.opens)*clamp(Number.isFinite(this.window)?this.gateAge/this.window:0));return
    }
    if(a==='catch'&&!this.held&&this.u>.77)rate*=.68;
    if((this.railBeat||a==='shift'||a==='release')&&this.available)rate*=m==='Continuous'?.83:.48;
@@ -152,7 +153,7 @@ export class Practice {
  frame(hit=[]){
     let seg=this.seg,u=this.u;
     let show=this.watch||this.kind==='done',end=this.kind==='done';
-    let side=this.side||1,turn=this.skill.turn&&this.skill.twist!==180?-1:1;
+    let side=this.side,turn=this.skill.turn&&this.skill.twist!==180?-1:1;
     let judge=seg.key==='finish'?side*turn*90:this.action==='judge'?side*turn*90*ease(this.commit/.55):0;
     if(this.watch&&this.action==='judge')judge=side*turn*90*ease((u-.45)/.55);
     let salute=(seg.key==='finish'||seg.key==='salute')?(end?1:show?ease((u-.62)/.38):ease(this.commit/.45)):0;

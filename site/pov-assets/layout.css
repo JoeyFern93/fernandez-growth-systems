@@ -1,0 +1,50 @@
+/* Each app fits the part of the screen the browser actually displays. */
+html,body {margin:0;overflow:hidden}
+main.practice-shell {position:absolute;top:var(--practice-top,0);left:var(--practice-left,0);
+  width:var(--practice-width,100%);height:var(--practice-height,100dvh);max-width:none;min-height:0;
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+.practice-shell #stage {min-width:0;min-height:0}
+.practice-shell header {flex-wrap:wrap;gap:6px}
+.practice-shell header nav {position:static;transform:none;order:1;flex:1 0 100%;display:flex;justify-content:stretch;padding:2px}
+.practice-shell header nav button {flex:1;min-height:35px}
+.practice-shell footer {display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-height:0;
+  padding:8px max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.practice-shell #actions:not([hidden]) {display:flex!important;width:100%;gap:8px;min-width:0}
+.practice-shell #actions button {flex:1;min-width:0;padding:5px 9px;min-height:44px;line-height:1.12}
+.practice-shell #secondary {color:#d5e8ec;background:#162f40;border-color:#506a7a}
+.practice-shell .instruction {overflow:auto;max-height:min(16dvh,110px);overscroll-behavior:contain}
+.practice-shell #note {display:block;pointer-events:none}
+.practice-shell #note:empty {display:none}
+#firstLesson {position:absolute;z-index:3;top:9px;left:max(8px,env(safe-area-inset-left));max-width:43%;padding:4px 7px;background:#102d40e8;color:#9bf6da;font-size:.79rem;min-height:36px}
+#accepted {pointer-events:none;position:absolute;z-index:2;left:50%;top:25%;transform:translateX(-50%);background:#10382feb;color:#aaf8d5;border-radius:1rem;padding:5px 13px;font-weight:650}
+#accepted:empty {display:none}
+#installOffer {display:flex;justify-content:flex-end;gap:.45rem;align-items:center;margin:0;font-size:.78rem;color:#b7cbd4}
+#installOffer button {min-height:30px;padding:2px 9px;color:#a5f2d4;border:1px solid #3c6561}
+#installOffer .dismiss-offer {color:#c4cdd5}
+@media(min-width:750px) and (min-height:501px){
+ .practice-shell header nav {order:0;flex:0 1 auto}
+ .practice-shell footer {grid-template-columns:minmax(0,1fr) minmax(16rem,auto);align-items:center}
+ .practice-shell #installOffer {grid-column:1/-1}
+}
+@media(max-height:520px){
+ .practice-shell header{padding-block:3px;min-height:36px}
+ .practice-shell header nav {order:0;flex:1 1 auto}.practice-shell #home img {display:none}
+ .practice-shell .instruction {max-height:13dvh}
+ .practice-shell footer {padding-block:4px max(7px,env(safe-area-inset-bottom))}
+ .practice-shell #installOffer {position:absolute;right:12px;bottom:68px;background:#112939;z-index:4}
+}
+@media(max-width:360px){.practice-shell #home{display:flex!important}.practice-shell header .icons{margin-left:auto}}
+
+.practice-shell header .icons [data-tool-install]{width:auto;max-width:64px;font-size:12px;padding:3px 7px;line-height:1.1}
+.practice-shell header .icons{gap:4px}
+#installOffer[hidden],[data-tool-install][hidden]{display:none!important}
+#installOffer{grid-column:1/-1}
+
+#cueTools{display:flex;gap:6px}#cueTools[hidden]{display:none}#cueTools button{font:inherit;font-size:.8rem;color:#d3e6ea;padding:4px 9px;border:1px solid #466270;background:#183343;border-radius:.5rem;min-height:32px}
+.practice-shell #drill{width:auto;gap:4px;padding:0 8px;font-size:.75rem}.practice-shell #drill svg{width:16px}
+.practice-shell #firstLesson{top:48px}
+#transport{flex-wrap:wrap}.chapter-label{flex:1 0 100%;display:flex;align-items:center;gap:5px;font-size:.7rem}.chapter-label select{max-width:78%;min-width:0;background:#153349;color:white;border:1px solid #71939c;border-radius:5px;padding:3px}
+@media(min-width:750px) and (min-height:501px){#cueTools{grid-column:1;grid-row:2}#actions{grid-column:2;grid-row:1 / span 2}}
+@media(max-height:500px){.chapter-label{flex:0 1 auto}.chapter-label span{display:none}.chapter-label select{max-width:110px}#cueTools{gap:3px}#cueTools button{min-height:26px}}
+
+button{touch-action:manipulation}button svg,button svg *{pointer-events:none}

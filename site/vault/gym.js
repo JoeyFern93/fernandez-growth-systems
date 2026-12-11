@@ -67,7 +67,7 @@ export function contact(settings,s){
  let dx=(.185+settings.id*.005)*s;
  let yaw=!half?0:side&&(mode===1||s===d)?90*d:180*d;
  let x=side?0:half?-dx:dx,z=18.61-(side?dx*d:0);
- return {p:[x,1.226+.0529*(z-18.61),z],yaw}
+ return {p:[x,1.245+.0529*(z-18.61),z],yaw}
 }
 export function handIcon(ctx,x,y,size,side,yaw,fill,stroke){
  ctx.save();ctx.translate(x,y);ctx.rotate(yaw*rad);ctx.scale(-side*size/100,size/100);ctx.lineWidth=3;ctx.lineJoin='round';

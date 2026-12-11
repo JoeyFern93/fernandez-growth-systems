@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="en" data-pov-release="20261211-1"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b2529"><meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="apple-mobile-web-app-title" content="Bars POV"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -11,10 +11,10 @@
 <script defer src="/pov-assets/qrcode-generator.js"></script>
 <script defer src="/assets/share-tool.js"></script>
 <link rel="manifest" href="app.webmanifest"><link rel="icon" href="/pov-assets/icon.png"><link rel="apple-touch-icon" href="/pov-assets/icon.png">
-<link rel="stylesheet" href="/pov-assets/style.css"><script type="module" src="/pov-assets/app.js"></script></head>
+<link rel="stylesheet" href="/pov-assets/style.css"><link rel="stylesheet" href="/pov-assets/layout.css"><script type="module" src="/pov-assets/boot.js"></script></head>
 <body>
 <div id="splash"><img src="/pov-assets/icon.png" alt="FGS" width="126" height="126"></div>
-<main>
+<main class="practice-shell">
 <header><button id="home" aria-label="Select a skill"><img src="/pov-assets/leaf.svg" alt=""><span><small>BARS POV</small><strong id="skill"></strong></span><i aria-hidden="true">⌄</i></button>
 
 <div class="icons">
@@ -23,14 +23,14 @@
 <button id="info" aria-label="How to practice">?</button><button id="settings" aria-label="Practice settings"><svg viewBox="0 0 24 24"><path d="M3 7H8M12 7H21M3 17H13M17 17H21"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button></div></header>
 <section id="stage" aria-label="First-person practice space">
 <canvas id="gym"></canvas>
-<div class="top"><button hidden id="pick" aria-label="Choose a skill"><span>Skills</span><svg viewBox="0 0 24 24"><path d="M6 9L12 15L18 9"/></svg></button><div class="tools"><button id="drill" title="Practice from a cue" aria-label="Practice from a cue"><svg viewBox="0 0 24 24"><path d="M4 5H5M4 12H5M4 19H5M10 5H20M10 12H20M10 19H20"/></svg></button><button id="reset" aria-label="Restart rep"><svg viewBox="0 0 24 24"><path d="M4 4V10H10M4 10A8 8 0 1 1 5 17"/></svg></button><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5V19M15 5V19" stroke-width="3.5"/></svg></button></div></div>
-<div id="progress"></div><aside id="profile" aria-label="Gymnast angle">
+<div class="top"><button hidden id="pick" aria-label="Choose a skill"><span>Skills</span><svg viewBox="0 0 24 24"><path d="M6 9L12 15L18 9"/></svg></button><div class="tools"><button id="drill" title="Practice from a cue" aria-label="Practice from a cue"><span>Practice from a cue</span><svg viewBox="0 0 24 24"><path d="M4 5H5M4 12H5M4 19H5M10 5H20M10 12H20M10 19H20"/></svg></button><button id="reset" aria-label="Restart rep"><svg viewBox="0 0 24 24"><path d="M4 4V10H10M4 10A8 8 0 1 1 5 17"/></svg></button><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5V19M15 5V19" stroke-width="3.5"/></svg></button></div></div>
+<button type="button" id="firstLesson" hidden>Guided lesson · Skip</button><div id="accepted" role="status" aria-live="polite"></div><div id="progress"></div><aside id="profile" aria-label="Gymnast angle">
 <button id="angle" aria-label="Switch gymnast angle" title="Switch angle"><span id="angleName">Left side</span><svg viewBox="0 0 24 24"><path d="M3 7h18l-4-4M21 17H3l4 4"/></svg></button>
 <button id="zoom" aria-label="Enlarge gymnast view" title="Change size"><canvas id="figure"></canvas><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 16h6v-6M4 14v6h6M14 4h6v6"/></svg></button>
 </aside><div id="timer"></div><div id="targets"></div><canvas id="trace" hidden aria-hidden="true"></canvas><div id="note" role="status"></div>
-<div id="transport" hidden><button id="back" aria-label="Previous frame">−1</button><button id="toggle">Pause</button><input id="seek" aria-label="Replay position" type="range" min="0" max="1000" value="0"><button id="next" aria-label="Next frame">+1</button><button id="rate">½×</button></div>
+<div id="transport" hidden><label class="chapter-label"><span>Checkpoint</span><select id="chapter" aria-label="Replay checkpoint"></select></label><datalist id="marks"></datalist><button id="back" aria-label="Previous frame">−1</button><button id="toggle">Pause</button><input id="seek" list="marks" aria-label="Replay position" type="range" min="0" max="1000" value="0"><button id="next" aria-label="Next frame">+1</button><button id="rate">½×</button></div>
 </section>
-<footer><div class="instruction"><div id="tag"></div><h1 id="cue">Loading the gym…</h1><p id="hint"></p></div><div id="actions"><button id="action">Start POV</button><button id="secondary">Watch demo</button></div></footer>
+<footer><div class="instruction"><div id="tag"></div><h1 id="cue">Loading the gym…</h1><p id="hint"></p></div><div id="cueTools" hidden><button id="useButtons">Use buttons</button><button id="retryCue">Retry this cue</button></div><div id="actions" aria-label="Practice actions"><button id="action" disabled>Loading…</button><button id="secondary" hidden>Watch demo</button></div></footer>
 </main>
 <dialog id="sheet"><div class="dialoghead"><h2 id="heading"></h2><button id="close" aria-label="Close">×</button></div><div id="content"></div></dialog>
 <noscript>This tool needs JavaScript and WebGL.</noscript></body></html>

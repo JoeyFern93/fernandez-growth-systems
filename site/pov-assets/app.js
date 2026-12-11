@@ -3,22 +3,23 @@ import {makeGym} from './gym.js';
 import {skills,sequence,names,pose,clamp,programs} from './motion.js';
 import {Practice} from './practice.js';
 const $=id=>document.getElementById(id),stage=$('stage'),canvas=$('gym'),dialog=$('sheet');
-const station=location.pathname.split('/')[1]==='bars'?1:2;
-const first=skills.findIndex(s=>s.event===station);
-const defaults={mode:'Guided',input:'Gestures',window:5,entry:1,dir:1,grip:0,stable:false,framing:.8,tips:false,sound:false,holdMs:230,reach:1,catchSec:2.5,side:0};
+const vaultDemo=location.pathname.startsWith('/vault/demo/');
+const station=({vault:0,bars:1,floor:2})[location.pathname.split('/')[1]]??null;
+const first=station===null?0:skills.findIndex(s=>s.event===station);
+const defaults={mode:'Guided',input:'Gestures',window:5,entry:1,dir:1,grip:0,stable:false,quality:'Auto',framing:.8,tips:false,sound:false,holdMs:230,reach:1,catchSec:2.5,side:0};
 const individual=['entry','dir','grip','reach','holdMs','catchSec','side'];
 function read(key){try{return JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{return {}}}
-const original=read('solo-pov-'+station+'-1'),common=read('solo-pov-'+station+'-2');
+const original=read(station===null?'gym-pov-1':'solo-pov-'+station+'-1'),common=read('solo-pov-'+station+'-2');
 let prefs={...defaults,...original,...common};
 function preferences(ev){
- const saved=read('solo-pov-event-'+ev);
+ const saved=read((station===null?'combined-event-':'solo-pov-event-')+ev);
  for(const key of individual)prefs[key]=saved[key]??original[key]??defaults[key]
 }
 function save(){
  try{
    const data={},shared={};
-   for(const k in defaults)(individual.includes(k)?data:shared)[k]=prefs[k];
-   localStorage.setItem('solo-pov-event-'+skill.event,JSON.stringify(data));
+   for(const k in defaults)(individual.includes(k)?data:shared)[k]=tutorialBefore?.[k]??prefs[k];
+   localStorage.setItem((station===null?'combined-event-':'solo-pov-event-')+skill.event,JSON.stringify(data));
    localStorage.setItem('solo-pov-'+station+'-2',JSON.stringify(shared))
  }catch{}
 }
@@ -97,38 +98,95 @@ function gripTick(dt){
  }
  if(!['line','hold'].includes(game.action)||!hits.every(Boolean))return;
  waitHold+=dt*1000;dirty=true;
- if(waitHold>=prefs.holdMs&&game.accept(game.action))clean()
+ if(waitHold>=prefs.holdMs&&game.accept(game.action)){clean();confirmCue('Hold accepted')}
 }
 
 function clean(){pending='';resetHold();touches.clear();hits=[false,false];zones=[];stamp='';dirty=true}
 function start(kind='ready',at=0){
+ if(kind!=='play'&&tutorial)finishLesson();
+ $('firstLesson').hidden=kind!=='play'||!tutorial;
  preferences(skill.event);
  const replaySide=game.kind==='done'&&kind==='watch'?game.side:0;
  clean();pending='';game=new Practice(skill,prefs,kind);game.side=replaySide;if(at)game.select(at);
- game.from=at;
+ game.from=at;game.untimedLesson=tutorial&&kind==='play';
  if(at&&game.action==='stick')game.time=game.seg.seconds*(skill.twist?.88:.57);
- oldGate='';beat=-1;lastFrame=performance.now();if(kind==='watch')game.rate=.5;
+ oldGate='';beat=-1;lastFrame=performance.now();if(kind==='watch'){
+   game.rate=.5;let time=0;$('chapter').replaceChildren();$('marks').replaceChildren();
+   game.path.forEach((seg,i)=>{const option=new Option(seg.name,String(i));option.dataset.start=String(time);$('chapter').add(option);
+      const mark=new Option(seg.name,String(Math.round(1000*time/game.total)));$('marks').append(mark);time+=seg.seconds})
+ }
  $('progress').replaceChildren(...game.path.map(()=>document.createElement('i')));
- $('skill').textContent=skill.name;
+ $('skill').textContent=skill.name;document.querySelector('[data-share-tool]').dataset.lesson=String(skills.indexOf(skill));
  document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===skill.event));
  if(dialog.open)dialog.close();
  update(true)
 }
-function choose(i){if(skills[i]?.event!==station)return;skill=skills[i];start();if(location.hash!=='#'+i){try{history.replaceState(null,'','#'+i)}catch{/* Rapid skill changes can hit WebKit's history rate limit. */}}}
+let tutorial = false;
+let tutorialBefore, feedbackTimer;
+const tutorialKey = ()=>'gym-first-rep-'+(station??'combined')+'-'+skill.event;
+function seenLesson() { try { return localStorage.getItem(tutorialKey())==='done' } catch {return false} }
+function finishLesson() {
+ if(tutorialBefore) Object.assign(prefs,tutorialBefore);
+ tutorialBefore=null;tutorial=false;
+ try {localStorage.setItem(tutorialKey(),'done')} catch {}
+ $('firstLesson').hidden=true;
+}
+function launch(kind, teach=false) {
+ if(kind==='play' && game.kind==='play' && !game.paused)return;
+ try {
+   if(!engine)throw Error('Gym still loading. Wait a moment and retry.');
+   if(tutorial)finishLesson();
+   tutorial=kind==='play'&&(teach||!seenLesson());
+   if(tutorial){tutorialBefore={mode:prefs.mode,tips:prefs.tips};prefs.mode='Guided';prefs.tips=true}
+   start(kind);
+   game.untimedLesson=tutorial;
+   $('firstLesson').hidden=!tutorial;
+   tell(kind==='watch'?'Demo playing':game.seg.name+' · Rep started',850);
+   if(!history.state?.practice)history.pushState({lesson:skills.indexOf(skill),practice:true},'',location.href);
+   update(true)
+ } catch(error) {
+   if(tutorial)finishLesson();
+   $('cue').textContent='Could not start this rep';
+   $('hint').textContent=String(error.message||'Try this checkpoint again.');
+   buttons('Retry',()=>launch(kind,teach),'Choose skill',()=>picker());
+ }
+}
+$('firstLesson').onclick=()=>{finishLesson();game.untimedLesson=false;update(true)};
+function lessonNumber() {
+ const match=/^#(\d+)$/.exec(location.hash);
+ const id=match?Number(match[1]):first;
+ return skills[id]&&(station===null||skills[id].event===station)?id:first
+}
+function choose(i,remember=true) {
+ if(!skills[i]||(station!==null&&skills[i].event!==station))return;
+ if(tutorial)finishLesson();
+ skill=skills[i];start();
+ const hash='#'+i;
+ if(remember&&location.hash!==hash){
+   try{history.pushState({lesson:i},'',hash)}catch{location.hash=hash}
+ }
+}
+function reflectRoute(){choose(lessonNumber(),false)}
+window.addEventListener('popstate',reflectRoute);
+window.addEventListener('hashchange',reflectRoute);
+function confirmCue(label) {
+ const node=$('accepted');node.textContent='✓ '+label;clearTimeout(feedbackTimer);
+ feedbackTimer=setTimeout(()=>{node.textContent=''},680)
+}
 function pause(){if(!['play','watch'].includes(game.kind))return;game.paused=true;game.resetInput();clean();update(true)}
 function resume(){game.paused=false;lastFrame=performance.now();clean();update(true)}
 function assist(side=0){
- if(game.action==='circle'&&game.index!==game.from&&game.age<.2)return;
- if(game.accept(game.action,true,side))clean()
+ if(!game.available)return;
+ const cue=game.seg.name;if(game.accept(game.action,true,side)){clean();confirmCue(cue);update(true)}
 }
-function retry(){game.retry();clean();pending='';lastFrame=performance.now();update(true)}
+function retry(){game.paused=false;game.retry();clean();pending='';lastFrame=performance.now();update(true)}
 function openSheet(title,html){
  pause();$('heading').textContent=title;$('content').innerHTML=html;
  if(!dialog.open)dialog.showModal();dialog.scrollTop=0
 }
 let barFilter='all',floorFilter='all';
-function picker(event=station){
- event=station;
+function picker(event=skill.event){
+ event=station??event;
  const tabs=names.map((n,i)=>'<button data-group-event="'+i+'" class="'+(event===i?'active':'')+'">'+n+'</button>').join('');
  const options=event===1?['all',...programs]:['all','Forward','Backward','Twists','Doubles'];
  const current=event===1?barFilter:floorFilter;
@@ -141,7 +199,7 @@ function picker(event=station){
     return '<button class="choice" data-id="'+i+'" aria-pressed="'+(s===skill)+'"><span>'+s.name+'</span><small>'+info+'</small></button>'
  }).join('');
  const intro=event===1?'Practice groups show progressions. Check competition eligibility with your coach.':event===2?'RO means round-off. BHS means back handspring. Advanced passes are coach previews.':'Choose an entry and finish.';
- openSheet('Choose a skill',filter+'<p class="subtle">'+intro+'</p>'+rows);
+ openSheet('Choose a skill',(station===null?'<div class="group">'+tabs+'</div>':'')+filter+'<p class="subtle">'+intro+'</p>'+rows);
  $('content').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>choose(+b.dataset.id));
  $('content').querySelectorAll('[data-group-event]').forEach(b=>b.onclick=()=>picker(+b.dataset.groupEvent));
  if($('filter'))$('filter').onchange=e=>{if(event===1)barFilter=e.target.value;else floorFilter=e.target.value;picker(event)}
@@ -163,6 +221,7 @@ function settings(){
  '<h3>Practice</h3>'+select('Practice','mode',['Guided','Timed','Continuous'].map(v=>[v,v]))+
  select('Input','input',[['Gestures','Gestures'],['Buttons','Buttons']])+
  select('POV','stable',[[false,'Body rotation'],[true,'Steadier view']])+
+ select('Graphics','quality',[['Auto','Standard'],['Low','Lower resolution']])+
  select('View width','framing',[[.6,'0.6× · Widest'],[.8,'0.8× · Wide'],[1,'1× · Original']])+
  select('Timed window','window',[3,5,7,10].map(n=>[n,n+' seconds']))+
  select('Learning tips','tips',onoff)+select('Audio cues','sound',onoff)+
@@ -199,20 +258,18 @@ function focusPoint(){
  })[skill.plan]
 }
 function help(){
- const lesson=skill.event===0?'Wait for the judge. Salute, alternate taps, circle, place both hands and push up. On twisting vaults, wrap after the push. Reach forward to land, choose a judge and salute again.':
- skill.event===1?'Use the grips to guide the movement. For casts, drag down a little, sweep up to lift the legs, then guide the return. For giants, touch the grip marks. Tap them again as the swing passes underneath. Brush a short way up to shift without letting go of the virtual rail. Only release at a release cue. The Gienger has a timed catch in every mode. Flyaways end on the mat.':
- 'Alternate taps and draw the hurdle circle. Push up from the handprints. Sweep up at takeoff. Draw inward to tuck or pike. Hold still for a layout. Set both arms as soon as the landing rings appear.';
- const touchHelp=skill.event===1?'Use a finger on each grip. Lift both fingers together to release. For a hold, keep both fingers still until both rings fill.':
-   'Use one finger per side. Trace both circles together. Start a push on the handprints.';
- const wrapHelp=skill.twist?' At Wrap, sweep both fingers toward the chosen side. Let the trailing finger travel farther to narrow the gap.':'';
- const mouseHelp=skill.event===1?'Hold either grip mark for both hands. Release the button to let go.':
-   'Alternate left and right clicks to run. Hold and draw one circle. One click handles a pair of targets.';
- openSheet('How to practice','<p><b>'+skill.name+'</b></p><p>'+focusPoint()+'</p><p>'+lesson+'</p><p>Tap the inset title to change angles. Tap the gymnast to enlarge and pause practice. You can turn the inset off in Settings.</p><p><b>Phone or tablet</b></p><p>'+touchHelp+wrapHelp+' Use Buttons in settings for a single-tap alternative.</p><p><b>Mouse or keyboard</b></p><p>'+mouseHelp+' Drag in the indicated direction. Space assists one cue. '+(skill.event===0?'Use ← or → to pick a judge. ':'')+'Press P to pause and R to restart.</p><p><b>Practice safely</b></p><p>Use a stationary screen. Watch the POV demo first if rotations feel unfamiliar. These previews rehearse timing and sequence only. They cannot evaluate physical technique or readiness.</p><p>'+(offline?'Saved for offline practice on this device.':'Open once online and wait for the offline-ready status.')+' Use your browser’s Add to Home Screen option to launch again. The list button beside Restart lets you practice from a cue.</p><button class="primary full" id="learn">Watch this skill</button><button class="soft full" id="coach">Practice with guided pauses</button>');
- $('learn').onclick=()=>start('watch');$('coach').onclick=()=>{prefs.mode='Guided';save();start('play')}
+ const eventTip=[
+   'At the judge’s signal, swipe up to salute. Alternate left and right to run. Draw a loop when the hurdle cue appears.',
+   'Follow the hands on the rail. Try the cue as the swing reaches its mark. For a release, hold then lift. For a catch, tap when the rail comes back within reach.',
+   'Follow each contact through the pass. Alternate sides on a running entry. On the landing cue, tap to reach forward as the mat approaches.'
+ ][skill.event];
+ openSheet('Try '+names[skill.event],'<h3>'+skill.name+'</h3><p>'+eventTip+'</p><p>Practice anywhere inside the gym. A check confirms each action. Use buttons or Space for single-input practice.</p><button class="primary full" id="coach">Try an untimed guided rep</button><button class="soft full" id="learn">Watch the POV demo</button>');
+ $('learn').onclick=()=>launch('watch');
+ $('coach').onclick=()=>{start();launch('play',true)}
 }
 function drill(){
  const picks=game.path.map((seg,i)=>{
-   if(!seg.action||['block','wrap','judge','catch'].includes(seg.action)||seg.key==='finish')return '';
+   if(!seg.action)return '';
    const name=seg.name==='Snap down'?game.path[i-2].name+' · Snap down':seg.name;
    const copy=seg.action==='lift'&&skill.event===2?(seg.key==='punch'?'Two-foot punch':'Two-foot rebound'):
      seg.action==='lift'&&seg.key==='kip'?'Lift feet toward the rail':
@@ -292,6 +349,16 @@ function prompt(){
  }
  if(a==='catch'&&!touch)detail='Click either ring on the rail before it closes.';
  if(a==='judge')detail='Choose the left or right judge. The view turns only after your choice.';
+ const tool=touch?'two fingers':'the mouse';
+ if(a==='salute')detail='Swipe up with '+tool+' anywhere in the gym.';
+ if(game.railBeat)detail='Tap anywhere in the gym when the swing cue appears.';
+ if(a==='catch')detail='Tap anywhere as both hands meet the high bar.';
+ if(a==='stick')detail='Tap anywhere to reach forward and land.';
+ if(a==='release')detail='Hold '+tool+' anywhere, then let go at the release cue.';
+ if(a==='plant')detail='Hold '+tool+' anywhere in the gym to place both virtual hands.';
+ if(a==='block')detail='Keep contact and swipe up to block.';
+ if(a==='line'||a==='hold')detail='Hold '+tool+' still anywhere in the gym.';
+ if(game.manual||['pull','press','returnGrip','shift','cast'].includes(a)&&!game.railBeat)detail=detail.replace(/both grip marks|the grips|both marks|either grip mark|a grip|the grip marks/gi,'the scene');
  if(prefs.input==='Buttons'&&a!=='judge')detail=game.manual?'Buttons move the cast for you. Choose Gestures to guide it.':a==='catch'?'Press Catch the high bar before the rings close.':'Press the action button or Space.';
  return [label,detail]
 }
@@ -300,16 +367,17 @@ function ui(){
  let tag=names[skill.event]+'  /  '+prefs.mode+'  /  '+(prefs.stable?'Steady POV':'Body POV'),cue='',hint='';
  $('pause').disabled=!['play','watch'].includes(k);$('pause').setAttribute('aria-label',g.paused?'Resume':'Pause');
  $('pause').innerHTML=g.paused?'▶':'<svg viewBox="0 0 24 24"><path d="M9 5V19M15 5V19" stroke-width="3.5"/></svg>';
- $('transport').hidden=!g.watch;
+ $('transport').hidden=!g.watch;$('cueTools').hidden=k!=='play'||g.paused;
+ $('useButtons').textContent=prefs.input==='Buttons'?'Use gestures':'Use buttons';
  if(k==='ready'){
    cue=skill.event===1?(skill.low?'Start at the low bar':'Start at the high bar'):skill.event===2?'Ready for your pass?':'Ready on the runway?';
    hint=(prefs.stable?'Reduced rotation. ':'Includes inversions. ')+'Stay still. '+(offline?'Ready offline.':'Open settings for comfort options.');
    if(prefs.tips)hint=focusPoint()+(offline?' Ready offline.':'');
-   buttons('Start rep',()=>{tone();start('play')},'Watch demo',()=>start('watch'))
+   buttons('Start rep',()=>{tone();launch('play')},'▶ Watch demo',()=>launch('watch'))
  }else if(g.watch){
    tag=names[skill.event]+'  /  First-person demo';cue=seg.name;
    hint=g.paused?'Drag the timeline or step through one frame at a time.':'Follow the movement from the gymnast’s eyes.';
-   buttons('Practice',()=>start('play'),'Choose skill',()=>picker());$('toggle').textContent=g.paused?'Play':'Pause';$('rate').textContent=g.rate+'×'
+   buttons(vaultDemo?'Back to Vault':'Practice',()=>vaultDemo?location.assign('../#'+skills.indexOf(skill)):start('play'),'Choose skill',()=>picker());$('toggle').textContent=g.paused?'Play':'Pause';$('rate').textContent=g.rate+'×'
  }else if(g.paused){
    cue='Practice paused';hint='Resume or retry this checkpoint. Use the skill menu to exit.';
    buttons('Resume',resume,'Retry checkpoint',()=>{resume();retry()})
@@ -396,21 +464,23 @@ function learningTip(g){
 }
 function update(force=false){
  if(!engine)return;
- const g=game,key=[g.kind,g.index,g.paused,g.available,g.held,!!g.commit,pointer,g.rate,offline].join('/');
+ const g=game;if(document.documentElement.dataset.practice!==g.kind)document.documentElement.dataset.practice=g.kind;
+ if(g.kind==='done'&&tutorial)finishLesson();
+ const key=[g.kind,g.index,g.paused,g.available,g.held,!!g.commit,pointer,g.rate,offline].join('/');
  if(key!==stamp||force){
    stamp=key;ui();dirty=true;
    if(g.available&&oldGate!==key){oldGate=key;tone()}
  }
  if(!dirty&&!force&&performance.now()>=messageUntil&&!pending)return;
- const v=g.frame(hits);points=engine(v,skill,stage.clientWidth,stage.clientHeight,prefs.framing);
+ const v=g.frame(hits);points=engine(v,skill,stage.clientWidth,stage.clientHeight,prefs.framing,prefs.quality);
  setPads();paintTrace();dirty=false;
  const a=g.action;
- $('timer').textContent=g.available&&a==='catch'?'Catch now  '+g.remaining.toFixed(1)+' s':g.available&&g.manual?(a==='cast'?Math.round(v.angle)+'° / '+g.seg.to+'°':a==='load'?'Shift forward':Math.round(v.angle)+'° · Return to support'):g.available&&a==='circle'?(g.u<1?'Circle now  '+((1-g.u)*(prefs.mode==='Continuous'?1.55:2.8)).toFixed(1)+' s':'Circle to continue'):
+ $('timer').textContent=g.available&&a==='catch'?(Number.isFinite(g.remaining)?'Catch now  '+g.remaining.toFixed(1)+' s':'Catch now'):g.available&&g.manual?(a==='cast'?Math.round(v.angle)+'° / '+g.seg.to+'°':a==='load'?'Shift forward':Math.round(v.angle)+'° · Return to support'):g.available&&a==='circle'?(g.u<1?'Circle now  '+((1-g.u)*(prefs.mode==='Continuous'?1.55:2.8)).toFixed(1)+' s':'Circle to continue'):
  g.available&&a==='stick'&&g.u<1?'Set arms now':g.available&&Number.isFinite(g.remaining)?g.remaining.toFixed(1)+' s':'';
  if(performance.now()>messageUntil)pending='';
  $('note').textContent=pending||(prefs.tips&&g.available?learningTip(g):'');
  inset(v,g,prefs.side,zones);
- if(g.watch)$('seek').value=1000*g.progress/g.total;
+ if(g.watch){$('seek').value=1000*g.progress/g.total;$('chapter').value=String(g.index);$('seek').setAttribute('aria-valuetext',g.seg.name+' · '+g.progress.toFixed(1)+' seconds')}
  Array.from($('progress').children).forEach((e,i)=>e.style.setProperty('--f',(i<g.index?100:i===g.index?100*g.u:0)+'%'))
 }
 function tick(now){
@@ -423,9 +493,12 @@ function tick(now){
        touches.forEach(q=>{q.a=game.action;q.sx=q.x;q.sy=q.y;q.dx=q.dy=0})
      }else if(game.action==='wrap'&&game.origin){
        hits=[false,false];stamp='';dirty=true;
-       touches.forEach(q=>{q.a='wrap';q.sx=q.x;q.sy=q.y;q.dx=q.dy=0})
+       touches.forEach(q=>{q.a='wrap';q.sx=q.wrapX??q.x;q.sy=q.wrapY??q.y;q.dx=q.x-q.sx;q.dy=q.y-q.sy});
+       const distance=prefs.reach*Math.min(32,Math.max(13,stage.clientHeight*.047));
+       if(wrapped([...touches.values()],distance)&&game.accept('wrap')){confirmCue('Wrap');clean()}
      }else clean()
    }
+   placeHeld();
    dirty||=t!==game.time||game.available&&(Number.isFinite(game.window)||game.action==='circle')||!!game.commit;
  }
  update();requestAnimationFrame(tick)
@@ -435,39 +508,44 @@ function local(e){
  const r=stage.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]
 }
 function down(e){
- if(e.target.closest('button,input,#transport')||!game.active)return;
- e.preventDefault();
- pointer=e.pointerType==='mouse'?'mouse':'touch';dirty=true;
- const [x,y]=local(e),mouse=pointer==='mouse',a=game.action;
- if(!game.available){if(!game.held&&!game.commit)tell(a==='catch'?'Early. Wait for both rings on the bar.':game.railBeat&&a==='lift'?'Early. Wait for the bottom of the swing.':a==='release'?'Early. Wait for the release marks.':'Wait for the cue',750);return}
+ if(e.target.closest('button,input,select,a,dialog,#transport,[role="button"]')||!game.active||touches.has(e.pointerId))return;
+ const mouse=e.pointerType==='mouse',a=game.action;
+ if(mouse&&e.button!==0&&!(e.button===2&&a==='run'))return;
+ e.preventDefault();pointer=mouse?'mouse':'touch';dirty=true;
+ const approach=a==='plant'&&game.u>=.72&&!game.held&&!game.commit;
+ if(!game.available&&!approach){if(!game.held&&!game.commit)tell('Wait for the cue',620);return}
  if(prefs.input==='Buttons'&&a!=='judge')return;
- let idx=mouse&&a==='run'?(e.button===2?1:0):x>stage.clientWidth/2?1:0;
- if(a==='run'){
-    if(game.beat(idx?1:-1))beat=idx;else if(game.lastSide===(idx?1:-1))tell('Alternate left and right',650);
-    return
+ const [x,y]=local(e),side=x>=stage.clientWidth/2?1:0;
+ let idx=side;
+ if(mouse&&a==='run')idx=e.button===2?1:0;
+ if(a==='run'||a==='judge'){
+   if(touches.size){for(const t of touches.values())t.cancelled=true;return}
+ }else{
+   if(touches.size>=2)return;
+   if([...touches.values()].some(t=>t.idx===idx))return
  }
- if(a==='judge'){game.accept(a,false,idx?1:-1);clean();return}
- if(!zones.length)return;
- const railStroke=skill.event===1&&!game.railBeat&&['press','pull','returnGrip','shift','lift'].includes(a);
- const spot=game.railBeat||game.manual||railStroke||['shift','salute','stick','plant','block','catch','line','hold','release'].includes(a);
- if(spot){
-   idx=zones.map((p,i)=>[i,Math.hypot(p.x-x,p.y-y)]).sort((x,y)=>x[1]-y[1])[0][0];
-   let p=zones[idx];
-   if(Math.hypot(x-p.x,y-p.y)>p.hit+(a==='block'?20:8)){tell('Start on a marked hand',900);return}
- }
- if([...touches.values()].some(v=>v.idx===idx))return;
  stage.setPointerCapture(e.pointerId);
- touches.set(e.pointerId,{x,y,sx:x,sy:y,idx,mouse,a,turn:0,length:0,trace:[[x,y]],dx:0,dy:0});
- if(spot&&a!=='block'&&!game.manual&&!railStroke){
+ const touch={x,y,sx:x,sy:y,idx,mouse,a,turn:0,length:0,trace:[[x,y]],dx:0,dy:0,began:performance.now()};
+ touches.set(e.pointerId,touch);
+ if(['hold','line','plant','release'].includes(a)){
     hits[idx]=true;if(mouse)hits=[true,true];
-    if(a==='line'||a==='hold')return;
- if(a==='release'){releaseReady=hits.every(Boolean);stamp='';return}
-    if(hits.every(Boolean)&&game.accept(a)){
-       if(a==='plant'){
-          touches.forEach(q=>{q.a='block';q.sx=q.x;q.sy=q.y});hits=[false,false];stamp='';update(true)
-       }else clean()
-    }
+    if(a==='release'){releaseReady=hits.every(Boolean);stamp='';return}
+    if(a==='plant')placeHeld();
  }
+}
+function placeHeld(){
+ if(game.action!=='plant'||!game.available||!hits.every(Boolean)||!touches.size)return;
+ if(!game.accept('plant'))return;
+ confirmCue('Hands placed · Push up');
+ touches.forEach(q=>{q.a='block';q.sx=q.x;q.sy=q.y;q.dx=q.dy=0});
+ hits=[false,false];stamp='';dirty=true;
+}
+function wrapped(arr,threshold){
+ if(!arr.length)return false;
+ if(arr.length===1)return arr[0].mouse&&arr[0].dx*prefs.dir>threshold;
+ const l=arr.find(q=>q.idx===0),r=arr.find(q=>q.idx===1);
+ return l&&r&&Math.hypot(l.dx,l.dy)>4&&Math.hypot(r.dx,r.dy)>4&&
+   (l.dx+r.dx)*prefs.dir>threshold*.52&&l.dx-r.dx>Math.min(9,threshold*.36);
 }
 function trace(q,x,y){
  const dx=x-q.x,dy=y-q.y,d=Math.hypot(dx,dy);if(d<1.5)return;
@@ -479,7 +557,7 @@ function trace(q,x,y){
 function move(e){
  let q=touches.get(e.pointerId);if(!q)return;
  if(!game.available||q.a!==game.action){
-   if((q.a==='block'&&game.origin)||game.manual)[q.x,q.y]=local(e);
+   if((q.a==='block'&&game.origin)||q.a==='plant'||game.manual)[q.x,q.y]=local(e);
    return
  }
  e.preventDefault();trace(q,...local(e));
@@ -503,7 +581,8 @@ function move(e){
          area+=(x0-p.sx)*(y1-p.sy)-(x1-p.sx)*(y0-p.sy)
        }
        ok=width>min&&height>min&&p.length>min*3&&Math.abs(p.turn)>3.75&&Math.abs(area)>.76*width*height;
-    }else if(a==='shift')ok=dy<-Math.max(7,threshold*.48)&&Math.abs(dx)<Math.abs(dy)*2;
+    }else if(a==='salute')ok=dy<-threshold*.72&&Math.abs(dx)<-dy*1.4;
+    else if(a==='shift')ok=dy<-Math.max(7,threshold*.48)&&Math.abs(dx)<Math.abs(dy)*2;
     else if(a==='block'||a==='lift'||a==='punch')ok=dy<-threshold*.72;
     else if(a==='pull'||a==='press'||a==='returnGrip')ok=dy>threshold;
     else if(a==='close')ok=-dx*side>threshold*.64;
@@ -511,19 +590,18 @@ function move(e){
       clean();tell('Keep contact steady and try again.');return
     }
     else if(a==='wrap'){
-       if(p.mouse)ok=dx*prefs.dir>threshold;
-       else if(arr.length===2){
-         const l=arr.find(v=>v.idx===0),r=arr.find(v=>v.idx===1);
-         ok=Math.hypot(l.dx,l.dy)>4&&Math.hypot(r.dx,r.dy)>4&&(l.dx+r.dx)*prefs.dir>threshold*.52&&l.dx-r.dx>Math.min(9,threshold*.36);
-       }
+       ok=wrapped(arr,threshold);
     }
     if(ok){hits[p.idx]=true;if(p.mouse)hits=[true,true]}
  }
- if(['line','hold','release'].includes(a)){dirty=true;return}
+ if(game.railBeat||['line','hold','release','run','judge','catch','stick'].includes(a)){dirty=true;return}
  if(hits.every(Boolean)&&game.accept(a)){
+    confirmCue(game.seg.name==='Judge signal'?'Salute accepted':({circle:'Hurdle',block:'Block',wrap:'Wrap',salute:'Salute accepted',shift:'Grip shifted'})[a]||'Cue accepted');
     if(a==='circle'){finishedTrace=arr;traceUntil=performance.now()+220}
     if(a==='block'&&skill.event===0&&skill.twist){
-       game.origin=zones.map(p=>[p.x/stage.clientWidth,p.y/stage.clientHeight]);
+       arr.forEach(p=>{p.wrapX=p.x;p.wrapY=p.y});
+       game.origin=arr.map(p=>[p.x/stage.clientWidth,p.y/stage.clientHeight]);
+       if(game.origin.length===1)game.origin.push([...game.origin[0]]);
        hits=[false,false];stamp=''
     }else clean()
  }
@@ -531,23 +609,34 @@ function move(e){
 }
 function up(e){
  const q=touches.get(e.pointerId);if(!q)return;
- if(e.type==='pointerup')move(e);
- if(touches.has(e.pointerId)){
-   touches.delete(e.pointerId);hits[q.idx]=false;waitHold=0;dirty=true;
-   if(game.manual&&!game.held){game.drive=0;if(!touches.size)tell('Start on the grips and follow the arrows.',800)}
-   if(q.a==='release'&&releaseReady&&game.available){
-      if(!touches.size){game.accept('release');clean()}else releaseAt=game.age
-   }else if(q.mouse)hits=[false,false];
-   if(!touches.size&&game.available&&q.a==='wrap')tell(q.mouse?'Drag farther '+dname(prefs.dir).toLowerCase()+'.':'Move '+dname(prefs.dir).toLowerCase()+' together and narrow the gap.',1050);
-   if(!touches.size&&game.available&&q.a==='circle')tell(q.mouse?'Trace one round loop.':'Trace a round loop on each side.',900)
+ move(e);
+ if(!touches.has(e.pointerId))return;
+ const a=q.a;
+ if(a==='run'||a==='judge'||game.railBeat||a==='catch'||a==='stick'){
+   const moved=Math.hypot(q.x-q.sx,q.y-q.sy)>22;
+   const isTap=!moved&&!q.cancelled&&performance.now()-q.began<650&&game.available&&a===game.action;
+   touches.delete(e.pointerId);
+   if(!isTap){hits=[false,false];return}
+   if(a==='run'){
+      if(game.beat(q.idx?1:-1)){beat=q.idx;confirmCue(q.idx?'Right':'Left')}else tell('Alternate sides',650)
+   }else if(a==='judge'){
+      if(game.accept(a,false,q.idx?1:-1)){clean();confirmCue(q.idx?'Right judge':'Left judge')}
+   }else if(game.accept(a)){clean();confirmCue(a==='catch'?'Bar caught':a==='stick'?'Landing set':'Swing marked')}
+   dirty=true;return
  }
+ touches.delete(e.pointerId);hits[q.idx]=false;waitHold=0;dirty=true;
+ if(game.manual&&!game.held){game.drive=0;if(!touches.size)tell('Start a fresh stroke in the scene.',700)}
+ if(a==='release'&&releaseReady&&game.available){
+   if(!touches.size){if(game.accept('release'))confirmCue('Released');clean()}else releaseAt=game.age
+ }else if(q.mouse)hits=[false,false];
+ if(!touches.size&&game.available&&a==='circle')tell(q.mouse?'Draw a complete loop.':'Draw a loop with each finger.',900)
 }
 stage.oncontextmenu=e=>e.preventDefault();
 stage.addEventListener('pointerdown',down);stage.addEventListener('pointermove',move);
-stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',()=>{clean();if(game.active)pause()});
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',e=>{if(touches.has(e.pointerId)){clean();if(game.active)pause()}});
 stage.addEventListener('lostpointercapture',e=>{if(touches.has(e.pointerId)){touches.delete(e.pointerId);clean()}});
 window.addEventListener('keydown',e=>{
- if(document.querySelector('dialog[open]')||e.repeat||e.target.tagName==='SELECT')return;
+ if(document.querySelector('dialog[open]')||e.repeat||e.target.closest?.('input,select,textarea')||(e.target.closest?.('button')&&[' ','Enter'].includes(e.key)))return;
  const key=e.key.toLowerCase();
  if([' ','arrowleft','arrowright','p','r','escape'].includes(key))e.preventDefault();else return;
  if(key==='p'||key==='escape'){game.paused?resume():pause();return}
@@ -555,7 +644,7 @@ window.addEventListener('keydown',e=>{
  if(key===' '){
     if(game.watch){$('toggle').click();return}
     if(game.paused){resume();return}
-    if(game.kind==='ready'||game.kind==='done'){start('play');return}
+    if(game.kind==='ready'||game.kind==='done'){launch('play');return}
     if(game.kind==='miss'){retry();return}
     if(game.action==='judge'){tell('Choose ← or →');return}
     if(game.available)assist();else if(!game.held)tell('Wait for the cue',650);return
@@ -566,7 +655,7 @@ window.addEventListener('keydown',e=>{
  else if(game.watch){game.paused=true;game.seek(game.progress+d/60);update(true)}
 });
 $('info').onclick=help;$('home').onclick=$('pick').onclick=()=>picker();$('settings').onclick=settings;
-$('close').onclick=()=>dialog.close();$('reset').onclick=()=>start(game.kind==='ready'?'ready':'play');
+$('close').onclick=()=>dialog.close();$('reset').onclick=()=>start(game.kind==='ready'?'ready':game.watch?'watch':'play');
 $('pause').onclick=()=>game.paused?resume():pause();
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   const i=+b.dataset.event;
@@ -574,6 +663,9 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
 });
 $('toggle').onclick=()=>{if(game.progress>=game.total-.0001)game.seek(0);game.paused?resume():pause()};
 $('rate').onclick=()=>{game.rate=game.rate===1?.25:game.rate===.25?.5:1;update(true)};
+$('useButtons').onclick=()=>{clean();prefs.input=prefs.input==='Buttons'?'Gestures':'Buttons';save();update(true)};
+$('retryCue').onclick=retry;
+$('chapter').onchange=e=>{game.paused=true;game.seek(Number(e.target.selectedOptions[0].dataset.start)+.00001);update(true)};
 $('seek').oninput=e=>{game.paused=true;game.seek(game.total*+e.target.value/1000);update(true)};
 for(let k of ['back','next'])$(k).onclick=()=>{game.paused=true;game.seek(game.progress+(k==='back'?-1:1)/60);update(true)};
 window.addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
@@ -588,24 +680,29 @@ canvas.addEventListener('webglcontextrestored',async()=>{engine=await makeGym(ca
 async function init(){
  try{
     engine=await makeGym(canvas);
-    const requested=skills[Number(location.hash.slice(1))];
-    skill=requested?.event===station?requested:skills[first];start();requestAnimationFrame(tick)
- }catch(e){$('cue').textContent='The gym could not open';$('hint').textContent=e.message;buttons('Try again',()=>location.reload());return}
- if('serviceWorker' in navigator){
-   try{
-     const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
-     if(!reg.active){
-        const w=reg.installing||reg.waiting;
-        if(w)await new Promise((ok,fail)=>{
-          function change(){if(w.state==='activated')ok();if(w.state==='redundant')fail()}
-          w.addEventListener('statechange',change);change()
-        })
-     }
-     offline=!!reg.active;update(true)
-   }
-   catch{tell('Offline save unavailable. Keep this tab open.',4200)}
- }
+    skill=skills[lessonNumber()];$('action').disabled=false;start(vaultDemo?'watch':'ready');requestAnimationFrame(tick)
+ }catch(e){$('action').disabled=false;$('cue').textContent='The gym could not open';$('hint').textContent=e.message;buttons('Try again',()=>location.reload());return}
+ if(!vaultDemo)prepareOffline()
 }
+async function prepareOffline(){
+ if(!('serviceWorker' in navigator))return;
+ const url=new URL('sw.js',location.href);const api=navigator.serviceWorker;
+ async function verify(){
+   const worker=api.controller;
+   if(!worker||new URL(worker.scriptURL).pathname!==url.pathname){offline=false;return}
+   const channel=new MessageChannel();
+   const answer=await new Promise(resolve=>{
+     const timer=setTimeout(()=>{channel.port1.close();resolve(false)},4200);
+     channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data==='20261211-1')};
+     worker.postMessage('practice-ready',[channel.port2]);
+   });
+   offline=!!answer;update(true);
+ }
+ api.addEventListener('controllerchange',verify);
+ try{await api.register(url,{scope:'./',updateViaCache:'none'});await api.ready;await verify()}
+ catch{offline=false;tell('Offline copy incomplete. Reopen online once.',3000)}
+}
+
 init();
 
 // Keep the rehearsal paused while the user shares or installs the tool.
