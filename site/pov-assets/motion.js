@@ -16,6 +16,25 @@ function blend(a,b,t){
  if(Math.hypot(...x)<.8)return t>.5?b:a;
  return [x,cross(z,x),z]
 }
+// Interpolate a correction in the athlete's local frame. Its axis stays fixed
+// through preflight even when the athlete and the tabletop are turning.
+function rotationPortion(frame, weight){
+ if(weight<=0)return [X,Y,Z];
+ if(weight>=1)return frame;
+ const m=frame, trace=m[0][0]+m[1][1]+m[2][2], quat=[0,0,0,0];
+ if(trace>0){
+   const s=2*Math.sqrt(trace+1);
+   quat[3]=s/4;
+   for(let i=0;i<3;i++)quat[i]=(m[(i+1)%3][(i+2)%3]-m[(i+2)%3][(i+1)%3])/s;
+ }else{
+   let i=0;for(let n=1;n<3;n++)if(m[n][n]>m[i][i])i=n;
+   const j=(i+1)%3,k=(i+2)%3,s=2*Math.sqrt(1+m[i][i]-m[j][j]-m[k][k]);
+   quat[i]=s/4;quat[j]=(m[i][j]+m[j][i])/s;quat[k]=(m[i][k]+m[k][i])/s;quat[3]=(m[j][k]-m[k][j])/s;
+ }
+ const axis=norm(quat.slice(0,3)), angle=weight*2*Math.atan2(Math.hypot(...quat.slice(0,3)),Math.abs(quat[3]))*(quat[3]<0?-1:1);
+ const c=cos(angle),s=sin(angle);
+ return [X,Y,Z].map((v,i)=>add(add(mul(v,c),mul(cross(axis,v),s)),mul(axis,axis[i]*(1-c))));
+}
 export const names=['Vault','Uneven bars','Floor'];
 const vaults=['Front handspring','Half-on · No twist off','Half-on · Half twist off','Half-on · Full twist off','Tsuk entry · Repulsion drill','Tucked Tsukahara','Yurchenko · Repulsion','Tucked Yurchenko'];
 export const skills=[
@@ -430,7 +449,17 @@ export function pose(s,seg,t,opt={}){
       const axis=yaw(mix(90*entry,A,turn))[0];
       const headUp=norm(cross(f,axis));base=[cross(headUp,f),headUp,f]
    }
-   cam=blend(cam,base,q);
+   if(k==='entry'){
+      const facing=s.ro?A:B;
+      const atPlant=opt.stable?aim(0,facing,76):aim(138,facing,-61);
+      const plantEye=[0,1.93,tablePlantZ-(side?0:.244)];
+      const gaze=norm(sub(lerp(left,right,.5),plantEye)),top=norm(cross(gaze,sub(right,left)));
+      const inverse=[X,Y,Z].map((_,i)=>atPlant.map(v=>v[i]));
+      const adjustment=mat(inverse,[cross(top,gaze),top,gaze]);
+      cam=mat(cam,rotationPortion(adjustment,q));
+      // Finish looking at the actual approaching hand targets.
+      cam=blend(cam,base,smooth(.78,1,u));
+   }else cam=blend(cam,base,q);
  }
  const world=r=>add(eye,rot(cam,r));
  // Reconstruct paired thigh, shin and toe positions in the rotating torso frame.

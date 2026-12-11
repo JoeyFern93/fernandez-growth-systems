@@ -2,8 +2,8 @@ import '/pov-assets/press.js';
 import {scoreBook,report,preview,tip,review} from './score.js?build=22';
 import {wrapGuide,wrapCheck,drawWrap} from './wrap.js?build=16';
 import {mark,leadMark,flightAt,flightSeconds,boardSeconds,runIn,joinBoard} from './motion.js?build=22';
-import {makeGym,contact,tablePlantZ,handIcon,map,clamp,ease,mix} from './gym.js?build=23';
-import {judgeDraw,loaded} from './judge.js?build=23';
+import {makeGym,contact,tablePlantZ,handIcon,map,clamp,ease,mix} from './gym.js?build=24';
+import {judgeDraw,loaded} from './judge.js?build=24';
 const $=id=>document.getElementById(id), stage=$('stage'), hud=$('guide'), ctx=hud.getContext('2d'), modal=$('sheet'), body=$('sheetBody'), pads=$('pads'),action=$('action');
 const vaults=['Front Handspring','Half-On / No Twist Off','Half-On / Half Twist Off','Half-On / Full Twist Off','Tsuk · Entry drill','Tucked Tsukahara','Yurchenko · Entry drill','Tucked Yurchenko'];
 const patterns=['Both toward the runway','Both sideways · 90°','One sideways, one back · T'];
@@ -611,7 +611,8 @@ function view(full=opts.full){
    if(roundStart()){
      const round=clamp(u/.47),reach=clamp((u-.47)/.53),turn=ease(round);
      v.mat=u<.47;v.mixShot=0;v.yaw=180*opts.turn*turn;
-     v.pitch=u<.47?mix(82,0,turn):(full?-276:84)*ease(reach);
+     const supportPitch=c===0?84:64;
+     v.pitch=u<.47?mix(82,0,turn):(full?supportPitch-360:supportPitch)*ease(reach);
      v.z=u<.47?mix(14.8,16.35,round):mix(16.35,tablePlantZ-.06+c,reach);
      v.lift=u<.47?mix(-.77,.22,turn):mix(.22,.33,ease(reach))+.39*Math.sin(Math.PI*reach);
      v.plant=u<.47?1-ease(round/.33):ease((reach-.53)/.47);
@@ -839,7 +840,7 @@ async function verifyOffline(){
    if(checkId===id)savedState(ok?'yes':'no')
  };
  const timer=setTimeout(()=>finish(false),12000);
- channel.port1.onmessage=e=>finish(e.data==='fgs-vault-root-20261211-23');
+ channel.port1.onmessage=e=>finish(e.data==='fgs-vault-root-20261211-24');
  try{worker.postMessage('check-vault',[channel.port2])}catch{finish(false)}
 }
 async function offline(){

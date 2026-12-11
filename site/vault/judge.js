@@ -1,4 +1,4 @@
-import {contact,tablePlantZ} from './gym.js?build=23';
+import {contact,tablePlantZ} from './gym.js?build=24';
 import {poses} from './poses.js?build=6';
 import {turns} from './turns.js?build=10';
 const limit=x=>Math.max(0,Math.min(1,x));

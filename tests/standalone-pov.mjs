@@ -180,6 +180,30 @@ assert.equal(catchGame.seg.key,'hang');for(const h of catchGame.frame().hands)as
 console.log('Synchronized joints, optical continuity, Yurchenko contact order, cast travel and timed catch/retry OK');
 
 
+// A wrist-pattern change previously made the view whip across the table mid-entry.
+// Check the angle between successive complete camera frames, including their roll.
+let entriesChecked=0;
+for(const skill of skills.filter(s=>s.event===0)){
+  const stage=sequence(skill).find(seg=>seg.key==='entry');
+  const support=sequence(skill).find(seg=>seg.key==='support');
+  const steps=Math.ceil(stage.seconds*120);
+  for(const stable of [true,false])for(const entry of [-1,1])for(const grip of [0,1,2]){
+    const options={stable,entry,grip},start=pose(skill,stage,0,options);
+    let previous=start.cam;
+    for(let step=1;step<=steps;step++){
+      const current=pose(skill,stage,step/steps,options).cam;
+      const trace=current.reduce((sum,v,i)=>sum+v.reduce((s,x,j)=>s+x*previous[i][j],0),0);
+      const degrees=Math.acos(Math.max(-1,Math.min(1,(trace-1)/2)))*180/Math.PI;
+      assert(degrees<9,skill.name+' preflight at '+step+'/'+steps+' changed '+degrees+' degrees');
+      previous=current;
+    }
+    const planted=pose(skill,support,0,options);
+    previous.forEach((axis,i)=>axis.forEach((v,j)=>assert(Math.abs(v-planted.cam[i][j])<.00001)));
+    entriesChecked++;
+  }
+}
+console.log(entriesChecked+' continuous vault table entries');
+
 // Spot checks must use the same virtual camera as WebGL, including reduced rotation.
 let projections=0;
 for(const skill of bars)for(const stable of [false,true])for(const dir of [-1,1]){

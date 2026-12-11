@@ -1,3 +1,4 @@
+import {gymInterior,createGrain,finishVertex,finishFragment,contactPatch} from '/pov-assets/finishes.js';
 // World metres, +Z along runway. Local controller and table models are packaged with this tool.
 export const rad=Math.PI/180,clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,t)=>a+(b-a)*t,ease=x=>clamp(x)**2*(3-2*clamp(x));
 const sin=Math.sin,cos=Math.cos,add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(v,k)=>v.map(x=>x*k),dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0),cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a],norm=v=>mul(v,1/Math.max(.0001,Math.hypot(...v))),lerp=(a,b,t)=>a.map((x,i)=>mix(x,b[i],t))
@@ -31,18 +32,10 @@ function surface(profile,color){
  }
  return mesh
 }
-// Soft contact patch. Multiply the existing surface colour, fading to white at its edge.
-function contactPatch(){
- const vertices=[];
- for(let i=0;i<20;i++){
-   vertices.push(0,0,0,0,1,0,.71,.71,.71);
-   for(const a of [i,i+1]){const t=a*Math.PI/10;vertices.push(cos(t),0,sin(t),0,1,0,1,1,1)}
- }
- return vertices
-}
 function hall(event){
  let g=[],b=(x,y,z,w,h,l,c,p=0)=>box(g,[x,y,z],[w,h,l],c,basis(0,p));
- b(0,-.08,11,24,.15,44,0xc1d1d4);b(0,7,11,24,.15,44,0xe2ebef);
+ gymInterior(b,(x,y,z,w,h,l,c,r)=>box(g,[x,y,z],[w,h,l],c,[[cos(r),sin(r),0],[-sin(r),cos(r),0],[0,0,1]]));
+ b(0,-.08,11,24,.15,44,0xba9c77);b(0,7,11,24,.15,44,0xe2ebef);
  for(let s of [-1,1]){
   b(0,3.5,11+s*20,22,7,.15,0xd9e5ec);b(s*11,3.5,11,.12,7,42,0xcbdde4);
   b(0,.77,11+s*19.86,22,1.55,.10,0x7398ac);b(0,1.7,11+s*19.85,22,.20,.1,0x156282);
@@ -137,13 +130,15 @@ export async function makeGym(display){
  const prog=gl.createProgram();
  function shader(type,code){let s=gl.createShader(type);gl.shaderSource(s,code);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
  shader(gl.VERTEX_SHADER,`attribute vec3 pos,normal,rgb;uniform float patch;uniform mat3 model,cam;uniform vec3 org,eye;uniform vec2 lens;varying vec3 color;
+ ${finishVertex}
  void main(){vec3 v=org+model*pos;vec3 q=(v-eye)*cam;vec3 n=normalize(model*normal);if(dot(n,eye-v)<0.)n=-n;
+ surface(v,n,rgb);
  float k=.84+.2*n.y-.11*n.x-.094*n.z;
  color=mix(rgb*k,vec3(.84,.92,.95),smoothstep(20.,45.,q.z)*.28);
  color=mix(color,rgb,patch);gl_Position=vec4(q.xy*lens,1.0012*q.z-.07004,q.z);}`);
- shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 color;void main(){gl_FragColor=vec4(color,1.);}');
+ shader(gl.FRAGMENT_SHADER,finishFragment);
  gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error('Graphics initialization failed');
- gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.clearColor(.73,.84,.88,1);
+ gl.useProgram(prog);createGrain(gl);gl.enable(gl.DEPTH_TEST);gl.clearColor(.73,.84,.88,1);
  let url=await fetch(new URL('./gym.bin',import.meta.url));if(!url.ok)throw Error('Could not load the gym. Reopen online once.');
  const rail=[],collar=[];rod(rail,2.40,.020,0xeec291);
  for(let s of [-1,1])box(collar,[s*.51,.103,16.35],[.22,.2,1.25],0xf19636);
@@ -153,11 +148,13 @@ export async function makeGym(display){
  surface([[0,.081],[.32,.087],[.8,.066],[1,.061],[1.10,.043],[1.14,.012],[1.145,0]],0xe7a677),
  surface([[-.08,.038],[0,.061],[.28,.063],[.69,.039],[.96,.029],[1.04,.032]],0xe6a576),
  surface([[-.15,0],[0,.034],[.56,.041],[.91,.033],[1,0]],0xe8a77a),contactPatch()].map(a=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);return [b,a.length/9]});
- const atts=['pos','normal','rgb'].map(n=>gl.getAttribLocation(prog,n)),un=Object.fromEntries(['model','cam','eye','org','lens','patch'].map(n=>[n,gl.getUniformLocation(prog,n)]));
- function draw(i,o,m=I){let [b,count]=models[i];gl.bindBuffer(gl.ARRAY_BUFFER,b);atts.forEach((a,k)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,12*k)});gl.uniform3fv(un.org,o);gl.uniformMatrix3fv(un.model,false,m.flat());gl.drawArrays(gl.TRIANGLES,0,count)}
+ let detailed=true;
+ const atts=['pos','normal','rgb'].map(n=>gl.getAttribLocation(prog,n)),un=Object.fromEntries(['model','cam','eye','org','finish','lens','patch'].map(n=>[n,gl.getUniformLocation(prog,n)]));
+ function draw(i,o,m=I){gl.uniform1f(un.finish,detailed?(i===0?1:i===8||i===10||i===11?2:i===12?3:0):0);let [b,count]=models[i];gl.bindBuffer(gl.ARRAY_BUFFER,b);atts.forEach((a,k)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,12*k)});gl.uniform3fv(un.org,o);gl.uniformMatrix3fv(un.model,false,m.flat());gl.drawArrays(gl.TRIANGLES,0,count)}
  function limb(i,a,b){let z=sub(b,a),x=norm(cross(Math.abs(norm(z)[1])>.96?[0,0,1]:up,z));draw(i,a,[x,norm(cross(z,x)),z])}
  return function render(v,s,w,h,framing=1,quality='Auto'){
    let dpr=Math.min(present2D?1.6:2,devicePixelRatio||1,(present2D?1450:1750)/Math.max(w,h));
+   detailed=quality!=='Low';
    if(quality==='Low')dpr=Math.min(dpr,1,900/Math.max(1,w,h));
    if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
    const {cam}=v,eye=v.viewEye||v.eye,lens=Math.min(h*.73,w*.72)*Math.max(.6,Math.min(1,framing||.8));
