@@ -15,7 +15,7 @@ export function judgePose(v,s,stage,age,angle,desk,beat,side){
    else{key='board'+g;u=v.circle}
    break;
  case 'contact':key='contact'+g;u=Math.min(...v.hits);break;
- case 'block':key='contact'+g;u=1;break;
+ case 'wrap':case 'block':key='contact'+g;u=1;break;
  case 'flight':
    if(v.flight<.066){key='block'+g;u=v.flight/.066}
    else{key=s.id>=2?'spin'+s.id*s.dir:'flight'+s.id;u=v.flight}

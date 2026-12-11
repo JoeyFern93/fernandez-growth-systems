@@ -13,7 +13,7 @@ function enter(){if(typeof vaultIntro!=='undefined')vaultIntro.next();location.r
      const channel=new MessageChannel();
      const done=value=>{clearTimeout(timer);channel.port1.close();resolve(value)};
      const timer=setTimeout(()=>done(false),800);
-     channel.port1.onmessage=e=>done(e.data==='fgs-vault-root-20261210-21');
+     channel.port1.onmessage=e=>done(e.data==='fgs-vault-root-20261211-22');
      worker.postMessage('check-vault',[channel.port2]);
    })
  }

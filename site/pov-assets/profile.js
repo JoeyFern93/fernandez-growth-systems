@@ -91,7 +91,7 @@ function draw(c,v,s,index,w,h){
  line([0,foot],[w,foot],2,'#548197');
  if(bars){
    stick([0,.1,6],[0,.1,14],.12,'#5c99bd');
-   for(const [q,top] of [[8.13,1.72],[10,2.55]]){
+   for(const [q,top] of [[8.38,1.73],[10,2.53]]){
       const yy=top-(q===v.railZ?v.flex:0);
       for(const d of [-1,1]){
          stick([d*1.22,.14,q],[d*1.22,top,q],.04,'#557d92');
@@ -166,14 +166,15 @@ export function profile(stage,panel,canvas,angleButton,sizeButton,onChange){
    panel.hidden=choice===4;if(panel.hidden)return;
    index=choice;label.textContent=names[index];angleButton.title=names[index]+' · Switch angle';
    const W=stage.clientWidth,H=stage.clientHeight,pad=W<600?7:12,top=stage.querySelector('.top');
-   const room=H-top.offsetTop-top.offsetHeight-2*pad-(g.watch?54:0);
+   const replayRoom=g.watch?(document.getElementById('transport').offsetHeight+2*pad):0;
+   const room=Math.max(0,H-top.offsetTop-top.offsetHeight-2*pad-replayRoom);
    const big=large&&(!g.active||g.paused),short=H<290;
    let w=Math.min(big?W*.76:Math.min(320,Math.max(121,W*(W<600&&!short?.36:.25))),Math.max(97,(room-(short?24:30))*(big?1.65:2.0)));
    if(!big&&W>H*1.35&&zones.length)w=Math.min(w,Math.max(100,W*.155));
    let h=Math.min(room,Math.round(w*(big?.61:.58))+(short?24:30));
    const minY=top.offsetTop+top.offsetHeight+pad;
    function places(){
-     const maxY=H-pad-h-(g.watch?54:0);
+     const maxY=H-pad-h-replayRoom;
      return [[W-w-pad,maxY],[pad,maxY],[W-w-pad,minY],[pad,minY],[(W-w)/2,maxY],[(W-w)/2,minY]]
    }
    const boxes=zones.map(t=>[t.x,t.y,t.d*.57,t.d*.57]);

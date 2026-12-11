@@ -16,7 +16,8 @@
 <style>html,body{margin:0;background:#f5f7f2}</style>
 <script src="./opening.js?build=15"></script>
 <link rel="stylesheet" href="./opening.css?build=15">
-<link rel="stylesheet" href="./style.css?build=21">
+<link rel="stylesheet" href="./style.css?build=22">
+<link rel="stylesheet" href="/assets/tool-install-v1.css"><script defer src="/pov-assets/install.js"></script>
 <link rel="stylesheet" href="/assets/share-tool.css" data-tool-install-resource>
 <script defer src="./qrcode-generator.js" data-tool-install-script></script>
 <script defer src="/assets/share-tool.js" data-tool-install-script></script>
@@ -31,7 +32,7 @@
 <button id="menu" aria-label="Choose vault and settings"><img src="./mark.svg" width="44" height="44" alt=""><span><small>Vault POV</small><strong id="title">Front Handspring</strong></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
 <div id="buttons">
 <button type="button" hidden data-tool-install-ui class="qr-icon" data-share-tool="Vault POV" data-tool-path="/vault/"></button>
-<button type="button" id="install">Add to Home Screen</button>
+<button type="button" data-tool-install id="install">How to add</button>
 <button id="restart" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 .5 8"/></svg></button>
 <button id="pause" aria-label="Pause" title="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
 </div>
@@ -55,10 +56,10 @@
 <div id="tip" aria-live="polite"></div>
 <div id="pads"><div><b>L</b><span></span></div><div><b>R</b><span></span></div></div>
 </section>
-<footer><div id="words" aria-live="polite"><small id="phase">Preparing the gym</small><div id="hint">Loading local apparatus…</div></div><button id="action" class="solid" hidden></button></footer>
+<footer><div id="words" aria-live="polite"><small id="phase">Preparing the gym</small><div id="hint">Loading local apparatus…</div></div><div id="vJudges" hidden><button data-side="-1">Left judge</button><button data-side="1">Right judge</button></div><div class="vault-actions"><button id="action" class="solid" disabled hidden>Loading…</button><button id="watchDemo" hidden>▶ Watch demo</button></div><div id="vTools" hidden><button id="assistMode">Use buttons</button><button id="againCue">Retry this cue</button></div></footer>
 <div id="lesson" hidden></div>
 </main>
 <dialog id="sheet"><form method="dialog"><div id="sheetBody"></div></form></dialog>
 <noscript>Enable JavaScript to run this local vault simulation.</noscript>
-<script type="module" src="./app.js?build=21"></script>
+<script type="module" src="./app.js?build=22"></script>
 </body></html>

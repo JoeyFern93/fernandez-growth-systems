@@ -1,8 +1,9 @@
 // The old /tools/vault/ worker removes other vault-pov-* caches on this origin.
-const version='fgs-vault-root-20261210-21';
-const shell=['./','./gym.bin','./wrap.js?build=16','./mark.svg','./motion.js?build=21','./gym.js?build=21','./app.js?build=21','./style.css?build=21','./app.webmanifest?build=17','./opening.css?build=15','./opening.js?build=15','./score.js?build=21','./icon-192.png','./icon-180.png','./icon-512.png','/assets/brand/icons/FGS-JF-Leaf-512-v3.png','/assets/brand/icons/FGS-JF-Leaf-192-v3.png'];
-shell.push('./turns.js?build=10','./turn-left.webp?build=10','./turn-right.webp?build=10','./judge.js?build=21','./poses.js?build=6','./left.webp?build=6','./right.webp?build=6');
-shell.push('./qrcode-generator.js', '/assets/share-tool.js', '/assets/share-tool.css');
+const version='fgs-vault-root-20261211-22';
+const shell=['./','./gym.bin','./wrap.js?build=16','./mark.svg','./motion.js?build=22','./gym.js?build=22','./app.js?build=22','./style.css?build=22','./app.webmanifest?build=17','./opening.css?build=15','./opening.js?build=15','./score.js?build=22','./icon-192.png','./icon-180.png','./icon-512.png','/assets/brand/icons/FGS-JF-Leaf-512-v3.png','/assets/brand/icons/FGS-JF-Leaf-192-v3.png'];
+shell.push('./turns.js?build=10','./turn-left.webp?build=10','./turn-right.webp?build=10','./judge.js?build=22','./poses.js?build=6','./left.webp?build=6','./right.webp?build=6');
+shell.push('/pov-assets/install.js','/assets/tool-install-v1.css','./qrcode-generator.js', '/assets/share-tool.js', '/assets/share-tool.css');
+shell.push('./demo/','/pov-assets/boot.js','/pov-assets/viewport.js','/pov-assets/press.js','/pov-assets/app.js','/pov-assets/style.css','/pov-assets/layout.css','/pov-assets/gym.js','/pov-assets/motion.js','/pov-assets/practice.js','/pov-assets/profile.js','/pov-assets/gym.bin','/pov-assets/install.js','/pov-assets/leaf.svg','/pov-assets/icon.png','/pov-assets/qrcode-generator.js');
 const url=path=>new URL(path,self.location.href);
 const files=new Map(shell.map(path=>[url(path).pathname,url(path).href]));
 const home=url('./').href;
@@ -10,8 +11,8 @@ async function download(key){
  const response=await fetch(key,{cache:'reload'});
  if(!response.ok||response.type==='opaque')throw Error('Unavailable file');
  if(key===home){
-   if(!(await response.clone().text()).includes('app.js?build=21'))throw Error('Release still updating');
- }else if((response.headers.get('content-type')||'').includes('text/html'))throw Error('Unexpected web page');
+   if(!(await response.clone().text()).includes('app.js?build=22'))throw Error('Release still updating');
+ }else if(key===url('./demo/').href){if(!(await response.clone().text()).includes('data-pov-release'))throw Error('Missing demo')}else if((response.headers.get('content-type')||'').includes('text/html'))throw Error('Unexpected web page');
  return response
 }
 // Never replace a working version until this release is complete.

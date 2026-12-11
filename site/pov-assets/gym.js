@@ -31,6 +31,15 @@ function surface(profile,color){
  }
  return mesh
 }
+// Soft contact patch. Multiply the existing surface colour, fading to white at its edge.
+function contactPatch(){
+ const vertices=[];
+ for(let i=0;i<20;i++){
+   vertices.push(0,0,0,0,1,0,.71,.71,.71);
+   for(const a of [i,i+1]){const t=a*Math.PI/10;vertices.push(cos(t),0,sin(t),0,1,0,1,1,1)}
+ }
+ return vertices
+}
 function hall(event){
  let g=[],b=(x,y,z,w,h,l,c,p=0)=>box(g,[x,y,z],[w,h,l],c,basis(0,p));
  b(0,-.08,11,24,.15,44,0xc1d1d4);b(0,7,11,24,.15,44,0xe2ebef);
@@ -55,6 +64,10 @@ function hall(event){
  for(let i=-2;i<=7;i++){b(0,6.72,i*4,22,.22,.23,0x39566c);for(let j=-2;j<=2;j++)b(4.1*j,6.58,i*4,2.9,.067,.38,0xffffff)}
  if(event===0){
  b(0,0,7,1.36,.031,18,0x226fa5);b(0,.05,22,3.5,.13,5.8,0x247cb1);b(0,.121,22,1.7,.01,.075,0x5fe5cc);
+ for(const z of [20.55,22,23.45]){
+   b(0,.117,z,3.46,.003,.016,0x1c5f91);
+   b(0,.117,z+.019,3.45,.003,.009,0x448eb9)
+ }
  b(0,.03,15,1.36,.024,.25,0xffba47);b(0,.057,16.35,.70,.09,1.14,0x19364b);
  for(let i=0;i<5;i++)b(0,.112+.014*i,15.90+.22*i,.54,.11+.017*i,.07,0x53636c);
  b(0,.198,16.35,.70,.083,1.15,0xe44937,-8);b(0,.247,16.35,.69,.013,.11,0xfff1d1,-8);
@@ -76,7 +89,7 @@ function hall(event){
  if(event===1){
    b(0,.045,10,5.4,.20,8,0x205e93);
    for(let i=0;i<8;i++)b(0,.151,6.5+i,5.36,.024,.985,0x398abb);
-   for(let [z,y] of [[10,2.55],[8.13,1.72]]){
+   for(let [z,y] of [[10,2.53],[8.38,1.73]]){
      for(let s of [-1,1]){
        b(s*1.23,y*.5,z,.073,y,.088,0x31546e);
        b(s*1.23,y*.24,z,.115,y*.47,.135,0x1289b8);
@@ -123,28 +136,29 @@ export async function makeGym(display){
  if(!gl)throw Error('3D graphics are unavailable. Open in Safari or Chrome with WebGL enabled.');
  const prog=gl.createProgram();
  function shader(type,code){let s=gl.createShader(type);gl.shaderSource(s,code);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
- shader(gl.VERTEX_SHADER,`attribute vec3 pos,normal,rgb;uniform mat3 model,cam;uniform vec3 org,eye;uniform vec2 lens;varying vec3 color;
+ shader(gl.VERTEX_SHADER,`attribute vec3 pos,normal,rgb;uniform float patch;uniform mat3 model,cam;uniform vec3 org,eye;uniform vec2 lens;varying vec3 color;
  void main(){vec3 v=org+model*pos;vec3 q=(v-eye)*cam;vec3 n=normalize(model*normal);if(dot(n,eye-v)<0.)n=-n;
  float k=.84+.2*n.y-.11*n.x-.094*n.z;
  color=mix(rgb*k,vec3(.84,.92,.95),smoothstep(20.,45.,q.z)*.28);
- gl_Position=vec4(q.xy*lens,1.0012*q.z-.07004,q.z);}`);
+ color=mix(color,rgb,patch);gl_Position=vec4(q.xy*lens,1.0012*q.z-.07004,q.z);}`);
  shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 color;void main(){gl_FragColor=vec4(color,1.);}');
  gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error('Graphics initialization failed');
  gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.clearColor(.73,.84,.88,1);
  let url=await fetch(new URL('./gym.bin',import.meta.url));if(!url.ok)throw Error('Could not load the gym. Reopen online once.');
- const rail=[],collar=[];rod(rail,2.44,.022,0xeec291);
+ const rail=[],collar=[];rod(rail,2.40,.020,0xeec291);
  for(let s of [-1,1])box(collar,[s*.51,.103,16.35],[.22,.2,1.25],0xf19636);
  box(collar,[0,.104,17.01],[1.25,.2,.17],0xf19636);
  box(collar,[0,.03,14.83],[1.09,.054,1.4],0x38b79d);
  const models=[...decode(await url.arrayBuffer()),...hall(0),hall(1)[0],hall(2)[0],rail,collar,
  surface([[0,.081],[.32,.087],[.8,.066],[1,.061],[1.10,.043],[1.14,.012],[1.145,0]],0xe7a677),
  surface([[-.08,.038],[0,.061],[.28,.063],[.69,.039],[.96,.029],[1.04,.032]],0xe6a576),
- surface([[-.15,0],[0,.034],[.56,.041],[.91,.033],[1,0]],0xe8a77a)].map(a=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);return [b,a.length/9]});
- const atts=['pos','normal','rgb'].map(n=>gl.getAttribLocation(prog,n)),un=Object.fromEntries(['model','cam','eye','org','lens'].map(n=>[n,gl.getUniformLocation(prog,n)]));
+ surface([[-.15,0],[0,.034],[.56,.041],[.91,.033],[1,0]],0xe8a77a),contactPatch()].map(a=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);return [b,a.length/9]});
+ const atts=['pos','normal','rgb'].map(n=>gl.getAttribLocation(prog,n)),un=Object.fromEntries(['model','cam','eye','org','lens','patch'].map(n=>[n,gl.getUniformLocation(prog,n)]));
  function draw(i,o,m=I){let [b,count]=models[i];gl.bindBuffer(gl.ARRAY_BUFFER,b);atts.forEach((a,k)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,12*k)});gl.uniform3fv(un.org,o);gl.uniformMatrix3fv(un.model,false,m.flat());gl.drawArrays(gl.TRIANGLES,0,count)}
  function limb(i,a,b){let z=sub(b,a),x=norm(cross(Math.abs(norm(z)[1])>.96?[0,0,1]:up,z));draw(i,a,[x,norm(cross(z,x)),z])}
- return function render(v,s,w,h,framing=1){
+ return function render(v,s,w,h,framing=1,quality='Auto'){
    let dpr=Math.min(present2D?1.6:2,devicePixelRatio||1,(present2D?1450:1750)/Math.max(w,h));
+   if(quality==='Low')dpr=Math.min(dpr,1,900/Math.max(1,w,h));
    if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
    const {cam}=v,eye=v.viewEye||v.eye,lens=Math.min(h*.73,w*.72)*Math.max(.6,Math.min(1,framing||.8));
    const project=p=>{let q=cam.map(k=>dot(k,sub(p,eye)));return [w*.5+lens*q[0]/q[2],h*.5-lens*q[1]/q[2],q[2]]};
@@ -157,9 +171,23 @@ export async function makeGym(display){
      if(s.ro)draw(13,origin);
    }
    if(s.event===1){
-     draw(12,[0,2.55-(s.low?0:v.flex),10]);
-     draw(12,[0,1.72-(s.low?v.flex:0),8.13])
+     draw(12,[0,2.53-(s.low?0:v.flex),10]);
+     draw(12,[0,1.73-(s.low?v.flex:0),8.38])
    }
+   // Draw only at a modeled receiver and only while the hand or foot is close to it.
+   gl.enable(gl.BLEND);gl.blendFunc(gl.ZERO,gl.SRC_COLOR);gl.depthMask(false);gl.uniform1f(un.patch,1);
+   for(const {p:hand,target} of v.hands){
+     if(s.event!==0||!target||Math.abs(target[2]-18.55)>.56)continue;
+     const y=1.2246+.0526*(hand[2]-18.61);
+     if(hand[1]-y>.095||Math.abs(hand[0])>.43)continue;
+     draw(17,[hand[0],y+.002,hand[2]],[[.059,0,0],[0,1,0],[0,.0047,.092]])
+   }
+   for(const {toe} of v.limbs){
+     const y=s.event===2?.115:s.event===1?.165:toe[2]>19.14?.118:.017;
+     if(toe[1]<y-.035||toe[1]>y+.23||s.event===0&&toe[2]>15.79&&toe[2]<19.14)continue;
+     draw(17,[toe[0],y+.003,toe[2]],[[.082,0,0],[0,1,0],[0,0,.15]])
+   }
+   gl.uniform1f(un.patch,0);gl.depthMask(true);gl.disable(gl.BLEND);
    const points=[];
    for(const {hip,knee,ankle,toe} of v.limbs){
      limb(14,hip,knee);limb(15,knee,ankle);limb(16,ankle,toe)

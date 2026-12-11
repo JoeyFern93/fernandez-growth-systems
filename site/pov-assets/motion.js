@@ -201,8 +201,8 @@ export function pose(s,seg,t,opt={}){
  let signal=0,flex=0,run=0,cycle=0,circle=-1,stick=0,salute=0,wrap=0,extend=0,grab=0;
  let lock=0,anchor=null,bar=false,hip=null,foldLeg=0,piked=false;
  const ground=s.event===2?floorY:0;
- const table=(i)=>[side?0:(s.turn?-1:1)*.19*i,1.254+(side?-.01*entry*i:0),18.61-(side?.19*entry*i:0)];
- const railY=s.low?1.72:2.55,railZ=s.low?8.13:10;
+ const table=(i)=>[side?0:(s.turn?-1:1)*.19*i,1.245+(side?-.0100*entry*i:0),18.61-(side?.19*entry*i:0)];
+ const railY=s.low?1.73:2.53,railZ=s.low?8.38:10;
  let barCam=null;
  const rail=i=>[i*.188,railY-flex,railZ];
  const handHeight=opt.reach??0;
@@ -324,9 +324,9 @@ export function pose(s,seg,t,opt={}){
      if(k==='fly'||k==='dismount'){
        const tuck=s.plan==='tuckOut'||s.plan==='doubleOut';
        const fold=k==='fly'?smooth(.04,.32,u)*(1-smooth(.6,.94,u)):tuck?smooth(.12,.29,u)*(1-smooth(.68,.92,u)):0;
-       const y0=2.55+rad(launch)*cos(launch*D),z0=10-rad(launch)*sin(launch*D);
+       const y0=railY+rad(launch)*cos(launch*D),z0=10-rad(launch)*sin(launch*D);
        if(k==='fly'){
-         y=mix(y0,2.55+rad(catchA)*cos(catchA*D),u)+4.905*.83**2*u*(1-u)+.20*fold*cos(th*D);
+         y=mix(y0,railY+rad(catchA)*cos(catchA*D),u)+4.905*.83**2*u*(1-u)+.20*fold*cos(th*D);
          z=mix(z0,10-rad(catchA)*sin(catchA*D),u)+.52*sin(PI*u)-.21*fold*sin(th*D);
          lock=1-smooth(0,.14,u)+smooth(.79,1,u);grab=1-smooth(0,.06,u)+smooth(.985,1,u);
          wrap=fold;piked=true;head=-74+99*fold
@@ -483,7 +483,7 @@ export function pose(s,seg,t,opt={}){
       const onTable=['entry','support','leave','vaultAir'].includes(k);
       const ang=onTable?(side&&(opt.grip!==2||i===entry)?90*entry:A):k==='round'?90*entry:k==='back'?180:0;
       const roll=k==='giant'&&!seg.launch?27*smooth(.83,.92,u)*(1-smooth(.92,1,u)):0;
-      let targetM=bar?mat(cam,mat(yaw(-i*5),pitch(-17+roll))):mat(yaw(ang),pitch(0));
+      let targetM=bar?mat(cam,mat(yaw(-i*5),pitch(-17+roll))):mat(anchor===table?pitch(-3):pitch(0),yaw(ang));
       const distant=bar?0:handHeight*(opt.hit?.[i<0?0:1]?0:1);
       let weight=k==='round'?smooth(i*entry<0?.30:.35,.435,u)*(1-smooth(.58,.70,u)):lock;
       palm=lerp(palm,add(target,[0,distant,0]),weight);

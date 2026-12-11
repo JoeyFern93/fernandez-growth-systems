@@ -6,7 +6,15 @@
   // Only encode a fixed public entry point. Never include an invite, the current
   // review path, tracking parameters, a project, or a URL entered in the editor.
   const {shareTool: name, toolPath: path} = triggers[0].dataset;
-  const address = new URL(path, location.origin).href;
+  const home = new URL(path, location.origin);
+  let address = home.href;
+  function lessonLink(){
+    const current = triggers[0].dataset.lesson;
+    const id = current && /^\d+$/.test(current) ? '#'+current : '';
+    address=home.href+id;
+    link.href=link.textContent=address;
+    canvas.hidden=true;
+  }
   const dialog = document.createElement('dialog');
   dialog.className = 'fgs-qr-dialog';
   dialog.setAttribute('aria-labelledby', 'fgs-qr-title');
@@ -28,6 +36,7 @@
   document.body.append(dialog);
 
   function draw() {
+    lessonLink();
     if (!canvas.hidden) return;
     const code = window.qrcode(0, 'M');
     code.addData(address);
