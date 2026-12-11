@@ -9,7 +9,8 @@
     '/tools/room-measure.html': { id: 'room-measure', name: 'Room Measure', worker: '/tools/room-measure-sw.js', scope: '/tools/room-measure' },
     '/tools/qr-code': { id: 'qr-code', name: 'FGS QR Code Generator' },
     '/replay': { id: 'replay', name: 'Replay Cam' },
-    '/replay/index.html': { id: 'replay', name: 'Replay Cam' }
+    '/replay/index.html': { id: 'replay', name: 'Replay Cam' },
+    '/volleyball': { id: 'volleyball', name: 'Volleyball Replay', worker: '/volleyball/sw.js', scope: '/volleyball/' }
   };
   const app = apps[path];
   const triggers = [...document.querySelectorAll('[data-tool-install]')];

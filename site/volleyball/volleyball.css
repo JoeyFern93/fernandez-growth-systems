@@ -5,7 +5,9 @@ body{margin:0}
 main{width:min(100%,1370px);margin:auto;padding:clamp(12px,2.3vw,34px)}
 header,figcaption,.timeline,.settings,.group{display:flex;align-items:center}
 header,figcaption{justify-content:space-between}
-header{gap:12px;margin-bottom:12px}
+header{gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.header-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:100%}
+.header-actions .file-button{display:flex;align-items:center;min-height:44px}
 a{color:#c5dfa9;text-underline-offset:.2em;font-size:.9rem}
 h1{font-size:clamp(1.4rem,3vw,2rem);margin:.08rem 0 0;letter-spacing:-.04em;line-height:1.1}
 figure{margin:0;background:#050a08;position:relative;min-width:0;overflow:hidden;border:1px solid #375142;border-radius:12px}

@@ -41,6 +41,9 @@
   X-Robots-Tag: noindex, nofollow
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
+/volleyball/sw.js
+  Cache-Control: no-cache
+
 /replay-studio/sw.js
   Cache-Control: no-cache
 
