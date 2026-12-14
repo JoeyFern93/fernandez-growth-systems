@@ -32,15 +32,19 @@ its final shape immediately. The story and controls are HTML outside the frame.
 
 The local image controller is the browser build from mind-ar@1.2.5 (MIT).
 The upstream module also includes TensorFlow.js, with copyright notices in
-the emitted module and the Apache 2.0 license in vendor. To reproduce, in a
-temporary directory, run the following and copy the output to site/card/vendor.
+the emitted module and the Apache 2.0 license in vendor. WebKit can fail to
+load the upstream Blob worker before its URL gets revoked. The build script
+moves the matching worker into a same-origin static file and excludes the
+offline-only compiler worker. The site needs no build command. To reproduce
+the checked-in files, start at the repository root and use a temporary directory.
 
 ```sh
+tracker_script="$PWD/scripts/build-card-tracker.mjs"
+cd "$(mktemp -d)"
 npm pack mind-ar@1.2.5
 tar -xzf mind-ar-1.2.5.tgz
-echo "export {C as Controller} from './package/dist/controller-mGt1s8dJ.js'" >vendor.js
-npx esbuild@0.28.2 vendor.js --bundle --minify --legal-comments=eof --packages=external --format=esm --target=safari15,chrome95 --outfile=mindar-1.2.5.js
-sed -i 's/[[:blank:]]*$// mindar-1.2.5.js
+npm install --no-save esbuild@0.28.2
+node "$tracker_script"
 ```
 
 ## Release checks
@@ -54,3 +58,8 @@ slow assets, WebGL disabled, reduced motion, after rotation, and after switching
 apps. Check the browser's camera indicator is off after Close or Contact Joe.
 The print URL goes to the existing live contact section until an approved release.
 Do not submit the production form during QA.
+
+For repeatable browser checks install Python Playwright and its browsers in a test
+environment and run tests/fern-card.py against the preview as shown in its header.
+It feeds the guide through a canvas stream and checks both negative and positive
+recognition, loss, reacquisition, teardown, denial and the camera-free path.

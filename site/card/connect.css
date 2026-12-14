@@ -38,10 +38,12 @@
   .fgs-site .card-invite p { max-width:78%; }
 }
 @media(max-width:365px) {
-  .card-connect .card-invite { background-image:none; }
-  .fgs-site .card-invite :is(h3,p) { max-width:100%; }
+  .card-connect .card-invite { background-size:22% auto; }
+  .fgs-site .card-invite :is(h3,p) { max-width:80%; }
   .fgs-site .card-invite .card-actions { flex-direction:column; }
-  .fgs-site .card-actions .button { flex:1; }
+  .fgs-site .card-person .card-actions { gap:4px 7px; }
+  .fgs-site .card-person .card-actions .button { padding-inline:8px; }
+  .fgs-site .card-person .card-actions a { font-size:14px; }
   .fgs-site .card-invite .button { width:100%; }
 }
 @media print { .card-connect .card-invite,.card-connect .card-actions { display:none; } }

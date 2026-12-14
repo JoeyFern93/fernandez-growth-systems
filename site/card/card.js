@@ -19,7 +19,7 @@
   const invite = select('#invite');
   const plain = select('#plain');
   const notice = select('#notice');
-  const examples = select('#examples');
+  const examples = select('.examples');
   let session;
   const supported = window.isSecureContext && navigator.mediaDevices?.getUserMedia &&
     window.WebGL2RenderingContext;
@@ -83,6 +83,15 @@
 
   start.addEventListener('click', async () => {
     if (session || document.hidden) return;
+    // Some browsers expose the WebGL2 interface with rendering disabled.
+    // Check that first, while still inside the explicit user gesture.
+    const gl = document.createElement('canvas').getContext('webgl2');
+    if (!gl) {
+      select('#offer').hidden = true;
+      show('plain', '3D is unavailable here. Explore the same examples below.');
+      return;
+    }
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
     const run = {};
     session = run;
     show('active');
