@@ -855,7 +855,7 @@ async function verifyOffline(){
    if(checkId===id)savedState(ok?'yes':'no')
  };
  const timer=setTimeout(()=>finish(false),12000);
- channel.port1.onmessage=e=>finish(e.data==='fgs-vault-root-20261214-25');
+ channel.port1.onmessage=e=>finish(e.data==='fgs-vault-root-20261214-26');
  try{worker.postMessage('check-vault',[channel.port2])}catch{finish(false)}
 }
 async function offline(){

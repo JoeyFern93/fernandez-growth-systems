@@ -4,6 +4,13 @@ main.practice-shell {position:absolute;top:var(--practice-top,0);left:var(--prac
   width:var(--practice-width,100%);height:var(--practice-height,100dvh);max-width:none;min-height:0;
   display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
 .practice-shell #stage {min-width:0;min-height:0}
+/* Keep the loading status and retry available while modules and geometry load.
+   The first render sets data-practice after the controls have handlers. */
+html:not([data-practice]) .practice-shell #stage,
+html:not([data-practice]) .practice-shell header :is(#info,#settings,nav,#home) {
+  visibility:hidden;
+  pointer-events:none;
+}
 .practice-shell header {flex-wrap:wrap;gap:6px}
 .practice-shell header nav {position:static;transform:none;order:1;flex:1 0 100%;display:flex;justify-content:stretch;padding:2px}
 .practice-shell header nav button {flex:1;min-height:35px}

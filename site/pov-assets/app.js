@@ -697,6 +697,7 @@ stage.addEventListener('pointerdown',down);stage.addEventListener('pointermove',
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',e=>{if(touches.has(e.pointerId)){clean();if(game.active)pause()}});
 stage.addEventListener('lostpointercapture',e=>{if(touches.has(e.pointerId)){touches.delete(e.pointerId);clean()}});
 window.addEventListener('keydown',e=>{
+ if(!engine)return;
  if(document.querySelector('dialog[open]')||e.repeat||e.target.closest?.('input,select,textarea')||(e.target.closest?.('button')&&[' ','Enter'].includes(e.key)))return;
  const key=e.key.toLowerCase();
  if([' ','arrowleft','arrowright','p','r','escape'].includes(key))e.preventDefault();else return;
@@ -754,7 +755,7 @@ async function prepareOffline(){
    const channel=new MessageChannel();
    const answer=await new Promise(resolve=>{
      const timer=setTimeout(()=>{channel.port1.close();resolve(false)},4200);
-     channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data==='20261214-1')};
+     channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data==='20261214-2')};
      worker.postMessage('practice-ready',[channel.port2]);
    });
    offline=!!answer;update(true);
