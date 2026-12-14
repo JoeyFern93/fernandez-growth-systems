@@ -179,7 +179,7 @@ function assist(side=0){
  if(!game.available)return;
  const cue=game.seg.name;if(game.accept(game.action,true,side)){clean();confirmCue(cue);update(true)}
 }
-function retry(){game.paused=false;game.retry();clean();pending='';lastFrame=performance.now();update(true)}
+function retry(){game.paused=false;game.retry();clean();oldGate='';pending='';lastFrame=performance.now();update(true)}
 function openSheet(title,html){
  pause();$('heading').textContent=title;$('content').innerHTML=html;
  if(!dialog.open)dialog.showModal();dialog.scrollTop=0
@@ -267,19 +267,74 @@ function help(){
  $('learn').onclick=()=>launch('watch');
  $('coach').onclick=()=>{start();launch('play',true)}
 }
+// Start the demonstration just before the relevant action. Let the gymnast
+// try the same connection without hunting for the marker on a small display.
+function focusCue(g){
+ if(g.lastMissed!==undefined)return g.lastMissed;
+ if(g.kind==='play'||g.watch){
+   if(g.action)return g.index;
+   for(let i=g.index-1;i>=0;i--)if(g.path[i].action)return i;
+ }
+ if(g.from)return g.from;
+ let at;
+ if(skill.event===1){
+   at=g.path.findIndex(p=>p.action==='release');
+   if(at<0)at=g.path.findIndex(p=>p.action==='shift'||p.action==='pull'||p.action==='cast'||p.action==='returnGrip')
+ }else if(skill.event===2){
+   at=g.path.findIndex(p=>p.action==='wrap'||p.action==='hold');
+   if(at<0)at=g.path.map(p=>p.action).lastIndexOf('lift');
+ }else at=g.path.findIndex(p=>p.action==='plant');
+ return at>=0?at:g.path.findIndex(p=>p.action==='stick')
+}
+function cueFocus(seg){
+ const a=seg.action;
+ if(skill.event===1){
+   if(a==='release')return skill.plan==='gienger'?'Find the same high bar after the half turn.':'Watch the hands leave the bar before the landing opens.';
+   if(a==='catch')return 'Find the high bar again as the hands open to catch.';
+   if(a==='shift')return 'Watch the hands stay on the bar through the grip shift.';
+   if(a==='lift'&&seg.key!=='kip')return 'Mark the bottom of the swing as the bar passes overhead.';
+   if(a==='returnGrip')return 'Watch where the forward swing changes direction.'
+ }
+ if(skill.event===2){
+   if(a==='plant')return 'Find the hand contact. Follow the feet back to the floor.';
+   if(a==='lift')return seg.key==='punch'?'Spot the two-foot takeoff before the tuck.':'Watch the feet return together before the next takeoff.';
+   if(a==='wrap')return 'Watch for the wrap after takeoff and the opening before the feet land.';
+   if(a==='stick')return 'Spot the mat and the arms coming forward to land.'
+ }
+ return focusPoint()
+}
+function watchCue(index){
+ const at=game.path.slice(0,index).reduce((sum,seg)=>sum+seg.seconds,0);
+ const instruction=cueFocus(game.path[index]);
+ start('watch');
+ game.focusIndex=index;
+ game.focusInstruction=instruction;
+ game.seek(Math.max(0,at-.55));
+ game.rate=.5;
+ update(true)
+}
 function drill(){
+ const focus=focusCue(game);
+ const recommended=game.path[focus];
+ const nameAt=i=>game.path[i].name==='Snap down'?game.path[i-2].name+' · Snap down':game.path[i].name;
+ const review=recommended&&!vaultDemo?'<div class="cue-focus"><small>'+(game.lastMissed===focus?'Last missed cue':'Focus on this cue')+'</small><h3>'+nameAt(focus)+'</h3><p>'+cueFocus(recommended)+'</p><button id="watchCue" class="soft full">Watch at half speed</button><button id="tryCue" class="primary full">Try this cue</button></div>':'';
  const picks=game.path.map((seg,i)=>{
    if(!seg.action)return '';
-   const name=seg.name==='Snap down'?game.path[i-2].name+' · Snap down':seg.name;
+   const name=nameAt(i);
    const copy=seg.action==='lift'&&skill.event===2?(seg.key==='punch'?'Two-foot punch':'Two-foot rebound'):
      seg.action==='lift'&&seg.key==='kip'?'Lift feet toward the rail':
      seg.action==='plant'&&skill.twist&&skill.event===0?'Contact, block and wrap':
      seg.action==='release'?(skill.plan==='gienger'?'Release and catch':'Release to flyaway'):
+     seg.key==='giant'&&seg.action==='lift'?'Mark the bottom of the swing':
      seg.action==='line'?'Hold the marks still':
      seg.action==='press'&&['hip','kip'].includes(seg.key)?'Press to front support':prompts[seg.action][0];
    return '<button class="choice" data-start="'+i+'"><span>'+name+'</span><small>'+copy+'</small></button>'
  }).join('');
- openSheet('Practice from a cue','<p>'+skill.name+' · Pick a starting point and continue to the finish.</p>'+picks+'<button id="exit" class="soft full">Exit to start</button>');
+ openSheet('Practice from a cue',review+'<p>'+skill.name+' · Pick a starting point and continue to the finish.</p>'+picks+'<button id="exit" class="soft full">Exit to start</button>');
+ if(review){
+   $('watchCue').onclick=()=>watchCue(focus);
+   $('tryCue').onclick=()=>start('play',focus)
+ }
  $('content').querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>start('play',+b.dataset.start));
  $('exit').onclick=()=>start()
 }
@@ -354,7 +409,9 @@ function prompt(){
  if(game.railBeat)detail='Tap anywhere in the gym when the swing cue appears.';
  if(a==='catch')detail='Tap anywhere as both hands meet the high bar.';
  if(a==='stick')detail='Tap anywhere to reach forward and land.';
- if(a==='release')detail='Hold '+tool+' anywhere, then let go at the release cue.';
+ if(a==='release')detail=releaseReady?'Let go now.':touch?'Hold one finger on each side, then lift both.':'Hold the mouse button, then let go.';
+ if(a==='shift')detail=touch?'Brush up on both sides to mark the shift.':'Drag up to mark the shift. Both hands stay on the rail.';
+ if(a==='lift'&&skill.event===2)label=game.seg.key==='punch'?'Mark the two-foot punch':'Rebound into the next skill';
  if(a==='plant')detail='Hold '+tool+' anywhere in the gym to place both virtual hands.';
  if(a==='block')detail='Keep contact and swipe up to block.';
  if(a==='line'||a==='hold')detail='Hold '+tool+' still anywhere in the gym.';
@@ -377,7 +434,8 @@ function ui(){
  }else if(g.watch){
    tag=names[skill.event]+'  /  First-person demo';cue=seg.name;
    hint=g.paused?'Drag the timeline or step through one frame at a time.':'Follow the movement from the gymnast’s eyes.';
-   buttons(vaultDemo?'Back to Vault':'Practice',()=>vaultDemo?location.assign('../#'+skills.indexOf(skill)):start('play'),'Choose skill',()=>picker());$('toggle').textContent=g.paused?'Play':'Pause';$('rate').textContent=g.rate+'×'
+   if(g.focusIndex!==undefined)hint=g.focusInstruction;
+   buttons(vaultDemo?'Back to Vault':g.focusIndex!==undefined?'Try this cue':'Practice',()=>vaultDemo?location.assign('../#'+skills.indexOf(skill)):start('play',g.focusIndex??0),'Choose skill',()=>picker());$('toggle').textContent=g.paused?'Play':'Pause';$('rate').textContent=g.rate+'×'
  }else if(g.paused){
    cue='Practice paused';hint='Resume or retry this checkpoint. Use the skill menu to exit.';
    buttons('Resume',resume,'Retry checkpoint',()=>{resume();retry()})
@@ -451,6 +509,9 @@ function setPads(){
 }
 function learningTip(g){
  const k=g.seg.key,a=g.action;
+ if(g.seg.board)return a==='plant'?'Hand mat first. The table comes after the springboard.':'The feet meet the board facing back down the runway.';
+ if(a==='catch'||a==='release'||skill.event===2&&['plant','stick','wrap'].includes(a))return cueFocus(g.seg);
+ if(a==='hold'&&skill.turns===2)return 'Watch for the second rotation before the body opens.';
  if(a==='lift'&&skill.event===2)return k==='punch'?'Both feet leave the floor together.':'The feet connect the two elements of this pass.';
  if(k==='kip')return ({lift:'The feet rise as the glide reverses.',pull:'Watch the legs approach the same rail.',press:'The kip finishes in front support.'})[a];
  if(k==='hip')return skill.plan==='clear'||skill.plan==='free'?'The hips stay clear of the rail.':'The hips stay close to the rail during the circle.';
@@ -469,7 +530,7 @@ function update(force=false){
  const key=[g.kind,g.index,g.paused,g.available,g.held,!!g.commit,pointer,g.rate,offline].join('/');
  if(key!==stamp||force){
    stamp=key;ui();dirty=true;
-   if(g.available&&oldGate!==key){oldGate=key;tone()}
+   if(g.available&&oldGate!==g.index){oldGate=g.index;tone()}
  }
  if(!dirty&&!force&&performance.now()>=messageUntil&&!pending)return;
  const v=g.frame(hits);points=engine(v,skill,stage.clientWidth,stage.clientHeight,prefs.framing,prefs.quality);
@@ -693,7 +754,7 @@ async function prepareOffline(){
    const channel=new MessageChannel();
    const answer=await new Promise(resolve=>{
      const timer=setTimeout(()=>{channel.port1.close();resolve(false)},4200);
-     channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data==='20261211-3')};
+     channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data==='20261214-1')};
      worker.postMessage('practice-ready',[channel.port2]);
    });
    offline=!!answer;update(true);

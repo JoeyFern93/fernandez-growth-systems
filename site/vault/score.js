@@ -1,5 +1,5 @@
 // Difficulty only: FIG Women's Artistic Gymnastics 2025–28, Group 1, pp. 60–61.
-// All execution events BELOW are simulator rules. No recording or persistent scores.
+// Legacy scoring helpers. The optional local practice board uses retries in meet.js.
 export const difficulty=[16,16,24,26]; // tenths
 const codes=['1.00','1.20','1.21','1.22'];
 const phases={salute:'Opening salute',run:'Approach',circle:'Hurdle',contact:'Hand placement',block:'Block',stick:'Landing',finish:'Judge & final salute'};
@@ -48,7 +48,7 @@ const facts=[
 export function tip(id,phase){
  const [entry,exit]=facts[id];
  return ({
-   signal:entry,salute:entry,run:'The run builds forward speed.',circle:'Both feet meet the board.',board:'First flight ends at hand contact.',
+   signal:entry,salute:entry,run:'The run builds forward speed.',circle:id>=6?'Spot the short mat before the board.':'Both feet meet the board.',board:id>=6?'Feet meet the board facing back. The table is next.':'First flight ends at hand contact.',
    contact:id?entry:'First flight ends at hand contact.',block:'Both hands push off the table.',flight:exit,
    stick:'Landing ends the second flight.',round:entry,turn:id===1||id===3||id>=4?'You finish facing the runway.':'You finish facing down the mat.',
    finish:'The salute follows the landing.'

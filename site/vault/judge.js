@@ -1,4 +1,4 @@
-import {contact,tablePlantZ} from './gym.js?build=24';
+import {contact,tablePlantZ} from './gym.js?build=25';
 import {poses} from './poses.js?build=6';
 import {turns} from './turns.js?build=10';
 const limit=x=>Math.max(0,Math.min(1,x));
@@ -75,16 +75,16 @@ function entryProfile(canvas,v,s,stage){
  const rod=(a,b,r,col)=>line(xy(...a),xy(...b),Math.max(2,r*unit),col);
  c.save();c.clearRect(0,0,w,h);c.lineCap='round';
  rod([0,0],[16,0],.045,'#519fcd');rod([19.16,.1],[25,.1],.12,'#478dba');
- if(ro){rod([14.1,.07],[15.71,.07],.09,'#64ded1');rod([15.8,.12],[16.92,.12],.22,'#3678a0')}
+ if(ro){rod([14.4,.045],[15.6,.045],.045,'#64ded1');rod([15.8,.12],[16.92,.12],.22,'#3678a0')}
  rod([15.78,.14],[16.93,.276],.09,'#ff705b');rod([18.55,.04],[18.55,1.10],.28,'#417eb5');
  rod([18.05,1.08],[19.04,1.13],.23,'#f59865');
  let angle=Math.PI,hip=[tablePlantZ-.06,2.28],plant=1,tuck=0,arm=0;
  if(stage==='roundIn'||stage==='round'){
-   const a=smooth(v.matU);angle=Math.PI*a;hip=[lerp(v.z,14.95,a),.89+.28*Math.sin(a*Math.PI)+.25*a];plant=smooth((a-.68)/.32);arm=(1-a)*1.25;
+   const a=smooth(v.matU);angle=Math.PI*a;hip=[lerp(v.z,15,a),.89+.28*Math.sin(a*Math.PI)+.25*a];plant=smooth((a-.68)/.32);arm=(1-a)*1.25;
  }else if(stage==='board'){
    const before=ro&&u<.47, k=before?u/.47:ro?(u-.47)/.53:q((u-.37)/.63);
    angle=Math.PI*(before?1+smooth(k):smooth(k));
-   hip=before?[lerp(14.95,16.35,k),1.14+.21*Math.sin(k*Math.PI)]:[ro||u>.37?lerp(16.35,tablePlantZ-.06,k):v.z,1.07+1.21*smooth(k)+.38*Math.sin(k*Math.PI)];
+   hip=before?[lerp(15,16.35,k),1.14+.21*Math.sin(k*Math.PI)]:[ro||u>.37?lerp(16.35,tablePlantZ-.06,k):v.z,1.07+1.21*smooth(k)+.38*Math.sin(k*Math.PI)];
    plant=before?1-smooth(k/.32):smooth((k-.65)/.35);arm=before?k*.45:(1-k)*.65;
  }else if(air){
    angle=Math.PI*(1+(s.id%2?3:1)*(u-.065*Math.sin(2*Math.PI*u)));
@@ -98,7 +98,7 @@ function entryProfile(canvas,v,s,stage){
    const knee=at(hip,angle+Math.PI+2.13*tuck+split,.405),foot=at(knee,angle+Math.PI-.22*tuck,.411);
    rod(hip,knee,.142,col);rod(knee,foot,.105,col);rod(foot,at(foot,angle+Math.PI-.35,.106),.075,col);
    const pad=contact(s,side).p;
-   const target=v.mat?[14.95-side*.074*s.turn,.09]:[pad[2],pad[1]];
+   const target=v.mat?[15-side*.074*s.turn,.068]:[pad[2],pad[1]];
    const free=at(shoulder,angle+arm+side*.07,.565);
    rod(shoulder,free.map((x,i)=>lerp(x,target[i],plant)),.092,col)
  }

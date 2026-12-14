@@ -114,7 +114,7 @@ export class Practice {
    }
    if(this.available)this.gateAge+=dt;
    if(this.remaining<=0&&!this.held){
-     this.misses++;this.kind='miss';this.problem=({wrap:'Wrap missed. The twist did not start.',plant:'Both hands were needed for support.',catch:'Missed the rail. Touch both rings before they close.',block:'The push was late.',release:'The release window closed.',shift:'The grip shift was late.',lift:this.railBeat?'You missed the tap at the bottom.':'You missed the lift.',stick:'The landing window closed.'})[a]||'Time ran out at '+seg.name.toLowerCase()+'.';return
+     this.lastMissed=this.index;this.misses++;this.kind='miss';this.problem=({wrap:'Wrap missed. The twist did not start.',plant:'Both hands were needed for support.',catch:'Tap when the high bar returns between the rings.',block:'The push was late.',release:'The release window closed.',shift:'The grip shift was late.',lift:this.railBeat?'You missed the tap at the bottom.':'You missed the lift.',stick:'The landing window closed.'})[a]||'Time ran out at '+seg.name.toLowerCase()+'.';return
    }
    let rate=pace;
    this.boost=Math.max(0,this.boost-dt);

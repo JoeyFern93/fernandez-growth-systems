@@ -1,16 +1,17 @@
 import '/pov-assets/press.js';
-import {scoreBook,report,preview,tip,review} from './score.js?build=22';
+import {scoreBook,tip,review} from './score.js?build=25';
+import {recordResult,showResult,showStandings,clearScores} from './meet.js?build=25';
 import {wrapGuide,wrapCheck,drawWrap} from './wrap.js?build=16';
 import {mark,leadMark,flightAt,flightSeconds,boardSeconds,runIn,joinBoard} from './motion.js?build=22';
-import {makeGym,contact,tablePlantZ,handIcon,map,clamp,ease,mix} from './gym.js?build=24';
-import {judgeDraw,loaded} from './judge.js?build=24';
+import {makeGym,contact,tablePlantZ,handIcon,map,clamp,ease,mix} from './gym.js?build=25';
+import {judgeDraw,loaded} from './judge.js?build=25';
 const $=id=>document.getElementById(id), stage=$('stage'), hud=$('guide'), ctx=hud.getContext('2d'), modal=$('sheet'), body=$('sheetBody'), pads=$('pads'),action=$('action');
 const vaults=['Front Handspring','Half-On / No Twist Off','Half-On / Half Twist Off','Half-On / Full Twist Off','Tsuk · Entry drill','Tucked Tsukahara','Yurchenko · Entry drill','Tucked Yurchenko'];
 const patterns=['Both toward the runway','Both sideways · 90°','One sideways, one back · T'];
 const names={wrap:'Wrap after block',roundIn:'Round-off entry',round:'Round-off hands',ready:'Coach preview',signal:'Judge signal',salute:'Return salute',run:'Approach',circle:'Hurdle',board:'Board & reach',contact:'Table contact',block:'Block',flight:'Flight',stick:'Stick the landing',turn:'Find a judge',finish:'Final salute',done:'Rep complete'};
 const order=['signal','salute','run','circle','board','contact','block','flight','stick','turn','finish'];
-const opts={easy:true,scoring:false,tips:false,id:0,grip:0,turn:1,dir:1,judge:-1,tight:true,buttons:true,twistRate:.2,runWindow:3,landWindow:3,full:true,assist:false,speed:1,level:0};
-try{const saved=JSON.parse(localStorage.getItem('vault.pov.settings')||'{}');for(const k of ['full','speed','assist','level','dir','judge','buttons','tight','easy','scoring','tips','twistRate','runWindow','landWindow'])if(typeof saved[k]===typeof opts[k])opts[k]=saved[k]}catch{}
+const opts={easy:true,meet:false,scoring:false,tips:false,id:0,grip:0,turn:1,dir:1,judge:-1,tight:true,buttons:true,twistRate:.2,runWindow:3,landWindow:3,full:true,assist:false,speed:1,level:0};
+try{const saved=JSON.parse(localStorage.getItem('vault.pov.settings')||'{}');for(const k of ['full','speed','assist','level','dir','judge','buttons','tight','easy','scoring','meet','tips','twistRate','runWindow','landWindow'])if(typeof saved[k]===typeof opts[k])opts[k]=saved[k]}catch{}
 opts.scoring=false;
 let gym,W=0,H=0,phase='ready',age=0,distance=0,speed=0,lastBeat=-10,lastSide=0,beats=0,paused=false,miss=false,misses=0,assisted=false,angle=0,desk=0,aim=0,timer=0,offset=0,startAt='signal',frozen=false,installed=false,promptInstall,feedback='',timeTip=0,accepted=[false,false],points=[],fingers=new Map(),discard=new Set(),pairStart=-5,contactAt=[0,0],blockTime=0,wrapTime=0,stuck=0,drawn=false;
 const rates=[[.125,'⅛ speed'],[.2,'⅕ speed'],[.35,'0.35×'],[.5,'½ speed'],[1,'Normal']];
@@ -57,7 +58,7 @@ function pointerMode(e){
  if(next!==mouse){clear();mouse=next;labels();drawn=false}
 }
 const padText={salute:['Raise ↑','Raise ↑'],run:['Tap','Tap'],circle:['Circle','Circle'],stick:['Hold','Hold'],turn:['Turn left','Turn right'],finish:['Salute ↑','Salute ↑']};
-function store(){try{const {full,assist,speed,level,dir,judge,buttons,tight,easy,scoring,tips,twistRate,runWindow,landWindow}=opts;localStorage.setItem('vault.pov.settings',JSON.stringify({full,assist,speed,level,dir,judge,buttons,tight,easy,scoring,tips,twistRate,runWindow,landWindow}))}catch{}}
+function store(){try{const {full,assist,speed,level,dir,judge,buttons,tight,easy,scoring,meet,tips,twistRate,runWindow,landWindow}=opts;localStorage.setItem('vault.pov.settings',JSON.stringify({full,assist,speed,level,dir,judge,buttons,tight,easy,scoring,meet,tips,twistRate,runWindow,landWindow}))}catch{}}
 const sideText=d=>d<0?'Left':'Right';
 function displayJudge(){
  if(![-1,0,1].includes(opts.judge))opts.judge=-1;
@@ -99,7 +100,7 @@ function go(p,keep=false){
 
  labels()
 }
-let book=scoreBook();
+let book=scoreBook(),meetResult=null,manualRetries=0;
 function deduct(reason,n=1,key=phase){
  if(opts.scoring&&startAt==='signal')book.mark(key,reason,n)
 }
@@ -145,7 +146,7 @@ function labels(){
 function begin(p='signal',ask=true){
  if(!ask||!half()){const hash='#'+opts.id;if(location.hash!==hash)history.replaceState(null,'',hash)}
  if(half()&&ask){choose(p);return}
- close();book=scoreBook();startAt=p;distance=0;lead=null;arcMotion=cadence=0;speed=0;beats=0;lastBeat=-10;lastSide=0;angle=0;aim=0;desk=0;misses=0;assisted=false;wrappedByTouch=false;used.clear();blockTime=wrapTime=0;initialSide=0;landError=null;lastMiss='';circleAt=null;go(p)
+ close();book=scoreBook();meetResult=null;manualRetries=0;startAt=p;distance=0;lead=null;arcMotion=cadence=0;speed=0;beats=0;lastBeat=-10;lastSide=0;angle=0;aim=0;desk=0;misses=0;assisted=false;wrappedByTouch=false;used.clear();blockTime=wrapTime=0;initialSide=0;landError=null;lastMiss='';circleAt=null;go(p)
 }
 function show(html){paused=true;clear();body.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0}
 function close(){modal.close();paused=false;clear();if(phase==='run'){lastBeat=-10;speed=0;lastSide=0}}
@@ -177,7 +178,7 @@ let menuDraft=null;
 function settings(id=opts.id,draft=null){
  const temp={...opts,...draft,id};
  const row=(k,label,items)=>select(k,label,items,temp[k]);
- const switches='<div class="switches">'+[['tips','Tips']].map(([k,label])=>'<label>'+label+'<input type="checkbox" role="switch" id="set-'+k+'" '+(temp[k]?'checked':'')+'></label>').join('')+'</div><p class="note" id="rule" hidden></p>';
+ const switches='<div class="switches">'+[['tips','Tips'],['meet','Meet board']].map(([k,label])=>'<label>'+label+'<input type="checkbox" role="switch" id="set-'+k+'" '+(temp[k]?'checked':'')+'></label>').join('')+'</div><p class="note" id="rule" hidden></p>';
  const primary=select('part','Practice',[['signal','Full rep'],['circle','Hurdle & board'],['contact','Contact & block'],['stick','Landing & salute']],draft?.part||'signal')+
    row('full','Camera',[[false,'Stable view'],[true,'Full rotation']]);
  const timing=row('runWindow','Hurdle cue',[[3,'Moving · 3 seconds'],[5,'Moving · 5 seconds'],[2,'Moving · 2 seconds'],[0,'Pause at marker']])+
@@ -191,14 +192,23 @@ function settings(id=opts.id,draft=null){
    row('judge','Judge view',[[-1,'Left judge'],[1,'Right judge'],[0,'Off']]);
  show('<div class="setup"><small>Vault POV</small><h2>Choose a vault</h2><div class="vaults">'+vaults.map((v,i)=>'<button type="button" data-vault="'+i+'" aria-pressed="'+(id===i)+'">'+v+'</button>').join('')+'</div><p id="placement" class="note"></p>'+primary+switches+
    '<details id="timing"><summary>Timing and playback</summary>'+timing+'</details><details id="controls"><summary>Controls and judge view</summary>'+controls+'</details>'+
+   '<details id="localMeet"><summary>Scores on this device</summary><p class="note" id="groupTitle"></p><div id="localScores"></div>'+btn('clearBoard','Clear local scores')+'</details>'+
    '<div class="links">'+btn('how','Control guide')+'</div><p class="note">Stay still. Full rotation may cause discomfort.</p>'+
    '<div class="foot launch">'+btn('back','Cancel')+btn('play','Start rep',true)+'</div></div>');
  function info(){
-   const scored=false,full=$('set-part').value==='signal';
+   const level=Number($('set-level').value);
+   $('groupTitle').textContent=vaults[temp.id]+' · '+(level?level+' s':'Untimed')+' · Top five of the last 20 per group';
+   showStandings($('localScores'),{id:temp.id,level});
+   const scored=$('set-meet').checked,full=$('set-part').value==='signal';
    $('rule').hidden=!scored&&!$('set-tips').checked;
-   $('rule').textContent=[scored?(full?preview(temp.id)+' Full, unassisted reps only.':'Drills are unscored. Choose Full rep for a score.'):'',$('set-tips').checked?'Tips appear below the controls.':''].filter(Boolean).join(' ')
+   $('rule').textContent=[scored?(full?'Save full reps here as Guest. Add a nickname after the salute. Each retry costs 0.5 of 10 practice points.':'Drills are unscored. Choose Full rep for a score.'):'',$('set-tips').checked?'Tips appear below the controls.':''].filter(Boolean).join(' ')
  }
- for(const id of ['set-tips','set-part'])$(id).onchange=info;
+ $('clearBoard').onclick=()=>{
+   if(!window.confirm('Clear all Vault practice scores in this browser?'))return;
+   $('clearBoard').textContent=clearScores()?'Scores cleared':'Storage unavailable';
+   meetResult=null;info();
+ };
+ for(const id of ['set-tips','set-meet','set-part','set-level'])$(id).onchange=info;
  function pick(i){
    temp.id=i;info();
    body.querySelectorAll('[data-vault]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.vault===i));
@@ -206,7 +216,7 @@ function settings(id=opts.id,draft=null){
    $('play').textContent=i>=4?'Choose direction':i?'Choose hands':'Start rep'
  }
  function read(){
-   for(const k of ['full','speed','level','assist','judge','buttons','tight','easy','tips','twistRate','runWindow','landWindow'])temp[k]=['scoring','tips'].includes(k)?$('set-'+k).checked:JSON.parse($('set-'+k).value);
+   for(const k of ['full','speed','level','assist','judge','buttons','tight','easy','meet','tips','twistRate','runWindow','landWindow'])temp[k]=['meet','tips'].includes(k)?$('set-'+k).checked:JSON.parse($('set-'+k).value);
    temp.part=$('set-part').value;return temp
  }
  pick(id);body.querySelectorAll('[data-vault]').forEach(el=>el.onclick=()=>pick(+el.dataset.vault));
@@ -243,9 +253,10 @@ function summary(){
  lines.push(side+' judge · Both arms raised');
  const drills={circle:'Hurdle',contact:'Table',stick:'Landing'};
  const focus=lastMiss==='circle'?'circle':['contact','block'].includes(lastMiss)?'contact':['stick','finish'].includes(lastMiss)?'stick':null;
- show('<small>'+outcome+' · '+misses+' missed deadlines</small><h2>'+(whole?'Rep':'Practice')+' complete</h2><h3>'+vaults[opts.id]+'</h3>'+(opts.tips?review(opts.id):'')+'<div class="map">'+(landingOnly?'':'<canvas id="recap"></canvas>')+'<p>'+lines.join('<br>')+'</p></div>'+
+ show('<small>'+outcome+' · '+misses+' missed deadlines</small><h2>'+(whole?'Rep':'Practice')+' complete</h2><h3>'+vaults[opts.id]+'</h3>'+(meetResult?'<section id="meetResult"></section>':'')+(opts.tips?review(opts.id):'')+'<div class="map">'+(landingOnly?'':'<canvas id="recap"></canvas>')+'<p>'+lines.join('<br>')+'</p></div>'+
    '<h3>'+(focus?'Practice again · '+drills[focus]:'Practice a section')+'</h3><div class="drills">'+Object.entries(drills).map(([k,label])=>'<button type="button" data-drill="'+k+'" '+(k===focus?'class="focus"':'')+'>'+label+'</button>').join('')+'</div>'+
    '<div class="foot">'+btn('repeat','Repeat',true)+btn('change','Choose vault')+'</div>');
+ if(meetResult)showResult($('meetResult'),meetResult,(opts.level?opts.level+' s':'Untimed')+' · '+(assisted?'Assist':'Gestures'));
  if($('recap'))map($('recap'),opts);
  $('repeat').onclick=()=>begin(startAt);$('change').onclick=()=>settings();
  body.querySelectorAll('[data-drill]').forEach(b=>b.onclick=()=>begin(b.dataset.drill,false))
@@ -270,7 +281,10 @@ function pass(){
  else if(phase==='block'){blockTime=Math.max(.01,age);go(off()?'wrap':'flight',!!off())}
  else if(phase==='wrap'&&blockTime>0){wrapTime=blockTime+Math.max(.01,age);wrappedByTouch=!mouse&&!opts.assist;go('flight')}
  else if(phase==='stick'){if(landError>0)deduct('Hold began after touchdown');impactAge=age;go('turn');say('Stuck! Release, then choose a judge.')}
- else if(phase==='finish')go('done')
+ else if(phase==='finish'){
+   if(opts.meet&&startAt==='signal'&&!meetResult)meetResult=recordResult(opts,assisted,misses+manualRetries);
+   go('done')
+ }
 }
 function landingPractice(){
  go('flight');flightClock=touchTime()*(opts.landWindow?.70:1);
@@ -297,7 +311,7 @@ function assistPress(e){
 $('vJudges').onclick=e=>{const d=Number(e.target.dataset.side);if(phase==='turn'&&!desk&&Math.abs(d)===1){assisted=true;desk=d;aim=angle+d*(landing()===180?-1:1)*90;labels()}};
 $('watchDemo').onclick=()=>location.assign('./demo/#'+opts.id);
 $('assistMode').onclick=()=>{clear();opts.assist=!opts.assist;store();labels()};
-$('againCue').onclick=()=>{if(phase==='stick'||phase==='flight'&&landingCue)landingPractice();else go(phase);say('Try this cue again')};
+$('againCue').onclick=()=>{manualRetries++;if(phase==='stick'||phase==='flight'&&landingCue)landingPractice();else go(phase);say('Try this cue again')};
 action.onpointerdown=assistPress;
 action.onpointerup=action.onpointercancel=()=>{if(assistHold){assistHold=false;holdAt=null;stuck=0}};
 action.onclick=()=>{if(phase==='ready'||phase==='done'){begin(phase==='done'?startAt:'signal',false);say('Rep started · Watch the judge')}else if(opts.assist){
@@ -591,7 +605,7 @@ function view(full=opts.full){
  if(phase==='roundIn'||phase==='round'){
    const q=phase==='round'?1:clamp((age-lead.duration)*opts.speed/.92);
    v.mat=true;v.matU=q;v.lead=q===0&&age<lead.duration;v.striding=v.lead;v.cycle=(cadence+age*1.58)%1;v.z=q===0&&lead.duration?lead.at(age)*.91:mix(13.65,14.80,ease(q));
-   v.pitch=mix(9,82,ease(q));v.lift=-.77*ease(q);v.run=q===0?1:0;
+   v.pitch=mix(9,79,ease(q));v.lift=-.60*ease(q);v.run=q===0?1:0;
    v.gather=1;v.plant=ease((q-.54)/.46);v.hits=accepted.map(Number)
  }
  if(phase==='board'){
@@ -612,9 +626,10 @@ function view(full=opts.full){
      const round=clamp(u/.47),reach=clamp((u-.47)/.53),turn=ease(round);
      v.mat=u<.47;v.mixShot=0;v.yaw=180*opts.turn*turn;
      const supportPitch=c===0?84:64;
-     v.pitch=u<.47?mix(82,0,turn):(full?supportPitch-360:supportPitch)*ease(reach);
-     v.z=u<.47?mix(14.8,16.35,round):mix(16.35,tablePlantZ-.06+c,reach);
-     v.lift=u<.47?mix(-.77,.22,turn):mix(.22,.33,ease(reach))+.39*Math.sin(Math.PI*reach);
+     v.pitch=u<.47?mix(79,0,turn):(full?supportPitch-360:supportPitch)*ease(reach);
+     // Accelerate out of the waiting hand contact and settle before the second plant.
+     v.z=u<.47?mix(14.8,16.35,round*round*(2-round)):mix(16.35,tablePlantZ-.06+c,reach+reach*reach*(1-reach));
+     v.lift=u<.47?mix(-.60,.22,turn):mix(.22,.33,ease(reach))+.39*Math.sin(Math.PI*reach)**2;
      v.plant=u<.47?1-ease(round/.33):ease((reach-.53)/.47);
      v.hits=v.mat?[1,1]:[0,0];v.circle=-1;v.swing=0
    }
@@ -840,7 +855,7 @@ async function verifyOffline(){
    if(checkId===id)savedState(ok?'yes':'no')
  };
  const timer=setTimeout(()=>finish(false),12000);
- channel.port1.onmessage=e=>finish(e.data==='fgs-vault-root-20261211-24');
+ channel.port1.onmessage=e=>finish(e.data==='fgs-vault-root-20261214-25');
  try{worker.postMessage('check-vault',[channel.port2])}catch{finish(false)}
 }
 async function offline(){

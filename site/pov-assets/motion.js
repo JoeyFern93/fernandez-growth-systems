@@ -243,7 +243,7 @@ export function pose(s,seg,t,opt={}){
    p=360*u+35.5*sin(2*PI*u);a=entry*(ro?180*smooth(.24,.73,u):back?180:0);
    let focus=smooth(.14,.41,u)*(1-smooth(.60,.87,u));
    const press=smooth(.31,.425,u)*(1-smooth(.58,.70,u));
-   const mat=seg.board?.058:floorY;
+   const mat=seg.board?.046:floorY;
    const end=seg.board?.235:floorY;
    const g=mix(ground,end,smooth(.68,1,u)),h=.88+.21*sin(PI*u);
    const travel=seg.z+d*(u+.048*sin(2*PI*u))-(.66-.092*press)*sin(p*D);
@@ -427,13 +427,25 @@ export function pose(s,seg,t,opt={}){
     const dy=.90+Math.max(0,y-.38)**2/2.08-y;
     viewEye=[x,y+dy,z]
  }
+ if(seg.board){
+    // The same eye path spans plant, support and backward board arrival.
+    // Rotate about the viewing axis while spotting the mat. Blending between
+    // opposed head and wrist axes produced a whip pan on the way out.
+    const t=ease(u),dip=sin(PI*u)**2;
+    viewEye=[x,mix(mix(1.58,1.815,t),.98,dip),seg.z+seg.len*u];
+    if(opt.stable)cam=aim(0,entry*180*t,10+66*dip);
+    else{
+       const roll=-entry*PI*smooth(.14,.86,u),c=cos(roll),r=sin(roll);
+       cam=mat(pitch(mix(17,157,t)+3*dip),[[c,r,0],[-r,c,0],Z])
+    }
+ }
  // Spot the support from the athlete's eyes. Hand anchors define screen right
  // during inversion, including quarter entries where the hands are staggered.
  if(bar&&(k==='fly'||k==='hang')&&!opt.stable){
    const f=norm(sub(rail(0),eye)),up=norm(cross(f,[-1,0,0]));
    cam=blend(cam,[cross(up,f),up,f],k==='hang'?1:smooth(.885,.975,u));
  }
- if(anchor&&!bar){
+ if(anchor&&!bar&&!seg.board){
    let q=lock;
    if(k==='entry')q=smooth(.42,.94,u);
    if(k==='round'||k==='front'||k==='back')q=smooth(.21,.41,u)*(1-smooth(.59,.78,u));
@@ -461,7 +473,7 @@ export function pose(s,seg,t,opt={}){
       cam=blend(cam,base,smooth(.78,1,u));
    }else cam=blend(cam,base,q);
  }
- const world=r=>add(eye,rot(cam,r));
+ const world=r=>add(seg.board?viewEye:eye,rot(cam,r));
  // Reconstruct paired thigh, shin and toe positions in the rotating torso frame.
  // Use hip and knee flexion for tuck. In pike the leg stays long past the knee.
  const torso=mat(pitch(p),yaw(a)),limbs=[];

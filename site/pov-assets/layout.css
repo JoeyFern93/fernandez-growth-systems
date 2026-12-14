@@ -48,3 +48,8 @@ main.practice-shell {position:absolute;top:var(--practice-top,0);left:var(--prac
 @media(max-height:500px){.chapter-label{flex:0 1 auto}.chapter-label span{display:none}.chapter-label select{max-width:110px}#cueTools{gap:3px}#cueTools button{min-height:26px}}
 
 button{touch-action:manipulation}button svg,button svg *{pointer-events:none}
+.cue-focus{padding:14px 16px 10px;border:1px solid #398c7b;border-radius:14px;background:#123e40}
+.cue-focus small{color:var(--mint);font-weight:600}
+#content .cue-focus h3{margin-top:4px;color:white;font-size:1.1rem}
+#content .cue-focus p{font-size:.94rem;line-height:1.4;margin:6px 0 10px}
+#content .cue-focus button{min-height:44px;margin:3px 0}

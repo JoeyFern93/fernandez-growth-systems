@@ -45,10 +45,9 @@ function hall(){
  b(0,.198,16.35,.70,.083,1.15,0xe44937,-8);b(0,.247,16.35,.69,.013,.11,0xfff1d1,-8);
  let arm=[];box(arm,[0,.4,0],[.17,.83,.18],0x193951);box(arm,[0,.89,0],[.19,.24,.18],0xcb8f6b);box(arm,[0,1.18,0],[.70,.59,.074],0x3aeac2);
  const pads=[];
- box(pads,[0,.052,14.91],[1.16,.06,1.58],0x238d94);
+ box(pads,[0,.031,15],[1,.03,1.2],0x247e85);
  for(const i of [-1,1]){
    box(pads,[i*.52,.13,16.35],[.30,.26,1.25],0x1a567b);
-   box(pads,[i*.54,.086,14.91],[.025,.006,1.5],0x89e9dc)
  }
  box(pads,[0,.13,17.11],[1.35,.26,.27],0x1a567b);
  return [g,arm,pads]
@@ -114,7 +113,7 @@ export async function makeGym(display){
  const models=[...decode(await url.arrayBuffer()),...hall(),contactPatch()].map(a=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);return [b,a.length/9]});
  let detailed=true;
  const atts=['pos','normal','rgb'].map(n=>gl.getAttribLocation(prog,n)),un=Object.fromEntries(['model','cam','eye','org','finish','patch','lens'].map(n=>[n,gl.getUniformLocation(prog,n)]));
- function draw(i,o,m=I){gl.uniform1f(un.finish,detailed?(i===0?1:i===8?2:0):0);let [b,count]=models[i];gl.bindBuffer(gl.ARRAY_BUFFER,b);atts.forEach((a,k)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,12*k)});gl.uniform3fv(un.org,o);gl.uniformMatrix3fv(un.model,false,m.flat());gl.drawArrays(gl.TRIANGLES,0,count)}
+ function draw(i,o,m=I){gl.uniform1f(un.finish,detailed?(i===0?1:i===8?2:i===10?4:0):0);let [b,count]=models[i];gl.bindBuffer(gl.ARRAY_BUFFER,b);atts.forEach((a,k)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,12*k)});gl.uniform3fv(un.org,o);gl.uniformMatrix3fv(un.model,false,m.flat());gl.drawArrays(gl.TRIANGLES,0,count)}
  function limb(i,a,b){let z=sub(b,a),x=norm(cross(Math.abs(norm(z)[1])>.96?[0,0,1]:up,z));draw(i,a,[x,norm(cross(z,x)),z])}
  return function render(v,s,w,h){
    let dpr=Math.min(present2D?1.6:2,devicePixelRatio||1,(present2D?1450:1750)/Math.max(w,h));
@@ -126,7 +125,7 @@ export async function makeGym(display){
    draw(9,[-3.6,1.49,21.71],[[cos(wave),-sin(wave),0],[sin(wave),cos(wave),0],[0,0,1]]);
    let targets=[];
    for(let i of [-1,1]){
-    let t=v.mat?{p:[.231*i,.09,14.95-.074*i*s.turn],yaw:(i===s.turn?90:12)*s.turn}:contact(s,i),p=t.p,a=t.yaw*rad,pt=project(p),end=project(add(p,[.11*sin(a),0,.11*cos(a)]));
+    let t=v.mat?{p:[.231*i,.046,15-.074*i*s.turn],yaw:(i===s.turn?90:12)*s.turn}:contact(s,i),p=t.p,a=t.yaw*rad,pt=project(p),end=project(add(p,[.11*sin(a),0,.11*cos(a)]));
     let hit=v.hits[i<0?0:1];targets.push({x:pt[0],y:pt[1],angle:atan(end,pt),side:i});
     const salute=v.lifts?v.lifts[i<0?0:1]:v.saluteSide===0||v.saluteSide===i?v.salute:0;
     let b=i<0?0:1,arm=v.run,stroke=v.stroke*i,elbow=[.27*i,-.46,.09],pos=[.195*i,-.17+.34*salute,.485];
@@ -168,10 +167,10 @@ export async function makeGym(display){
       wrist=sub(center,mul(matrix[2],.061));
       joint=lerp(joint,lerp(shoulder,wrist,.302/.587),v.stick)
     }
-    const surfaceY=1.2246+.0526*(center[2]-18.61);
-    if(!v.mat&&v.plant>.5&&Math.abs(center[0])<.43&&Math.abs(center[2]-18.55)<.56&&center[1]-surfaceY<.095){
+    const surfaceY=v.mat?.046:1.2246+.0526*(center[2]-18.61);
+    if(v.plant>.5&&Math.abs(center[0])<.43&&Math.abs(center[2]-(v.mat?15:18.55))<.56&&center[1]-surfaceY<.095){
       gl.enable(gl.BLEND);gl.blendFunc(gl.ZERO,gl.SRC_COLOR);gl.depthMask(false);gl.uniform1f(un.patch,1);
-      draw(11,[center[0],surfaceY+.002,center[2]],[[.059,0,0],[0,1,0],[0,.0047,.092]]);
+      draw(11,[center[0],surfaceY+.002,center[2]],[[.059,0,0],[0,1,0],[0,v.mat?0:.0047,.092]]);
       gl.uniform1f(un.patch,0);gl.depthMask(true);gl.disable(gl.BLEND);
     }
     limb(5,shoulder,joint);limb(6+b,joint,wrist);draw(1+b+(arm>.6&&v.circle<0||v.wrap>.6?2:0),center,matrix)

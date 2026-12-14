@@ -312,3 +312,25 @@ form{--pad:clamp(16px,4vw,26px);padding:var(--pad)}
 #vJudges:not([hidden]){display:flex;gap:6px}#vJudges button{min-height:44px}
 
 button{touch-action:manipulation}button svg,button svg *{pointer-events:none}
+#meetResult{margin:12px 0;padding:14px;border-radius:14px;background:#103539;border:1px solid #488477}
+#meetResult .meet-title,.meet-options{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+#meetResult strong{font-size:1.55rem;color:var(--mint);font-variant-numeric:tabular-nums}
+#meetResult h3{margin:2px 0;font-size:.98rem}
+#meetResult p{margin:9px 0;font-size:.88rem;line-height:1.35}
+.meet-options button{flex:1;min-height:44px;padding:8px}
+.meet-options .name,.meet-options .save{background:var(--mint);color:var(--ink)}
+.meet-options label{flex:1 0 100%;font-size:.87rem}
+.meet-options input{display:block;width:100%;box-sizing:border-box;margin-top:5px;color:white;background:#102836;border:1px solid var(--mint);padding:10px;font-size:1rem;border-radius:8px;user-select:text;-webkit-user-select:text}
+#meetResult details{margin:10px 0 0;border:0}
+#meetResult summary{font-size:.94rem;min-height:35px;cursor:pointer}
+#meetResult ol{padding-left:26px;margin:4px 0}
+#meetResult li{line-height:1.85;font-variant-numeric:tabular-nums}
+#meetResult li b{float:right}
+#meetResult li.current{color:var(--mint)}
+#localScores{font-variant-numeric:tabular-nums;font-size:.92rem;margin:12px 0;line-height:1.7}
+#localScores b{float:right;color:var(--mint)}
+#localMeet button{margin-bottom:10px}
+#meetResult ~ .map p{line-height:1.4}
+#meetResult ~ .map{margin-block:5px}
+#meetResult ~ .drills{scroll-margin-bottom:80px}
+#meetResult ~ .foot{position:sticky;bottom:-1px;background:var(--ink);box-shadow:0 0 0 7px var(--ink);padding:6px 0;z-index:1}

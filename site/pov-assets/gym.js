@@ -143,14 +143,14 @@ export async function makeGym(display){
  const rail=[],collar=[];rod(rail,2.40,.020,0xeec291);
  for(let s of [-1,1])box(collar,[s*.51,.103,16.35],[.22,.2,1.25],0xf19636);
  box(collar,[0,.104,17.01],[1.25,.2,.17],0xf19636);
- box(collar,[0,.03,14.83],[1.09,.054,1.4],0x38b79d);
+ box(collar,[0,.031,15],[1,.03,1.2],0x247e85);
  const models=[...decode(await url.arrayBuffer()),...hall(0),hall(1)[0],hall(2)[0],rail,collar,
  surface([[0,.081],[.32,.087],[.8,.066],[1,.061],[1.10,.043],[1.14,.012],[1.145,0]],0xe7a677),
  surface([[-.08,.038],[0,.061],[.28,.063],[.69,.039],[.96,.029],[1.04,.032]],0xe6a576),
  surface([[-.15,0],[0,.034],[.56,.041],[.91,.033],[1,0]],0xe8a77a),contactPatch()].map(a=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);return [b,a.length/9]});
  let detailed=true;
  const atts=['pos','normal','rgb'].map(n=>gl.getAttribLocation(prog,n)),un=Object.fromEntries(['model','cam','eye','org','finish','lens','patch'].map(n=>[n,gl.getUniformLocation(prog,n)]));
- function draw(i,o,m=I){gl.uniform1f(un.finish,detailed?(i===0?1:i===8||i===10||i===11?2:i===12?3:0):0);let [b,count]=models[i];gl.bindBuffer(gl.ARRAY_BUFFER,b);atts.forEach((a,k)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,12*k)});gl.uniform3fv(un.org,o);gl.uniformMatrix3fv(un.model,false,m.flat());gl.drawArrays(gl.TRIANGLES,0,count)}
+ function draw(i,o,m=I){gl.uniform1f(un.finish,detailed?(i===0?1:i===8||i===10||i===11?2:i===12?3:i===13?4:0):0);let [b,count]=models[i];gl.bindBuffer(gl.ARRAY_BUFFER,b);atts.forEach((a,k)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,12*k)});gl.uniform3fv(un.org,o);gl.uniformMatrix3fv(un.model,false,m.flat());gl.drawArrays(gl.TRIANGLES,0,count)}
  function limb(i,a,b){let z=sub(b,a),x=norm(cross(Math.abs(norm(z)[1])>.96?[0,0,1]:up,z));draw(i,a,[x,norm(cross(z,x)),z])}
  return function render(v,s,w,h,framing=1,quality='Auto'){
    let dpr=Math.min(present2D?1.6:2,devicePixelRatio||1,(present2D?1450:1750)/Math.max(w,h));

@@ -42,7 +42,10 @@ export const finishVertex=`
  uniform float finish;
  void surface(vec3 world, vec3 facing, vec3 rgb){
    grainUV=world.xz;
-   if(finish==1.0 && rgb.r>1.18*rgb.b && world.y>.91){
+   if(finish==4.0 && world.z<15.7 && facing.y>.78){
+      surfaceKind=5.0;
+      grainUV=world.xz-vec2(0.,15.);
+   }else if(finish==1.0 && rgb.r>1.18*rgb.b && world.y>.91){
       surfaceKind=1.0;
       grainUV=(abs(facing.y)>.60?world.xz:vec2(world.x+world.z,world.y))*2.4;
    }else if(finish==2.0 && world.y<.002 && facing.y>.80){
@@ -69,7 +72,18 @@ export const finishFragment=`precision mediump float;
         float groove=1.-smoothstep(0.,.020,min(joint,1.-joint));
         c*=.82+.21*g.b+.085*fract(row*.618)-.085*groove;
      }else if(surfaceKind<3.5)c*=.87+.24*g.r;
-     else c*=.76+.42*g.b;
+     else if(surfaceKind<4.5)c*=.76+.42*g.b;
+     else {
+        vec2 edges=vec2(.50,.60)-abs(grainUV);
+        float seam=min(edges.x,edges.y);
+        float along=edges.x<edges.y?grainUV.y:grainUV.x;
+        float stitch=(1.-smoothstep(.001,.003,abs(seam-.04)))*smoothstep(.25,.52,fract(48.*along));
+        vec2 wear=vec2((abs(grainUV.x)-.16)*6.4,grainUV.y*4.5);
+        float chalk=max(0.,1.-dot(wear,wear))*smoothstep(.32,.70,g.r);
+        c=mix(c*(.67+.6*g.r),vec3(.85,.94,.91),chalk*.30+stitch*.6);
+        c=mix(vec3(.05,.23,.27),c,smoothstep(.02,.026,seam));
+        c=mix(c,vec3(.63,.90,.81),1.-smoothstep(.003,.006,abs(seam-.026)));
+     }
    }
    gl_FragColor=vec4(c,1.);
  }`;
