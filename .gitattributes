@@ -1,0 +1,3 @@
+site/card/lib/*.js linguist-vendored -whitespace
+site/card/joe.vcf whitespace=cr-at-eol -text
+site/card/*.mind binary

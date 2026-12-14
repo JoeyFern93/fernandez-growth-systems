@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbfaf4">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Joe’s interactive business card | Fernandez Growth Systems</title>
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="/assets/brand/website/fgs-brand-v3.css">
+  <link rel="stylesheet" href="card.css">
+  <script type="module" src="card.js"></script>
+</head>
+<body data-mode="read">
+  <header>
+    <a class="brand" href="/" aria-label="Fernandez Growth Systems home"><img src="/assets/brand/logos/FGS-Logo-Green-Mobile-613.webp" width="613" height="285" alt=""></a>
+    <a class="contact pill" href="/#review">Contact Joe
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+    </a>
+  </header>
+  <main>
+    <section class="visual" aria-label="Business card WebAR">
+      <div class="scene">
+        <div class="print" aria-hidden="true"><img src="back.png" width="1008" height="576" alt=""></div>
+        <div id="lens"></div>
+        <div class="frame" aria-hidden="true"></div>
+        <button id="close" class="pill" aria-label="Close camera" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+        </button>
+        <div class="scene-caption" id="caption" role="status"></div>
+      </div>
+      <div id="guide" hidden>
+        <h2>Frame the QR side of your card</h2>
+        <p>Allow camera access for WebAR. The card is recognized on your device. Video never leaves it.</p>
+        <div class="actions">
+          <button class="pill" id="start">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6.5 10 4h4l2 2.5h4a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Start camera
+          </button>
+          <button id="skip" class="text">View without camera</button>
+        </div>
+      </div>
+      <div class="live-controls" hidden>
+        <span>WebAR</span>
+        <button id="stop" class="text">View without camera</button>
+      </div>
+      <div id="reader">
+        <p class="notice" role="status"></p>
+        <button class="text" id="opt" hidden>View in AR</button>
+      </div>
+    </section>
+    <section class="details" aria-labelledby="question">
+      <div class="intro">
+        <h1 id="question" tabindex="-1">What’s slowing you down?</h1>
+        <p>I use business and customer data to find what’s slowing your company down, then design and build the right fix.</p>
+      </div>
+      <div class="topics" role="group" aria-label="Pick a problem" hidden>
+        <button aria-pressed="true" aria-controls="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg>Search
+        </button>
+        <button aria-pressed="false" aria-controls="site">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M7 13h8m-8 3.5h5"/></svg>Website
+        </button>
+        <button aria-pressed="false" aria-controls="tools">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 7 2.8-2.8a5 5 0 0 1 7 7L17 14m-3 3-2.8 2.8a5 5 0 0 1-7-7L7 10m1 6 8-8"/></svg>Tools
+        </button>
+        <button aria-pressed="false" aria-controls="ai">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4c1 6 2 7 8 8-6 1-7 2-8 8-1-6-2-7-8-8 6-1 7-2 8-8Zm8-2v6m-3-3h6m-2 11v5m-2.5-2.5h5"/></svg>AI
+        </button>
+      </div>
+      <div class="examples" role="region" aria-label="How I’d approach this problem" tabindex="0" aria-live="polite" aria-atomic="true">
+        <article id="search">
+          <h2>“Customers can’t find us.”</h2>
+          <dl>
+            <dt>Find the problem</dt>
+            <dd>I’d check search visibility, site structure and what customers are looking for.</dd>
+            <dt>Build the fix</dt>
+            <dd>I could improve SEO by rewriting relevant pages and linking them together.</dd>
+            <dt>Check that it works</dt>
+            <dd>Track qualified visits from search and how many turn into inquiries.</dd>
+          </dl>
+        </article>
+        <article id="site">
+          <h2>“Our site makes it hard to take the next step.”</h2>
+          <dl>
+            <dt>Find the problem</dt>
+            <dd>I’d follow the mobile journey and look for where buyers leave or bookings stall.</dd>
+            <dt>Build the fix</dt>
+            <dd>I could redesign confusing pages, simplify navigation or rebuild a checkout or booking flow.</dd>
+            <dt>Check that it works</dt>
+            <dd>Compare the share of mobile visitors who finish a purchase or booking.</dd>
+          </dl>
+        </article>
+        <article id="tools">
+          <h2>“Our tools don’t talk to each other.”</h2>
+          <dl>
+            <dt>Find the problem</dt>
+            <dd>I’d map how staff pass work along and spot where they retype or lose details.</dd>
+            <dt>Build the fix</dt>
+            <dd>I could connect your CRM through an API or build custom software to automate a handoff.</dd>
+            <dt>Check that it works</dt>
+            <dd>Count repeat entries and handoff errors per order before and after.</dd>
+          </dl>
+        </article>
+        <article id="ai">
+          <h2>“We want to use AI, but we don’t know where it helps.”</h2>
+          <dl>
+            <dt>Find the problem</dt>
+            <dd>I’d time one real task, like summarizing a call, and agree on what a good summary includes.</dd>
+            <dt>Build the fix</dt>
+            <dd>I could test an AI draft that a person checks and approves before use.</dd>
+            <dt>Check that it works</dt>
+            <dd>Compare accuracy and time saved, including review and corrections.</dd>
+          </dl>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

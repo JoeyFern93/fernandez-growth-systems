@@ -124,3 +124,9 @@ https://:version.:project.pages.dev/*
 
 /gymnastics/sw.js
   Cache-Control: no-cache
+
+/card/*
+  X-Robots-Tag: noindex, nofollow
+  Permissions-Policy: camera=(self), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'self'; media-src 'self' blob:; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'
+  Referrer-Policy: no-referrer

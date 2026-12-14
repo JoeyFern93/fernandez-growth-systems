@@ -1,0 +1,33 @@
+/* Isolated from the inquiry form and the rest of the site. */
+#review .card-intro {margin:0 0 32px;max-width:540px}
+#review .card-owner {display:flex;align-items:center;gap:14px}
+#review .card-owner img {border-radius:50%;object-fit:cover;object-position:50% 18%;flex:none;background:#dce8df}
+#review .card-owner h2 {font-size:clamp(23px,2.4vw,31px);margin:0;letter-spacing:-.03em}
+#review .card-owner span {display:block;font-size:14px;line-height:1.3;margin-top:3px;color:#e1efdf}
+#review .card-intro p {font-size:17px;line-height:1.45;margin:16px 0 5px;color:inherit}
+#review .card-links {display:flex;column-gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+#review .card-links a,#review .card-offer a {display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:800;text-decoration-thickness:1px}
+#review .card-links a:hover {color:white;text-decoration-thickness:2px}
+#review .card-offer {padding:22px 0 9px 22px;color:#103e30;background:#f9f6e8 url(/card/coast.svg) no-repeat right bottom;background-size:34% auto;border-radius:12px}
+#review .card-offer h3 {font-size:21px;margin:0 12px 0 0;color:inherit}
+#review .card-offer p {max-width:71%;font-size:16px;margin:6px 0 14px}
+#review .card-offer .launch-card {display:flex;gap:8px;justify-content:center;color:white;background:#164e36;border-radius:25px;width:153px;text-decoration:none;font-size:16px}
+#review .card-offer .launch-card:hover {background:#093326}
+#review .card-offer .skip-camera {color:#164e36}
+#review .card-offer a:focus-visible {outline:3px solid #143924;outline-offset:2px}
+@media (max-width:540px) {
+  .fgs-site #review {padding-top:10px}
+  #review .card-owner img {height:54px;width:54px}
+  #review .card-intro p {font-size:16px}
+  #review .card-offer {padding-left:16px;background-size:min(36%,126px) auto}
+  #review .card-offer p {max-width:79%}
+  #review .card-links {justify-content:space-between;column-gap:8px}
+  #review .card-links a {font-size:14px}
+}
+@media (max-width:370px) {
+  #review .card-offer p {max-width:95%}
+  #review .card-offer {background-size:28% auto}
+}
+@media print {#review .card-intro {display:none}}
+/* A scan should land directly at contact even on a long page. */
+html:has(#review:target),html:has(#review-form:target) {scroll-behavior:auto}
