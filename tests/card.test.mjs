@@ -4,9 +4,13 @@ import { readFileSync } from 'node:fs';
 
 const read = name => readFileSync(new URL('../site/' + name, import.meta.url), 'utf8');
 
-test('the optional card route is separate from the inquiry form', () => {
+test('the QR landing has direct contact options and both viewing paths without scripts', () => {
   const home = read('index.html');
-  const section = home.slice(home.indexOf('id="review"'), home.indexOf('<form class="review-form"'));
+  const section = read('connect/index.html');
+  assert.match(section, /<h1 [^>]*>Joe Fernandez<\/h1>/);
+  assert.match(section, /href="\/card\/joe\.vcf"/);
+  assert.match(section, /href="https:\/\/www\.fernandezgrowthsystems\.com\/#review-form"/);
+  assert.doesNotMatch(section, /<script|<iframe|<video|<form|coast\.mind/);
   assert.match(section, /href="\/card\/"/);
   assert.match(section, /href="\/card\/#examples"/);
   assert.match(section, /href="mailto:joe@fernandezgrowthsystems.com"/);
@@ -24,13 +28,16 @@ test('four equivalent examples are readable without the renderer or JS', () => {
     assert.deepEqual([...article.matchAll(/<dt>([^<]+)<\/dt>/g)].map(m=>m[1]),
       ['Find the problem','Build the fix','Check that it works']);
   }
-  assert.match(page, /href="\/#review">Contact Joe/);
+  assert.match(page, /href="\/connect\/">Contact Joe/);
   assert.doesNotMatch(page, /<iframe|lib\/|<video|<form/);
 });
 
-test('the home route stays camera-free and the card allows only same-origin workers', () => {
+test('home and connect stay camera-free and the card allows only same-origin workers', () => {
   const headers = read('_headers');
   assert.match(headers, /\n\/\r?\n  Permissions-Policy: camera=\(\)/);
+  const connect = headers.split('/connect/*')[1].split(/\r?\n\r?\n/)[0];
+  assert.match(connect, /camera=\(\), microphone=\(\), geolocation=\(\)/);
+  assert.match(connect, /default-src 'none'/);
   const card = headers.split('/card/*')[1].split(/\r?\n\r?\n/)[0];
   assert.match(card, /camera=\(self\), microphone=\(\), geolocation=\(\)/);
   assert.match(card, /worker-src 'self'; connect-src 'self';/);

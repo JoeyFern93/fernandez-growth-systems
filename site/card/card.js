@@ -1,4 +1,9 @@
 const $ = selector => document.querySelector(selector);
+// The paper proof and release card share the same QR-masked tracking model.
+const proof = new Image(1008, 576);
+proof.alt = '';
+proof.src = location.hostname.endsWith('.pages.dev') ? 'back-preview.png' : 'back.png';
+$('.print').append(proof);
 const page = document.body;
 const guide = $('#guide');
 const reader = $('#reader');
