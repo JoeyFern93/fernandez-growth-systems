@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f7f8f1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Joe’s business card | Fernandez Growth Systems</title>
+  <link rel="icon" href="/favicon.png">
+  <link rel="preload" as="font" href="/assets/brand/fonts/Nunito-Variable.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="card.css">
+  <script src="card.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a href="/#review" class="back" aria-label="Back to contact at Fernandez Growth Systems">
+        <img src="/assets/brand/logos/FGS-Logo-Green-Mobile-613.webp" alt="Fernandez Growth Systems" width="143" height="66">
+      </a>
+      <a class="button contact" href="/#review">Contact Joe
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
+      </a>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <div class="byline">Joe Fernandez <span>·</span> Owner</div>
+      <h1>What’s slowing you down?</h1>
+      <p>I use business and customer data to find what’s slowing your company down, then design and build the right fix.</p>
+    </div>
+    <section class="lens" aria-label="Optional WebAR">
+      <div id="invite" hidden>
+        <div class="picture">
+          <img src="./guide.png" width="560" height="320" alt="The side of the card with the fern and QR code">
+        </div>
+        <div class="instructions">
+          <h2>View in AR <span>WebAR</span></h2>
+          <p>Fit the entire QR side in the frame. Hold still in even light.</p>
+          <p class="privacy">Allow camera access to recognize the card. Video stays on your device.</p>
+          <div class="start-actions">
+            <button id="start" class="button">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>
+              Start camera
+            </button>
+            <a class="without" href="#examples">View without camera</a>
+          </div>
+        </div>
+      </div>
+      <div id="active" hidden>
+        <div class="window">
+          <div id="frame"></div>
+          <div class="guide" aria-hidden="true"></div>
+          <div class="live-label">WebAR</div>
+          <button class="close" aria-label="Close camera">✕ <span>Close</span></button>
+        </div>
+        <div class="camera-actions">
+          <p id="cue" role="status"></p>
+          <a class="without" href="#examples">View without camera</a>
+        </div>
+      </div>
+      <noscript><p>The examples below work without a camera. Enable JavaScript for WebAR.</p></noscript>
+    </section>
+    <section class="examples" id="examples" aria-labelledby="pick" tabindex="-1">
+      <div id="plain" hidden>
+        <p id="notice" role="status"></p>
+        <button class="link" id="offer">View in AR</button>
+      </div>
+      <h2 id="pick">What sounds familiar?</h2>
+      <div class="choices" role="group" aria-label="Choose a problem" hidden>
+        <button type="button" aria-controls="search" aria-pressed="true">Search</button>
+        <button type="button" aria-controls="site" aria-pressed="false">Website</button>
+        <button type="button" aria-controls="tools" aria-pressed="false">Tools</button>
+        <button type="button" aria-controls="ai" aria-pressed="false">AI</button>
+      </div>
+      <div id="stories" aria-live="polite" aria-atomic="true">
+        <article id="search">
+          <h3>“Customers can’t find us.”</h3>
+          <dl>
+            <dt>Find the problem</dt>
+            <dd>I’d check search terms, rankings and how your site is organized.</dd>
+            <dt>Build the fix</dt>
+            <dd>I could improve SEO on pages that answer customers’ questions.</dd>
+            <dt>Check that it works</dt>
+            <dd>We’d compare qualified visits and inquiries before and after.</dd>
+          </dl>
+        </article>
+        <article id="site">
+          <h3>“Our site makes it hard to take the next step.”</h3>
+          <dl>
+            <dt>Find the problem</dt>
+            <dd>I’d follow a mobile purchase or booking to see where people stop.</dd>
+            <dt>Build the fix</dt>
+            <dd>I could redesign and rebuild a confusing menu, page or checkout step.</dd>
+            <dt>Check that it works</dt>
+            <dd>We’d track drop-offs and completed orders or bookings.</dd>
+          </dl>
+        </article>
+        <article id="tools">
+          <h3>“Our tools don’t talk to each other.”</h3>
+          <dl>
+            <dt>Find the problem</dt>
+            <dd>I’d map staff handoffs and find where people retype the same details.</dd>
+            <dt>Build the fix</dt>
+            <dd>I could connect your CRM through an API or build custom software to automate a handoff.</dd>
+            <dt>Check that it works</dt>
+            <dd>We’d count repeat entries and handoff errors per order.</dd>
+          </dl>
+        </article>
+        <article id="ai">
+          <h3>“We want to use AI, but we don’t know where it helps.”</h3>
+          <dl>
+            <dt>Find the problem</dt>
+            <dd>I’d time one real task, like summarizing a support request.</dd>
+            <dt>Build the fix</dt>
+            <dd>I could test AI drafts on a small sample, with a person reviewing each one.</dd>
+            <dt>Check that it works</dt>
+            <dd>We’d compare accuracy, edits and time saved after review.</dd>
+          </dl>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

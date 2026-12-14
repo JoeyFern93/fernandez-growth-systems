@@ -1,0 +1,11 @@
+body { margin: 0; background: #122c22; overflow: hidden; }
+/* Crop to the tracker's 4:3 first, then cover the frame, also in portrait. */
+video, canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100vw, 133.33333vh);
+  height: max(75vw, 100vh);
+  object-fit: cover;
+}
