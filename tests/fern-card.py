@@ -54,6 +54,14 @@ def smoke(browser, profile, url):
     page.goto(url+'#review', wait_until='domcontentloaded')
     assert page.locator('#name').is_disabled()
     assert page.locator('.card-connect form').count() == 0
+    page.locator('.card-invite a[href$="#examples"]').click()
+    page.wait_for_url(url+'card/#examples', wait_until='load')
+    page.locator('#plain').wait_for(state='visible')
+    assert page.evaluate("""document.querySelector('h1').getBoundingClientRect().top >=
+                            document.querySelector('header').getBoundingClientRect().bottom""")
+    assert page.locator('iframe').count() == 0
+    page.locator('.contact').click()
+    page.wait_for_url(url+'#review', wait_until='domcontentloaded')
     page.locator('.card-invite .button').click()
     page.wait_for_url(url+'card/', wait_until='domcontentloaded')
     assert page.locator('iframe').count() == 0
