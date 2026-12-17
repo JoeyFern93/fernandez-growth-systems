@@ -176,11 +176,21 @@ export function profile(stage,panel,canvas,angleButton,sizeButton,onChange){
    const minY=top.offsetTop+top.offsetHeight+pad;
    function places(){
      const maxY=H-pad-h-replayRoom;
-     return [[W-w-pad,maxY],[pad,maxY],[W-w-pad,minY],[pad,minY],[(W-w)/2,maxY],[(W-w)/2,minY]]
+     const options=[[W-w-pad,maxY],[pad,maxY],[W-w-pad,minY],[pad,minY],[(W-w)/2,maxY],[(W-w)/2,minY]];
+     if(!big&&maxY>minY){
+        for(const y of [.5,.75,.25].map(q=>minY+(maxY-minY)*q))options.push([W-w-pad,y],[pad,y]);
+     }
+     return options
    }
    const boxes=zones.map(t=>[t.x,t.y,t.d*.57,t.d*.57]);
-   const lever=document.getElementById('bodyShape');
-   if(lever&&!lever.hidden)boxes.push([lever.offsetLeft+lever.offsetWidth/2,lever.offsetTop+lever.offsetHeight/2,lever.offsetWidth/2+6,lever.offsetHeight/2+6]);
+   for(const id of ['bodyShape','firstLesson']){
+      const el=document.getElementById(id);
+      if(!el||el.hidden||!el.offsetWidth)continue;
+      // The thumb slider has a translateY transform. Its offsetTop alone
+      // describes a different area from the one the player can touch.
+      const rect=el.getBoundingClientRect(),frame=stage.getBoundingClientRect();
+      boxes.push([rect.left-frame.left+rect.width/2,rect.top-frame.top+rect.height/2,rect.width/2+5,rect.height/2+5])
+   }
    for(const id of ['timer','note']){
       const node=document.getElementById(id);if(!node.textContent||!node.offsetWidth)continue;
       boxes.push([W/2,node.offsetTop+node.offsetHeight/2,node.offsetWidth/2+4,node.offsetHeight/2+4])
@@ -188,7 +198,7 @@ export function profile(stage,panel,canvas,angleButton,sizeButton,onChange){
    const penalty=([x,y])=>boxes.reduce((n,[a,b,r,q])=>n+Math.max(0,Math.min(x+w,a+r)-Math.max(x,a-r))*Math.max(0,Math.min(y+h,b+q)-Math.max(y,b-q)),0);
    let best=places().sort((a,b)=>penalty(a)-penalty(b))[0];
    // Reduce the inset only when a finger target, countdown or tip occupies its corner.
-   while(zones.length&&penalty(best)>0&&w>100){
+   while(!big&&boxes.length&&penalty(best)>0&&w>100){
       w=Math.max(98,w*.88);h=Math.min(h,w*.52+22);
       best=places().sort((a,b)=>penalty(a)-penalty(b))[0]
    }
