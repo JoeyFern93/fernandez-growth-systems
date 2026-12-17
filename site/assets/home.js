@@ -14,6 +14,7 @@
       const reviewSection = document.getElementById('review');
       const backToTop = document.getElementById('back-to-top');
       const mobileCta = document.getElementById('mobile-cta');
+      const demo = document.querySelector('[data-inquiry-demo]');
       const progressBar = document.getElementById('scroll-progress-bar');
       const year = document.getElementById('year');
       let scrollTicking = false;
@@ -82,7 +83,9 @@
           reviewLink.removeAttribute('aria-current');
         }
 
-        const showMobileCta = mobileLayout &&
+        const demoRect = demo && demo.getBoundingClientRect();
+        const demoVisible = demoRect && demoRect.bottom > 0 && demoRect.top < window.innerHeight;
+        const showMobileCta = mobileLayout && !demoVisible &&
           scrollTop > 620 &&
           reviewRect.top > window.innerHeight * 0.72;
         mobileCta.classList.toggle('is-visible', showMobileCta);

@@ -124,3 +124,18 @@ https://:version.:project.pages.dev/*
 
 /gymnastics/sw.js
   Cache-Control: no-cache
+
+/web-design
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/local-seo
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/google-ads
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/crm-integration
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/workflow-automation
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
