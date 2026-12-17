@@ -218,7 +218,7 @@ export function pose(s,seg,t,opt={}){
  const A=s.turn?entry*180:0,B=side?entry*90:A;
  let z=seg.z,y=1.58+(s.event===2?floorY:0),x=0,p=0,a=seg.rev?180*entry:0,head=7;
  let signal=0,flex=0,run=0,cycle=0,circle=-1,stick=0,salute=0,wrap=0,extend=0,grab=0;
- let lock=0,anchor=null,bar=false,hip=null,foldLeg=0,piked=false;
+ let legDrive=0,anchor=null,lock=0,bar=false,hip=null,foldLeg=0,piked=false;
  const ground=s.event===2?floorY:0;
  const table=(i)=>[side?0:(s.turn?-1:1)*.19*i,1.2534+(side?-.0100*entry*i:0),tablePlantZ-(side?.19*entry*i:0)];
  const railY=s.low?1.73:2.53,railZ=s.low?8.38:10;
@@ -337,6 +337,10 @@ export function pose(s,seg,t,opt={}){
      flex=k==='giant'?.05*g**4*(seg.launch?1-smooth(.53,.63,u):1):
        k==='hang'?.027*ease(u):k==='tap'||k==='return'?.035*g**4*(seg.launch?1-smooth(.64,1,u):1):0;
      p=180-th;head=-74;
+     if(['giant','tap','return'].includes(k)&&opt.shapeControl==='Manual'){
+       const fade=seg.launch?1-smooth(k==='giant'?.36:.32,.48,u):1;
+       legDrive=Math.max(-1,Math.min(1,Number(opt.shape)||0))*fade
+     }
      // Vary the sightline as the rail passes overhead. Keep both hands in view at cues.
      if(k==='giant'||k==='tap'||k==='return')look-=4*g**4*(seg.launch?1-smooth(.5,.63,u):1);
      a=k==='hang'?180*dir:k==='fly'?180*dir*smooth(.17,.76,u):0;
@@ -477,8 +481,8 @@ export function pose(s,seg,t,opt={}){
  // Reconstruct paired thigh, shin and toe positions in the rotating torso frame.
  // Use hip and knee flexion for tuck. In pike the leg stays long past the knee.
  const torso=mat(pitch(p),yaw(a)),limbs=[];
- if(foldLeg>0){
-    const hipAngle=(piked?116:128)*D*foldLeg,legAngle=hipAngle-(piked?1:128)*D*foldLeg;
+ if(foldLeg>0||opt.shapeControl==='Manual'&&['giant','tap','return'].includes(k)){
+    const hipAngle=(piked?116:128)*D*foldLeg+.285*legDrive,legAngle=hipAngle-(piked?1:128)*D*foldLeg;
     for(const i of [-1,1]){
        const hip=add(eye,rot(torso,[i*.091,-.655+.085*Math.min(1,foldLeg),-.058]));
        const knee=add(hip,rot(torso,[0,-.416*cos(hipAngle),.416*sin(hipAngle)]));
@@ -534,5 +538,5 @@ export function pose(s,seg,t,opt={}){
    return {p:palm,m,elbow,shoulder,target,closed:grab>.5||wrap>.5||run>.45&&circle<0}
  });
  return {eye,viewEye,cam,hands,limbs,signal,flex,angle:p,turn:a,lock,railY,railZ,
-   body:{torso,hip,foldLeg,piked,stick,extend,wrap,run,cycle,circle,salute,u,key:k,ground,grab}}
+   body:{torso,hip,manualShape:opt.shapeControl==="Manual",legDrive,foldLeg,piked,stick,extend,wrap,run,cycle,circle,salute,u,key:k,ground,grab}}
 }

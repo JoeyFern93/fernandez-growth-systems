@@ -97,7 +97,8 @@ for(const s of skills){
     assert(!g.accept('stick'));g.time=g.opens*g.seg.seconds;
     assert(g.accept('stick'));assert(!g.accept('stick'));
     let frames=0;while(g.index===idx&&frames++<100)g.tick(.01);
-    assert(g.seg.key==='land'&&frames<=26,s.name+' '+mode+' '+frames);
+    const rotating=s.twist||s.turns===2||path[idx].flips===2||s.tuck||s.event===2&&path[idx].key!=='bounce'||path[idx].key==='dismount';
+    assert(g.seg.key==='land'&&frames<=(rotating?46:26),s.name+' '+mode+' '+frames);
     landings++;
   }
   if(s.event===2&&s.turns){
@@ -227,3 +228,20 @@ for(const skill of bars)for(const stable of [false,true])for(const dir of [-1,1]
   }
 }
 console.log(projections+' rail target projections checked across grip, tap, shift, release and regrasp');
+let shapes=0;
+for(const s of bars)for(const seg of sequence(s)){
+ if(!['giant','tap','return'].includes(seg.key))continue;
+ const manual=shape=>pose(s,seg,.47,{shapeControl:'Manual',shape});
+ const up=manual(1),down=manual(-1),straight=manual(0),auto=pose(s,seg,.47,{});
+ for(const f of [down,straight,up]){
+   assert.deepEqual(f.eye,auto.eye);assert.deepEqual(f.cam,auto.cam);
+   assert.deepEqual(f.hands,auto.hands);assert.equal(f.limbs.length,2);
+   assert(f.limbs.every(l=>l.ankle.every(Number.isFinite)));
+ }
+ if(seg.action!=='release'){
+    const p=up.limbs[0].ankle,q=down.limbs[0].ankle;
+    assert(Math.hypot(...p.map((v,j)=>v-q[j]))>.16,s.name+'/'+seg.name);
+    shapes++;
+ }
+}
+console.log(shapes+' manual shape phases / 17 Bars lessons, grips and camera unchanged');

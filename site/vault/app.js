@@ -21,7 +21,13 @@ if(![0,2,3,5].includes(opts.landWindow))opts.landWindow=3;
 let saluteSide=1,initialSide=0,landingCue=false,holdStart=0,holdAt=null,landError=null,assistHold=false;
 const touchTime=()=>flightSeconds(opts.id);
 const timeLeft=()=>Math.max(0,(touchTime()-flightClock)/descentRate());
-const descentRate=()=>holdAt!==null&&holding()?Math.max(.88,opts.speed):opts.landWindow?Math.min(off()?opts.twistRate:opts.speed,.30*touchTime()/opts.landWindow):(off()?opts.twistRate:opts.speed);
+function descentRate(){
+ const normal=off()?opts.twistRate:opts.speed;
+ const slow=opts.landWindow?Math.min(normal,.30*touchTime()/opts.landWindow):normal;
+ if(holdAt===null||!holding())return slow;
+ const target=tuck()?.79:off()?.93:Math.max(.92,opts.speed);
+ return slow+(target-slow)*ease((age-holdStart)/.105)
+}
 const holding=()=>assistHold||fingers.size===(mouse?1:2);
 const strokeLimit=()=>Math.min(52,Math.max(19,Math.min(H*.11,W*.095)));
 const diagonal=()=>off()?(opts.dir<0?'↖':'↗'):'↑';
@@ -302,7 +308,8 @@ function tryHold(){
  if(!opts.landWindow||!holding()||holdAt!==null)return;
  const diff=phase==='flight'?-timeLeft():age;
  if(diff>.32)return;
- holdAt=diff;holdStart=age;timeTip=0;feedback='';$('tip').textContent=''
+ holdAt=diff;holdStart=age;timeTip=0;feedback='';$('tip').textContent='';
+ if(landingCue){$('phase').textContent='Arms set';$('hint').textContent='Keep holding through landing.'}
 }
 function assistPress(e){
  if(paused||!opts.assist||!opts.landWindow||!(phase==='stick'||phase==='flight'&&landingCue))return;
@@ -855,7 +862,7 @@ async function verifyOffline(){
    if(checkId===id)savedState(ok?'yes':'no')
  };
  const timer=setTimeout(()=>finish(false),12000);
- channel.port1.onmessage=e=>finish(e.data==='fgs-vault-root-20261214-26');
+ channel.port1.onmessage=e=>finish(e.data==='fgs-vault-root-20261217-27');
  try{worker.postMessage('check-vault',[channel.port2])}catch{finish(false)}
 }
 async function offline(){

@@ -76,6 +76,7 @@ export class Practice {
    if(type==='judge'&&Math.abs(side)!==1)return false;
    if(type==='judge')this.side=side;
    if(type==='catch')this.grabAt=this.u;
+   if(type==='stick')this.setAt=this.age;
    this.beforeAssist=this.assisted;this.assisted||=assist;
    this.boost=type==='stick'?.72:.32;
    if(type==='stick'||type==='circle'||type==='catch'||this.u<1){this.held=true;return true}
@@ -137,7 +138,11 @@ export class Practice {
    if(a==='stick'&&complex&&m!=='Continuous')rate*=.66;
    // A confirmed action gives immediate visual follow-through. Resume slow
    // recognition before the next cue and never accelerate through a twist.
-   if(this.held&&a==='stick')rate=Math.max(1.18,seg.seconds*(1-this.opens)/.25);
+   if(this.held&&a==='stick'){
+     const inverted=complex||this.skill.tuck||this.skill.event===2&&seg.key!=='bounce'||seg.key==='dismount';
+     const target=inverted?Math.max(.85,Math.min(1.05,seg.seconds*(1-this.opens)/.31)):Math.max(1.18,seg.seconds*(1-this.opens)/.21);
+     rate+=Math.max(0,target-rate)*ease((this.age-this.setAt)/.115)
+   }
    else if(seg.key==='land')rate=1.18;
    else if(this.held&&a==='circle')rate=Math.max(rate,seg.seconds/.60);
    else if((this.held||this.boost>0)&&rate>0&&!(a==='stick'&&complex)&&!['fly','dismount'].includes(seg.key))rate=Math.max(rate,.92);
@@ -150,14 +155,14 @@ export class Practice {
      if(this.held)this.finishGate();else this.advance()
    }
  }
- frame(hit=[]){
+ frame(hit=[],shape=0){
     let seg=this.seg,u=this.u;
     let show=this.watch||this.kind==='done',end=this.kind==='done';
     let side=this.side,turn=this.skill.turn&&this.skill.twist!==180?-1:1;
     let judge=seg.key==='finish'?side*turn*90:this.action==='judge'?side*turn*90*ease(this.commit/.55):0;
     if(this.watch&&this.action==='judge')judge=side*turn*90*ease((u-.45)/.55);
     let salute=(seg.key==='finish'||seg.key==='salute')?(end?1:show?ease((u-.62)/.38):ease(this.commit/.45)):0;
-    const v=pose(this.skill,seg,u,{...this.settings,judge,salute,hit,reach:this.action==='plant'&&!show?.035:0});
+    const v=pose(this.skill,seg,u,{...this.settings,shape,judge,salute,hit,reach:this.action==='plant'&&!show?.035:0});
     if(this.action==='catch'&&!this.watch&&!this.commit&&u>.72){
        const away=this.held?1-ease((u-this.grabAt)/Math.max(.001,1-this.grabAt)):1;
        for(const h of v.hands){

@@ -6,8 +6,8 @@ const $=id=>document.getElementById(id),stage=$('stage'),canvas=$('gym'),dialog=
 const vaultDemo=location.pathname.startsWith('/vault/demo/');
 const station=({vault:0,bars:1,floor:2})[location.pathname.split('/')[1]]??null;
 const first=station===null?0:skills.findIndex(s=>s.event===station);
-const defaults={mode:'Guided',input:'Gestures',window:5,entry:1,dir:1,grip:0,stable:false,quality:'Auto',framing:.8,tips:false,sound:false,holdMs:230,reach:1,catchSec:2.5,side:0};
-const individual=['entry','dir','grip','reach','holdMs','catchSec','side'];
+const defaults={mode:'Guided',input:'Gestures',window:5,entry:1,dir:1,grip:0,stable:false,quality:'Auto',framing:.8,tips:false,sound:false,holdMs:230,reach:1,catchSec:2.5,side:0,shapeControl:'Auto'};
+const individual=['entry','dir','grip','reach','holdMs','catchSec','side','shapeControl'];
 function read(key){try{return JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{return {}}}
 const original=read(station===null?'gym-pov-1':'solo-pov-'+station+'-1'),common=read('solo-pov-'+station+'-2');
 let prefs={...defaults,...original,...common};
@@ -101,8 +101,55 @@ function gripTick(dt){
  if(waitHold>=prefs.holdMs&&game.accept(game.action)){clean();confirmCue('Hold accepted')}
 }
 
+// A separate thumb control. Never feed it to a rail, release or catch recognizer.
+const swingPlans=['giant','pair','gienger','tap','tuckOut','layOut','connected','fullOut','doubleOut'];
+const lever=document.createElement('div');
+lever.id='bodyShape';lever.hidden=true;lever.tabIndex=0;
+lever.setAttribute('role','slider');lever.setAttribute('aria-label','Leg shape. Hold up for hollow or down for arch. Release to straighten.');
+lever.setAttribute('aria-orientation','vertical');lever.setAttribute('aria-valuemin','-100');lever.setAttribute('aria-valuemax','100');
+lever.innerHTML='<span>Hollow</span><i></i><b></b><span>Arch</span>';
+stage.append(lever);
+let shapeId=null,shapeKey='',wanted=0,shape=0;
+const shaping=()=>game.active&&skill.event===1&&prefs.shapeControl==='Manual'&&['giant','tap','return'].includes(game.seg.key)&&game.action!=='release';
+function letGo(){
+ const id=shapeId;shapeId=null;shapeKey='';wanted=0;
+ if(id!==null&&lever.hasPointerCapture(id))lever.releasePointerCapture(id)
+}
+function resetShape(){letGo();shape=0;delete lever.dataset.ready;lever.hidden=true;dirty=true}
+function bend(e){
+ const b=lever.getBoundingClientRect(),u=((b.top+b.bottom)/2-e.clientY)/(b.height*.28);
+ wanted=Math.sign(u)*clamp((Math.abs(u)-.09)/.91)
+}
+lever.addEventListener('pointerdown',e=>{
+ e.stopPropagation();e.preventDefault();
+ if(!shaping()||shapeId!==null||e.button!==0)return;
+ shapeId=e.pointerId;lever.setPointerCapture(shapeId);bend(e)
+});
+lever.addEventListener('pointermove',e=>{if(e.pointerId===shapeId){e.stopPropagation();bend(e)}});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])lever.addEventListener(type,e=>{
+ e.stopPropagation();if(e.pointerId===shapeId)letGo()
+});
+window.addEventListener('keydown',e=>{
+ if(!shaping()||!['ArrowUp','ArrowDown'].includes(e.key)||dialog.open||e.target.closest?.('select,input,textarea'))return;
+ e.preventDefault();if(shapeId===null){shapeKey=e.key;wanted=e.key==='ArrowUp'?1:-1}
+});
+window.addEventListener('keyup',e=>{if(e.key===shapeKey)letGo()});
+window.addEventListener('blur',resetShape);
+function drawLever(dt){
+ if(!shaping()){if(!lever.hidden||shape)resetShape();return}
+ lever.hidden=false;
+ if(Math.abs(wanted-shape)<.001&&shape===wanted&&lever.dataset.ready)return;
+ shape+=(wanted-shape)*(1-Math.exp(-dt*14));
+ if(Math.abs(wanted-shape)<.001)shape=wanted;
+ const v=Math.round(shape*100);
+ lever.style.setProperty('--lift',(-v*.244)+'%');
+ lever.setAttribute('aria-valuenow',v);lever.setAttribute('aria-valuetext',v>10?'Hollow':v<-10?'Arch':'Straight');
+ lever.dataset.pose=v>10?'up':v<-10?'down':'middle';lever.dataset.ready='1';dirty=true
+}
+
 function clean(){pending='';resetHold();touches.clear();hits=[false,false];zones=[];stamp='';dirty=true}
 function start(kind='ready',at=0){
+ resetShape();
  if(kind!=='play'&&tutorial)finishLesson();
  $('firstLesson').hidden=kind!=='play'||!tutorial;
  preferences(skill.event);
@@ -173,7 +220,7 @@ function confirmCue(label) {
  const node=$('accepted');node.textContent='✓ '+label;clearTimeout(feedbackTimer);
  feedbackTimer=setTimeout(()=>{node.textContent=''},680)
 }
-function pause(){if(!['play','watch'].includes(game.kind))return;game.paused=true;game.resetInput();clean();update(true)}
+function pause(){resetShape();if(!['play','watch'].includes(game.kind))return;game.paused=true;game.resetInput();clean();update(true)}
 function resume(){game.paused=false;lastFrame=performance.now();clean();update(true)}
 function assist(side=0){
  if(!game.available)return;
@@ -215,6 +262,8 @@ function settings(){
  if(skill.ro||skill.pass?.includes('round'))specific+=select('Round-off side','entry',lr);
  if(skill.twist||skill.plan==='gienger')specific+=select(skill.plan==='gienger'?'Gienger turn':'Twist direction','dir',lr);
  if(skill.plan==='gienger')specific+=select('Guided catch','catchSec',[[1.5,'1.5 seconds'],[2.5,'2.5 seconds'],[4,'4 seconds']]);
+ if(ev===1&&swingPlans.includes(skill.plan))specific+=select('Leg shape','shapeControl',[['Auto','Automatic'],['Manual','Thumb control']])+
+ '<p>With thumb control, hold high for hollow or low for arch. Let go for straight. Use the rest of the gym for the cues. Arrow keys ↑ and ↓ also work.</p>';
  if(ev===1||ev===2)specific+=select('Hold time','holdMs',[[140,'Brief · 0.14 s'],[230,'Normal · 0.23 s'],[400,'Long · 0.4 s']]);
  specific+=select('Gesture distance','reach',[[.7,'Small'],[1,'Standard'],[1.35,'Longer']]);
  openSheet('Practice settings','<h3>'+names[ev]+' · '+skill.name+'</h3>'+specific+
@@ -406,7 +455,7 @@ function prompt(){
  if(a==='judge')detail='Choose the left or right judge. The view turns only after your choice.';
  const tool=touch?'two fingers':'the mouse';
  if(a==='salute')detail='Swipe up with '+tool+' anywhere in the gym.';
- if(game.railBeat)detail='Tap anywhere in the gym when the swing cue appears.';
+ if(game.railBeat)detail=prefs.shapeControl==='Manual'?'Tap the gym beside the slider. Up for hollow, down for arch.':'Tap anywhere in the gym when the swing cue appears.';
  if(a==='catch')detail='Tap anywhere as both hands meet the high bar.';
  if(a==='stick')detail='Tap anywhere to reach forward and land.';
  if(a==='release')detail=releaseReady?'Let go now.':touch?'Hold one finger on each side, then lift both.':'Hold the mouse button, then let go.';
@@ -455,11 +504,13 @@ function ui(){
       if(a==='judge')buttons('Left judge',()=>assist(-1),'Right judge',()=>assist(1));
       else if(prefs.input==='Buttons')buttons(a==='run'?'Tap to run':cue,()=>assist());else buttons()
    }else{
-      cue=g.commit?(a==='judge'?'Turning to your judge':'Both arms raised'):g.held?(a==='stick'?'Arms set · Landing':a==='catch'?'Grip confirmed':'Got it'):seg.name;
+      cue=g.commit?(a==='judge'?'Turning to your judge':'Both arms raised'):g.held?(a==='stick'?'Arms set · Landing':a==='catch'?'Grip set · Closing on rail':'Got it'):seg.name;
       hint=g.held?'Follow the movement.':a?'Next · '+prompt()[0]:'Watch the movement.';
-      if(g.held&&g.railBeat)cue=a==='lift'?'Tap marked':a==='press'?'Gripping the rail':'Return marked';
+      if(g.held&&g.railBeat)cue=a==='lift'?'Follow the rise':a==='press'?'Gripping the rail':'Return marked';
       if(g.held&&a==='shift')cue='Grip shifted';
-      if(g.held&&a==='release')cue='Released';
+      if(g.held&&a==='block')cue='Block registered';
+      if(g.held&&a==='release')cue='Ready to release';
+      if(g.held&&a==='catch')hint='Keep watching until both hands meet the rail.';
       if(a==='catch'&&!g.held){cue='Look for the high bar';hint='Wait for the two catch rings.'}
       if(seg.key==='salute'&&!g.commit)hint='Wait for the judge to raise an arm.';
       buttons()
@@ -468,7 +519,7 @@ function ui(){
  $('tag').textContent=tag;$('cue').textContent=cue;$('hint').textContent=hint
 }
 function setPads(){
- const g=game,a=g.action,visible=g.available&&(prefs.input==='Gestures'||a==='judge'||a==='catch');
+ const g=game,a=g.action,closing=a==='catch'&&g.held,visible=closing||g.available&&(prefs.input==='Gestures'||a==='judge'||a==='catch');
  const w=stage.clientWidth,h=stage.clientHeight;
  if(!visible){if(zones.length||$('targets').children.length)$('targets').replaceChildren();zones=[];return}
  const followsRail=skill.event===1&&['giant','tap'].includes(g.seg.key)&&['press','lift','returnGrip','shift','release'].includes(a);
@@ -481,6 +532,7 @@ function setPads(){
      [x,y]=points[i];d=Math.min(d,Math.max(46,Math.abs(points[1][0]-points[0][0])*.75));
      x=Math.max(d/2+5,Math.min(w-d/2-5,x));y=Math.max(d/2+3,Math.min(h-d/2-6,y))
    }else if(a==='circle'){y=h*(h<350&&w<420?.55:.62);d=Math.min(h*.40,w*.35,154)}
+   if(closing)d*=.71;
    if(a==='stick')d*=.63+.37*(Number.isFinite(radius)?radius:1-(g.u-.64)*2.1);
    if(a==='judge')y=h*.61;
    if(a==='wrap'&&g.origin){x=g.origin[i][0]*w;y=g.origin[i][1]*h;d=Math.min(d,Math.max(46,Math.abs(g.origin[0][0]-g.origin[1][0])*w*.78))}
@@ -490,16 +542,16 @@ function setPads(){
  zones.forEach((pt,i)=>{
     const node=$('targets').children[i],sign=pt.sign;
     const arrow=g.railBeat?'':({load:'↓',settle:'↓',shift:'↑',punch:'↑',returnGrip:'↓',circle:i?'↻':'↺',block:'↑',press:'↓',pull:'↓',cast:'↑',lift:'↑',wrap:prefs.dir===1?'→':'←',close:i?'←':'→',run:i?'R':'L',judge:i?'→':'←'})[a];
-    const text=g.railBeat?(a==='press'?'Grip':a==='lift'?'Tap':'Turn'):a==='release'?(releaseReady?'Lift':'Touch'):a==='line'||a==='hold'?'Hold':a==='judge'?'Judge':a==='run'?'Tap':a==='circle'?'Circle':a==='stick'?'Set':a==='plant'?'':a==='catch'?'Catch':a==='salute'?'Raise':'';
+    const text=g.railBeat?(a==='press'?'Grip':a==='lift'?'Tap':'Turn'):a==='release'?(releaseReady?'Lift':'Touch'):a==='line'||a==='hold'?'Hold':a==='judge'?'Judge':a==='run'?'Tap':a==='circle'?'Circle':a==='stick'?'Set':a==='plant'?'':a==='catch'?(closing?'Set':'Catch'):a==='salute'?'Raise':'';
     const title=arrow?'<strong>'+arrow+'</strong>':glyph;
     const html=title+(text?'<span>'+text+'</span>':'');
     if(node.innerHTML!==html)node.innerHTML=html;
-    node.className='pad '+a+(i?' r':'')+(hits[i]||a==='run'&&beat===i?' on':'');
+    node.className='pad '+a+(i?' r':'')+(closing||hits[i]||a==='run'&&beat===i?' on':'');
     node.style.cssText='left:'+pt.x+'px;top:'+pt.y+'px;--d:'+pt.d+'px';
     if(a==='line'||a==='hold')node.style.setProperty('--held',Math.min(1,waitHold/prefs.holdMs)*360+'deg');
     if(a==='catch'||g.manual){
        node.style.setProperty('--held',(a==='catch'?radius:g.drive)*360+'deg');
-       if(a==='catch')node.classList.toggle('urgent',radius<.34)
+       if(a==='catch')node.classList.toggle('urgent',!closing&&radius<.34)
     }
     if(a==='plant'&&points[i]){
        const yaw=points[i][3];
@@ -533,7 +585,7 @@ function update(force=false){
    if(g.available&&oldGate!==g.index){oldGate=g.index;tone()}
  }
  if(!dirty&&!force&&performance.now()>=messageUntil&&!pending)return;
- const v=g.frame(hits);points=engine(v,skill,stage.clientWidth,stage.clientHeight,prefs.framing,prefs.quality);
+ const v=g.frame(hits,shape);points=engine(v,skill,stage.clientWidth,stage.clientHeight,prefs.framing,prefs.quality);
  setPads();paintTrace();dirty=false;
  const a=g.action;
  $('timer').textContent=g.available&&a==='catch'?(Number.isFinite(g.remaining)?'Catch now  '+g.remaining.toFixed(1)+' s':'Catch now'):g.available&&g.manual?(a==='cast'?Math.round(v.angle)+'° / '+g.seg.to+'°':a==='load'?'Shift forward':Math.round(v.angle)+'° · Return to support'):g.available&&a==='circle'?(g.u<1?'Circle now  '+((1-g.u)*(prefs.mode==='Continuous'?1.55:2.8)).toFixed(1)+' s':'Circle to continue'):
@@ -562,14 +614,14 @@ function tick(now){
    placeHeld();
    dirty||=t!==game.time||game.available&&(Number.isFinite(game.window)||game.action==='circle')||!!game.commit;
  }
- update();requestAnimationFrame(tick)
+ drawLever(dt);update();requestAnimationFrame(tick)
 }
 
 function local(e){
  const r=stage.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]
 }
 function down(e){
- if(e.target.closest('button,input,select,a,dialog,#transport,[role="button"]')||!game.active||touches.has(e.pointerId))return;
+ if(e.target.closest('#bodyShape,button,input,select,a,dialog,#transport,[role="button"]')||!game.active||touches.has(e.pointerId))return;
  const mouse=e.pointerType==='mouse',a=game.action;
  if(mouse&&e.button!==0&&!(e.button===2&&a==='run'))return;
  e.preventDefault();pointer=mouse?'mouse':'touch';dirty=true;
@@ -682,7 +734,10 @@ function up(e){
       if(game.beat(q.idx?1:-1)){beat=q.idx;confirmCue(q.idx?'Right':'Left')}else tell('Alternate sides',650)
    }else if(a==='judge'){
       if(game.accept(a,false,q.idx?1:-1)){clean();confirmCue(q.idx?'Right judge':'Left judge')}
-   }else if(game.accept(a)){clean();confirmCue(a==='catch'?'Bar caught':a==='stick'?'Landing set':'Swing marked')}
+   }else{
+      const swing=a==='lift'&&game.railBeat?(Math.abs(game.frame().angle)<=12?'Near bottom':'Before bottom'):a==='press'?'On the rail':'Swing marked';
+      if(game.accept(a)){clean();confirmCue(a==='catch'?'Grip set':a==='stick'?'Landing set':swing)}
+   }
    dirty=true;return
  }
  touches.delete(e.pointerId);hits[q.idx]=false;waitHold=0;dirty=true;
@@ -755,7 +810,7 @@ async function prepareOffline(){
    const channel=new MessageChannel();
    const answer=await new Promise(resolve=>{
      const timer=setTimeout(()=>{channel.port1.close();resolve(false)},4200);
-     channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data==='20261214-2')};
+     channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data==='20261217-1')};
      worker.postMessage('practice-ready',[channel.port2]);
    });
    offline=!!answer;update(true);

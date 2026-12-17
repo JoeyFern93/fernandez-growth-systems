@@ -37,7 +37,7 @@ export function joints(v,s){
    }else{
       const stride=running?b.run:0,phase=d*sin(b.cycle),recover=d*cos(b.cycle);
       const split=(k==='front'||k==='round')?sin(PI*u)**2*(1-smooth(.42,.8,u)):0;
-      const tap=back&&['giant','tap','return'].includes(k)?-.20*sin(2*v.angle*rad)*(1-smooth(10,90,Math.abs(v.angle))):0;
+      const tap=back&&!b.manualShape&&['giant','tap','return'].includes(k)?-.20*sin(2*v.angle*rad)*(1-smooth(10,90,Math.abs(v.angle))):0;
       const thigh=(18+phase*52)*rad*stride+d*.5*split+tap;
       const shin=thigh-(18+78*smooth(-.75,.65,recover))*rad*stride;
       knee=add(add(hip,y,-.419*cos(thigh)),z,.419*sin(thigh));
@@ -169,7 +169,8 @@ export function profile(stage,panel,canvas,angleButton,sizeButton,onChange){
    const replayRoom=g.watch?(document.getElementById('transport').offsetHeight+2*pad):0;
    const room=Math.max(0,H-top.offsetTop-top.offsetHeight-2*pad-replayRoom);
    const big=large&&(!g.active||g.paused),short=H<290;
-   let w=Math.min(big?W*.76:Math.min(320,Math.max(121,W*(W<600&&!short?.36:.25))),Math.max(97,(room-(short?24:30))*(big?1.65:2.0)));
+   const shapeOn=g.active&&g.settings.shapeControl==='Manual'&&['giant','tap','return'].includes(v.body.key);
+   let w=Math.min(big?W*.76:Math.min(320,Math.max(121,W*(shapeOn&&!short?(W<600?.45:.32):W<600&&!short?.36:.25))),Math.max(97,(room-(short?24:30))*(big?1.65:2.0)));
    if(!big&&W>H*1.35&&zones.length)w=Math.min(w,Math.max(100,W*.155));
    let h=Math.min(room,Math.round(w*(big?.61:.58))+(short?24:30));
    const minY=top.offsetTop+top.offsetHeight+pad;
@@ -178,6 +179,8 @@ export function profile(stage,panel,canvas,angleButton,sizeButton,onChange){
      return [[W-w-pad,maxY],[pad,maxY],[W-w-pad,minY],[pad,minY],[(W-w)/2,maxY],[(W-w)/2,minY]]
    }
    const boxes=zones.map(t=>[t.x,t.y,t.d*.57,t.d*.57]);
+   const lever=document.getElementById('bodyShape');
+   if(lever&&!lever.hidden)boxes.push([lever.offsetLeft+lever.offsetWidth/2,lever.offsetTop+lever.offsetHeight/2,lever.offsetWidth/2+6,lever.offsetHeight/2+6]);
    for(const id of ['timer','note']){
       const node=document.getElementById(id);if(!node.textContent||!node.offsetWidth)continue;
       boxes.push([W/2,node.offsetTop+node.offsetHeight/2,node.offsetWidth/2+4,node.offsetHeight/2+4])
@@ -195,6 +198,11 @@ export function profile(stage,panel,canvas,angleButton,sizeButton,onChange){
    const dpr=Math.min(2,Math.max(devicePixelRatio||1,1.5)),pw=Math.round(cw*dpr),ph=Math.round(ch*dpr);
    if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
    c.setTransform(pw/cw,0,0,ph/ch,0,0);
-   draw(c,v,g.skill,index,cw,ch)
+   draw(c,v,g.skill,index,cw,ch);
+   if(shapeOn&&cw>=120&&ch>=60){
+      const n=v.body.legDrive, name=n>.10?'Hollow':n<-.10?'Arch':'Straight';
+      c.fillStyle='#051420df';c.fillRect(1,ch-19,55,19);
+      c.fillStyle=Math.abs(n)>.10?'#8df5dc':'#eef8ff';c.font='600 11px system-ui';c.fillText(name,5,ch-5)
+   }
  }
 }

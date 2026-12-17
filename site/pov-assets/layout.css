@@ -60,3 +60,16 @@ button{touch-action:manipulation}button svg,button svg *{pointer-events:none}
 #content .cue-focus h3{margin-top:4px;color:white;font-size:1.1rem}
 #content .cue-focus p{font-size:.94rem;line-height:1.4;margin:6px 0 10px}
 #content .cue-focus button{min-height:44px;margin:3px 0}
+#bodyShape{position:absolute;touch-action:none;user-select:none;-webkit-user-select:none;z-index:6;top:52%;transform:translateY(-50%);left:7px;width:62px;height:clamp(110px,33%,200px);border-radius:22px;border:1px solid #7ba2b3;background:#081e30eb;box-shadow:0 4px 14px #04162946;cursor:ns-resize;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 0;box-sizing:border-box;font:600 12px/1.1 system-ui;color:white}
+#bodyShape[hidden]{display:none}#bodyShape span,#bodyShape i,#bodyShape b{pointer-events:none}
+#bodyShape i{position:absolute;top:22%;height:56%;width:3px;border-radius:4px;background:#6a8493}
+#bodyShape b{position:absolute;top:calc(50% + var(--lift,0%));transform:translateY(-50%);width:28px;height:18px;border-radius:12px;background:#e1eff5;box-shadow:0 2px 5px #0005}
+#bodyShape[data-pose=up] b,#bodyShape[data-pose=down] b{background:#81f6d9}
+#bodyShape[data-pose=up] span:first-child,#bodyShape[data-pose=down] span:last-child{color:#81f6d9}
+#bodyShape:focus-visible{outline:3px solid #ffcd78}
+@media(max-height:430px){#bodyShape{height:min(124px,76%);width:56px;top:55%}}
+/* Leave space for the near grip on phones and the tutorial tab in landscape. */
+@media(orientation:portrait){#bodyShape{top:70%;height:clamp(104px,27%,190px);width:clamp(54px,15vw,68px)}}
+@media(orientation:landscape) and (max-height:440px){#bodyShape{top:62%;height:clamp(86px,57%,114px);padding:5px 0}#bodyShape b{height:14px}}
+/* Allow a second finger to mark swing cues outside the thumb track. */
+#bodyShape{isolation:isolate}
