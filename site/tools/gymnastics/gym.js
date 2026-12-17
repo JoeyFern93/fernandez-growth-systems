@@ -122,7 +122,7 @@ export async function makeGym(canvas){
  shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 color;void main(){gl_FragColor=vec4(color,1.);}');
  gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error('Graphics initialization failed');
  gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.clearColor(.73,.84,.88,1);
- let url=await fetch('./gym.bin');if(!url.ok)throw Error('Could not load the gym. Reopen online once.');
+ let url=await fetch('./gym.bin');if(!url.ok)throw Error('Could not load the scene. Reopen online once.');
  const rail=[],collar=[];rod(rail,2.44,.022,0xeec291);
  for(let s of [-1,1])box(collar,[s*.51,.103,16.35],[.22,.2,1.25],0xf19636);
  box(collar,[0,.104,17.01],[1.25,.2,.17],0xf19636);

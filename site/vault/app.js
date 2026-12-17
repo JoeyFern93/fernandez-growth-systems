@@ -1,5 +1,5 @@
 import '/pov-assets/press.js';
-import {scoreBook,report,preview,tip,review} from './score.js?build=22';
+import {scoreBook,report,preview,tip,review} from './score.js?build=23';
 import {wrapGuide,wrapCheck,drawWrap} from './wrap.js?build=16';
 import {mark,leadMark,flightAt,flightSeconds,boardSeconds,runIn,joinBoard} from './motion.js?build=22';
 import {makeGym,contact,handIcon,map,clamp,ease,mix} from './gym.js?build=22';
@@ -49,7 +49,7 @@ const mouseHelp={
  finish:'Drag up once with the left mouse button to raise both arms.'
 };
 function runHint(){
- return opts.buttons?'Alternate left and right mouse buttons anywhere in the gym.':'Left-click alternate sides of the gym to run.';
+ return opts.buttons?'Alternate left and right mouse buttons anywhere in the practice area.':'Left-click alternate sides of the gym to run.';
 }
 function pointerMode(e){
  if(!e.pointerType||paused||fingers.size)return;
@@ -117,10 +117,10 @@ function labels(){
  if(phase==='round')$('hint').textContent=mouse?'Click each print on the hand mat.':'Tap both mat prints, together or one at a time.';
  if(phase==='board'&&roundStart())$('hint').textContent='Backward board contact. Watch for the table.';
  if(phase==='board'&&[4,5].includes(opts.id))$('hint').textContent='Forward board contact. Turn toward the table.';
- if(phase==='flight'&&tuck())$('hint').textContent='Backward tuck. Spot the mat as the gymnast opens.';
+ if(phase==='flight'&&tuck())$('hint').textContent='Backward tuck. Spot the mat as the athlete opens.';
  if(phase==='flight'&&off())$('hint').textContent='Follow the turn. Get ready to reach forward as the mat comes into view.';
- if(phase==='round')$('hint').textContent='Tap each side of the gym to place both hands on the mat.';
- if(phase==='contact')$('hint').textContent=mouse?'Click one side, then hold the other side to plant both hands.':'Hold one finger on each side of the gym to place both hands.';
+ if(phase==='round')$('hint').textContent='Tap each side of the practice area to place both hands on the mat.';
+ if(phase==='contact')$('hint').textContent=mouse?'Click one side, then hold the other side to plant both hands.':'Hold one finger on each side of the practice area to place both hands.';
  if(phase==='block')$('hint').textContent='From contact, slide up to push off.';
  if(phase==='wrap')$('hint').textContent=mouse?'Now drag '+wrapSide()+' to wrap.':'Now slide '+wrapSide()+(opts.tight?' and slightly inward':' together')+' to wrap.';
  $('vJudges').hidden=phase!=='turn'||!opts.assist;
@@ -157,7 +157,7 @@ const directions=[[1,'Right'],[-1,'Left']];
 function choose(p,selection=opts){
  if(selection.id>=4){
    const ro=selection.id>=6,salto=selection.id===5||selection.id===7;
-   show('<small>Coach preview</small><h2>'+vaults[selection.id]+'</h2><p>'+(ro?'Trace the circle, tap both prints on the hand mat, then come onto the board backward. Watch the back handspring to the table.':'Approach the board facing forward. The gymnast turns a quarter turn to the table.')+'</p>'+select('turn',ro?'Round-off direction':'Turn onto table',directions,selection.turn)+'<p class="note">'+(salto?'Advanced preview · Backward salto in tuck.':'Entry and repulsion drill · No salto.')+' Hand placement and timing are for coach review.</p><div class="foot">'+btn('back','Back')+btn('startEntry','Start',true)+'</div>');
+   show('<small>Coach preview</small><h2>'+vaults[selection.id]+'</h2><p>'+(ro?'Trace the circle, tap both prints on the hand mat, then come onto the board backward. Watch the back handspring to the table.':'Approach the board facing forward. The athlete turns a quarter turn to the table.')+'</p>'+select('turn',ro?'Round-off direction':'Turn onto table',directions,selection.turn)+'<p class="note">'+(salto?'Advanced preview · Backward salto in tuck.':'Entry and repulsion drill · No salto.')+' Hand placement and timing are for coach review.</p><div class="foot">'+btn('back','Back')+btn('startEntry','Start',true)+'</div>');
    $('back').onclick=()=>settings(selection.id,{...selection,part:p});
    $('startEntry').onclick=()=>{Object.assign(opts,selection,{turn:+$('set-turn').value,grip:ro?0:1});store();displayJudge();begin(p,false)};
    return
@@ -380,7 +380,7 @@ function register(e){
  if(phase==='round'){
    if(!drawn)paint();
    accepted[i]=true;
-   if(accepted.every(Boolean))pass();else say('Other hand · Tap the other side of the gym');
+   if(accepted.every(Boolean))pass();else say('Other hand · Tap the other side of the practice area');
    return
  }
  if(phase==='turn'){if(!desk){timeTip=0;feedback='';$('tip').textContent='';const side=i?1:-1;desk=(landing()===180?-1:1)*side;aim=angle+side*90;labels()}return}
@@ -800,7 +800,7 @@ function revealGym(failed=false){
 }
 opening.addEventListener('click',e=>{if(available&&!e.target.closest('a'))dismiss()});
 
-function error(e){revealGym(true);$('phase').textContent='Unable to open the gym';$('hint').textContent=e.message;action.hidden=false;action.disabled=false;action.textContent='Retry';action.onclick=()=>location.reload()}
+function error(e){revealGym(true);$('phase').textContent='Unable to open the scene';$('hint').textContent=e.message;action.hidden=false;action.disabled=false;action.textContent='Retry';action.onclick=()=>location.reload()}
 $('gym').addEventListener('webglcontextlost',e=>{e.preventDefault();stop();gym=null});
 $('gym').addEventListener('webglcontextrestored',()=>makeGym($('gym')).then(g=>{gym=g;drawn=false}).catch(error));
 
@@ -839,7 +839,7 @@ async function verifyOffline(){
    if(checkId===id)savedState(ok?'yes':'no')
  };
  const timer=setTimeout(()=>finish(false),12000);
- channel.port1.onmessage=e=>finish(e.data==='fgs-vault-root-20261211-22');
+ channel.port1.onmessage=e=>finish(e.data==='fgs-vault-root-20261217-23');
  try{worker.postMessage('check-vault',[channel.port2])}catch{finish(false)}
 }
 async function offline(){

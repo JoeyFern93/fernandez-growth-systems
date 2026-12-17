@@ -139,3 +139,11 @@ https://:version.:project.pages.dev/*
 
 /workflow-automation
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/practice/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+
+/practice/sw.js
+  Cache-Control: no-cache

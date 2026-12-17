@@ -9,3 +9,6 @@ Apply these editorial rules to the public website, its metadata and any public F
 - Lead with the service, its customer benefit and a clear way to request a quote. Answer questions directly. Explain scope, cost factors and what the customer receives. Do not use customer-facing pages for internal instructions, homework, calculators or simulations.
 - Use the current approved founder portrait in site/assets/joe-fernandez.png. Keep the business logo and portrait distinct.
 - Check every affected public page, link, form state, metadata field and mobile layout before publishing. Never send real inquiries as part of testing.
+- Include business technology consulting for needs that don’t fit a listed service. Let buyers describe an idea or problem in their own words. Keep the quote form’s “Other technology needs” choice available.
+- When describing how customers find a business, include search, maps, social media and paid advertising where relevant. Describe how customer journey data can improve the website and marketing, how third-party software connects and what automating work saves. Don’t imply that FGS manages routine social posting or offers offline advertising.
+- Run `node --test tests/public-copy.test.mjs` as an additional check on the public pages and Site Review previews. Read the copy in context as well.

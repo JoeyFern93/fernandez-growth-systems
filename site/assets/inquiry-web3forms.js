@@ -148,7 +148,7 @@
     function updateContext() {
       if (!service || !context) return;
       context.hidden = service.value === 'Not sure yet';
-      context.textContent = context.hidden ? '' : 'Interested in: ' + service.value;
+      context.textContent = context.hidden ? '' : 'Your selection is ' + service.options[service.selectedIndex].text + '.';
     }
     if (service) {
       var labels = { review: 'Growth Systems Review', sprint: 'Build & Fix Sprint', support: 'Ongoing Growth Support' };

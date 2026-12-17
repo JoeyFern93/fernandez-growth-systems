@@ -6,8 +6,8 @@ async function openGym() {
   try {
     await import('./app.js');
   } catch {
-    document.querySelector('#cue').textContent = 'The gym could not load';
-    document.querySelector('#hint').textContent = 'Reconnect once to finish saving the gym, then retry.';
+    document.querySelector('#cue').textContent = 'The scene could not load';
+    document.querySelector('#hint').textContent = 'Reconnect once to finish saving the practice area, then retry.';
     start.disabled = false;
     start.textContent = 'Retry';
     start.onclick = () => location.reload();

@@ -41,7 +41,7 @@ const prompts={
  stick:['Arms forward for balance','Set both arms any time the rings appear.','You can prepare before your feet meet the mat.'],
  judge:['Find a judge','Choose either side to turn.','Turn the view with a control. Keep your feet still.'],
  press:['Begin the downswing','Slide both hands down.','The high bar stays in both hands throughout a giant.'],
- lift:['Lift through the swing','Slide up.','Respond to the phase while the gymnast performs the motion.'],
+ lift:['Lift through the swing','Slide up.','Respond to the phase while the athlete performs the motion.'],
  line:['Hold the line','Hold both marks still.','Keep the same grip width as the avatar lengthens.'],
  hold:['Maintain the shape','Hold the two marks.','The second rotation continues in the same flight.'],
  load:['Shift over the rail','Sweep down from the grips.','Watch the shoulders travel forward while the hands stay fixed.'],
@@ -134,7 +134,7 @@ function finishLesson() {
 function launch(kind, teach=false) {
  if(kind==='play' && game.kind==='play' && !game.paused)return;
  try {
-   if(!engine)throw Error('Gym still loading. Wait a moment and retry.');
+   if(!engine)throw Error('Scene still loading. Wait a moment and retry.');
    if(tutorial)finishLesson();
    tutorial=kind==='play'&&(teach||!seenLesson());
    if(tutorial){tutorialBefore={mode:prefs.mode,tips:prefs.tips};prefs.mode='Guided';prefs.tips=true}
@@ -209,7 +209,7 @@ function select(label,k,opts){
 }
 function settings(){
  const onoff=[[false,'Off'],[true,'On']],lr=[[-1,left],[1,right]],ev=skill.event;
- let specific=select('Gymnast view','side',[[0,'Left side'],[1,'Right side'],[2,'Rear ¾'],[3,'Front ¾'],[4,'Off']]);
+ let specific=select('Athlete view','side',[[0,'Left side'],[1,'Right side'],[2,'Rear ¾'],[3,'Front ¾'],[4,'Off']]);
  if(ev===0&&skill.turn&&!skill.ro)specific+=select('Entry turn','entry',lr);
  if(ev===0&&skill.i>=1&&skill.i<=3)specific+=select('Half-on hands','grip',[[0,'Toward runway'],[1,'Sideways 90°'],[2,'One sideways']]);
  if(skill.ro||skill.pass?.includes('round'))specific+=select('Round-off side','entry',lr);
@@ -225,7 +225,7 @@ function settings(){
  select('View width','framing',[[.6,'0.6× · Widest'],[.8,'0.8× · Wide'],[1,'1× · Original']])+
  select('Timed window','window',[3,5,7,10].map(n=>[n,n+' seconds']))+
  select('Learning tips','tips',onoff)+select('Audio cues','sound',onoff)+
- '<p>Body rotation follows the gymnast through inversions. Choose Steadier view to reduce rotation. Stay still and stop if uncomfortable.</p><button class="primary full" id="save">Apply and return to start</button>');
+ '<p>Body rotation follows the athlete through inversions. Choose Steadier view to reduce rotation. Stay still and stop if uncomfortable.</p><button class="primary full" id="save">Apply and return to start</button>');
  $('save').onclick=()=>{
     for(let k in defaults){
       let control=$('set-'+k);if(!control)continue;
@@ -263,7 +263,7 @@ function help(){
    'Follow the hands on the rail. Try the cue as the swing reaches its mark. For a release, hold then lift. For a catch, tap when the rail comes back within reach.',
    'Follow each contact through the pass. Alternate sides on a running entry. On the landing cue, tap to reach forward as the mat approaches.'
  ][skill.event];
- openSheet('Try '+names[skill.event],'<h3>'+skill.name+'</h3><p>'+eventTip+'</p><p>Practice anywhere inside the gym. A check confirms each action. Use buttons or Space for single-input practice.</p><button class="primary full" id="coach">Try an untimed guided rep</button><button class="soft full" id="learn">Watch the POV demo</button>');
+ openSheet('Try '+names[skill.event],'<h3>'+skill.name+'</h3><p>'+eventTip+'</p><p>Practice anywhere in the practice area. A check confirms each action. Use buttons or Space for single-input practice.</p><button class="primary full" id="coach">Try an untimed guided rep</button><button class="soft full" id="learn">Watch the POV demo</button>');
  $('learn').onclick=()=>launch('watch');
  $('coach').onclick=()=>{start();launch('play',true)}
 }
@@ -350,14 +350,14 @@ function prompt(){
  if(a==='catch'&&!touch)detail='Click either ring on the rail before it closes.';
  if(a==='judge')detail='Choose the left or right judge. The view turns only after your choice.';
  const tool=touch?'two fingers':'the mouse';
- if(a==='salute')detail='Swipe up with '+tool+' anywhere in the gym.';
- if(game.railBeat)detail='Tap anywhere in the gym when the swing cue appears.';
+ if(a==='salute')detail='Swipe up with '+tool+' anywhere in the practice area.';
+ if(game.railBeat)detail='Tap anywhere in the practice area when the swing cue appears.';
  if(a==='catch')detail='Tap anywhere as both hands meet the high bar.';
  if(a==='stick')detail='Tap anywhere to reach forward and land.';
  if(a==='release')detail='Hold '+tool+' anywhere, then let go at the release cue.';
- if(a==='plant')detail='Hold '+tool+' anywhere in the gym to place both virtual hands.';
+ if(a==='plant')detail='Hold '+tool+' anywhere in the practice area to place both virtual hands.';
  if(a==='block')detail='Keep contact and swipe up to block.';
- if(a==='line'||a==='hold')detail='Hold '+tool+' still anywhere in the gym.';
+ if(a==='line'||a==='hold')detail='Hold '+tool+' still anywhere in the practice area.';
  if(game.manual||['pull','press','returnGrip','shift','cast'].includes(a)&&!game.railBeat)detail=detail.replace(/both grip marks|the grips|both marks|either grip mark|a grip|the grip marks/gi,'the scene');
  if(prefs.input==='Buttons'&&a!=='judge')detail=game.manual?'Buttons move the cast for you. Choose Gestures to guide it.':a==='catch'?'Press Catch the high bar before the rings close.':'Press the action button or Space.';
  return [label,detail]
@@ -376,7 +376,7 @@ function ui(){
    buttons('Start rep',()=>{tone();launch('play')},'▶ Watch demo',()=>launch('watch'))
  }else if(g.watch){
    tag=names[skill.event]+'  /  First-person demo';cue=seg.name;
-   hint=g.paused?'Drag the timeline or step through one frame at a time.':'Follow the movement from the gymnast’s eyes.';
+   hint=g.paused?'Drag the timeline or step through one frame at a time.':'Follow the movement from the athlete’s eyes.';
    buttons(vaultDemo?'Back to Vault':'Practice',()=>vaultDemo?location.assign('../#'+skills.indexOf(skill)):start('play'),'Choose skill',()=>picker());$('toggle').textContent=g.paused?'Play':'Pause';$('rate').textContent=g.rate+'×'
  }else if(g.paused){
    cue='Practice paused';hint='Resume or retry this checkpoint. Use the skill menu to exit.';
@@ -675,13 +675,13 @@ new ResizeObserver(()=>{
  if(width&&Math.abs(stage.clientWidth-width)>5&&touches.size)pause();
  width=stage.clientWidth;update(true)
 }).observe(stage);
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();pause();tell('Graphics paused. Waiting for the gym to reload.',60000)});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();pause();tell('Graphics paused. Waiting for the scene to reload.',60000)});
 canvas.addEventListener('webglcontextrestored',async()=>{engine=await makeGym(canvas);pending='';update(true)});
 async function init(){
  try{
     engine=await makeGym(canvas);
     skill=skills[lessonNumber()];$('action').disabled=false;start(vaultDemo?'watch':'ready');requestAnimationFrame(tick)
- }catch(e){$('action').disabled=false;$('cue').textContent='The gym could not open';$('hint').textContent=e.message;buttons('Try again',()=>location.reload());return}
+ }catch(e){$('action').disabled=false;$('cue').textContent='The scene could not open';$('hint').textContent=e.message;buttons('Try again',()=>location.reload());return}
  if(!vaultDemo)prepareOffline()
 }
 async function prepareOffline(){
@@ -693,7 +693,7 @@ async function prepareOffline(){
    const channel=new MessageChannel();
    const answer=await new Promise(resolve=>{
      const timer=setTimeout(()=>{channel.port1.close();resolve(false)},4200);
-     channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data==='20261211-1')};
+     channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data==='20261217-1')};
      worker.postMessage('practice-ready',[channel.port2]);
    });
    offline=!!answer;update(true);

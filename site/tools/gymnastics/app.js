@@ -19,7 +19,7 @@ const prompts={
  stick:['Arms forward for balance','Set both arms any time the rings appear.','You can prepare before your feet meet the mat.'],
  judge:['Find a judge','Choose either side to turn.','Turn the view with a control. Keep your feet still.'],
  press:['Begin the downswing','Slide both hands down.','The high bar stays in both hands throughout a giant.'],
- lift:['Lift through the swing','Slide up.','Respond to the phase while the gymnast performs the motion.'],
+ lift:['Lift through the swing','Slide up.','Respond to the phase while the athlete performs the motion.'],
  open:['Stretch long','Slide outward.','The stretched position stays long through the hips.'],
  close:['Close into shape','Draw inward.','The pike and tuck have different knee positions.'],
  release:['Release the high bar','Slide down to let go.','The forward swing leads into the release.'],
@@ -80,7 +80,7 @@ function settings(){
  select('Entry direction','entry',lr)+select('Twist direction','dir',lr)+
  select('Half-on hands','grip',[[0,'Toward runway'],[1,'Sideways 90°'],[2,'One sideways']])+
  select('Learning tips','tips',onoff)+select('Audio cues','sound',onoff)+
- '<p>Both views stay in the gymnast’s eyes. Body rotation includes inversions. The steadier view reduces pitch. Stay seated or stand still and stop if uncomfortable.</p><button class="primary full" id="save">Apply and return to start</button>');
+ '<p>Both views stay in the athlete’s eyes. Body rotation includes inversions. The steadier view reduces pitch. Stay seated or stand still and stop if uncomfortable.</p><button class="primary full" id="save">Apply and return to start</button>');
  $('save').onclick=()=>{
     for(let k in defaults){let val=$('set-'+k).value;prefs[k]=typeof defaults[k]==='number'?+val:typeof defaults[k]==='boolean'?val==='true':val}
     save();start();tone()
@@ -139,7 +139,7 @@ function ui(){
    buttons('Start POV',()=>{tone();start('play')},'Watch demo',()=>start('watch'))
  }else if(g.watch){
    tag=names[skill.event]+'  /  First-person demo';cue=seg.name;
-   hint=g.paused?'Drag the timeline or step through one frame at a time.':'Follow the movement from the gymnast’s eyes.';
+   hint=g.paused?'Drag the timeline or step through one frame at a time.':'Follow the movement from the athlete’s eyes.';
    buttons('Practice',()=>start('play'),'Choose skill',()=>picker());$('toggle').textContent=g.paused?'Play':'Pause';$('rate').textContent=g.rate+'×'
  }else if(g.paused){
    cue='Practice paused';hint='Resume or retry this checkpoint. Use the skill menu to exit.';
@@ -353,13 +353,13 @@ new ResizeObserver(()=>{
  if(width&&Math.abs(stage.clientWidth-width)>5&&touches.size)pause();
  width=stage.clientWidth;update(true)
 }).observe(stage);
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();pause();tell('Graphics paused. Waiting for the gym to reload.',60000)});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();pause();tell('Graphics paused. Waiting for the scene to reload.',60000)});
 canvas.addEventListener('webglcontextrestored',async()=>{engine=await makeGym(canvas);pending='';update(true)});
 async function init(){
  try{
     engine=await makeGym(canvas);
     skill=skills[Number(location.hash.slice(1))]||skills[0];start();requestAnimationFrame(tick)
- }catch(e){$('cue').textContent='The gym could not open';$('hint').textContent=e.message;buttons('Try again',()=>location.reload());return}
+ }catch(e){$('cue').textContent='The scene could not open';$('hint').textContent=e.message;buttons('Try again',()=>location.reload());return}
  if('serviceWorker' in navigator){
    try{
      const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});

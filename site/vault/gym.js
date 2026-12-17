@@ -104,7 +104,7 @@ export async function makeGym(display){
  shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 color;void main(){gl_FragColor=vec4(color,1.);}');
  gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error('Graphics initialization failed');
  gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.clearColor(.73,.84,.88,1);
- let url=await fetch('./gym.bin');if(!url.ok)throw Error('Could not load the gym. Reopen online once.');
+ let url=await fetch('./gym.bin');if(!url.ok)throw Error('Could not load the scene. Reopen online once.');
  const models=[...decode(await url.arrayBuffer()),...hall()].map(a=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);return [b,a.length/9]});
  const atts=['pos','normal','rgb'].map(n=>gl.getAttribLocation(prog,n)),un=Object.fromEntries(['model','cam','eye','org','lens'].map(n=>[n,gl.getUniformLocation(prog,n)]));
  function draw(i,o,m=I){let [b,count]=models[i];gl.bindBuffer(gl.ARRAY_BUFFER,b);atts.forEach((a,k)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,12*k)});gl.uniform3fv(un.org,o);gl.uniformMatrix3fv(un.model,false,m.flat());gl.drawArrays(gl.TRIANGLES,0,count)}
@@ -153,7 +153,7 @@ export async function makeGym(display){
     let center=lerp(world(pos),pad,v.plant),wrist=sub(center,mul(matrix[2],.061));
     let joint=lerp(world(elbow),lerp(shoulder,wrist,.52),v.plant);
     if(v.stick>0){
-      // Keep balance in the gymnast's heading, independent of the eye pitch.
+      // Keep balance in the athlete's heading, independent of the eye pitch.
       let level=basis(v.yaw),straight=basis(v.yaw,6),start=at(eye,level,[.205*i,-.17,.021]);
       shoulder=lerp(shoulder,start,v.stick);
       center=lerp(center,add(start,mul(straight[2],.648)),v.stick);

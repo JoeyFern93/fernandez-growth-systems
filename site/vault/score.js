@@ -1,4 +1,4 @@
-// Difficulty only: FIG Women's Artistic Gymnastics 2025–28, Group 1, pp. 60–61.
+// Difficulty only: FIG WAG Code of Points 2025–28, Group 1, pp. 60–61.
 // All execution events BELOW are simulator rules. No recording or persistent scores.
 export const difficulty=[16,16,24,26]; // tenths
 const codes=['1.00','1.20','1.21','1.22'];
@@ -37,9 +37,9 @@ export function report(book,opts,whole,assisted){
 }
 const facts=[
  ['A handspring has no entry turn.','Both flights stay untwisted.','The front handspring travels over the table without a turn onto or off it.'],
- ['The half turn happens on entry.','There is no twist off the table.','The gymnast turns 180° on the way onto the table. The second flight adds no twist.'],
+ ['The half turn happens on entry.','There is no twist off the table.','The athlete turns 180° on the way onto the table. The second flight adds no twist.'],
  ['Half-on means 180° onto the table.','A half twist off adds 180°.','The entry and exit are separate half turns. The exit can turn either way.'],
- ['Half-on means 180° onto the table.','A full twist off adds 360°.','One full twist returns to the same heading the gymnast had after the half-on.'],
+ ['Half-on means 180° onto the table.','A full twist off adds 360°.','One full twist returns to the same heading the athlete had after the half-on.'],
  ['Quarter turn onto the table.','Repulsion to feet, without a salto.','This Tsuk entry drill stops short of the backward salto.'],
  ['Forward board contact precedes the turn.','Backward salto in tuck.','The turn comes before table repulsion. This preview adds a tucked backward salto.'],
  ['Hands on the mat before the board.','Repulsion to feet, without a salto.','Round-off to backward board contact, then a back handspring onto the table.'],
@@ -55,5 +55,5 @@ export function tip(id,phase){
  })[phase]||''
 }
 export function review(id){
- return '<details class="lesson"><summary>About this vault</summary><p>'+facts[id][2]+'</p><p>First flight runs from board takeoff to hand contact. Support lasts while the hands are on the table. Second flight runs from release to landing.</p><p>Source · FIG Women’s Artistic Gymnastics, 2025–28, Section 10. Confirm preview timing and hand placement with your coach.</p></details>'
+ return '<details class="lesson"><summary>About this vault</summary><p>'+facts[id][2]+'</p><p>First flight runs from board takeoff to hand contact. Support lasts while the hands are on the table. Second flight runs from release to landing.</p><p>Source · FIG WAG Code of Points, 2025–28, Section 10. Confirm preview timing and hand placement with your coach.</p></details>'
 }

@@ -129,6 +129,17 @@
               "url": "https://www.fernandezgrowthsystems.com/workflow-automation",
               "serviceType": "Workflow automation"
             }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "@id": "https://www.fernandezgrowthsystems.com/capabilities#technology",
+              "url": "https://www.fernandezgrowthsystems.com/capabilities#technology",
+              "name": "Business technology consulting",
+              "serviceType": "Business technology consulting",
+              "description": "Get help choosing, connecting or improving the technology your business uses."
+            }
           }
         ]
       },
@@ -181,7 +192,7 @@
         <div>
           <p class="fs-kicker">Fernandez Growth Systems</p>
           <h1>Web design and digital marketing that help customers <em>choose you.</em></h1>
-          <p class="fs-lead">I’m Joe Fernandez. I design, build and improve websites and software for businesses. I also manage search marketing and online advertising so you can reach more customers and see what brings in sales.</p>
+          <p class="fs-lead">I’m Joe Fernandez. I design, build and improve websites and software for businesses. I help you reach customers through search, maps, social media and paid ads. I track how people find you and use that data to improve your website and marketing.</p>
           <div class="fs-actions"><a class="button" href="#review">Request a quote <span aria-hidden="true">→</span></a><a class="fs-link" href="#services">Explore services</a></div>
         </div>
         <figure class="fs-photo">
@@ -192,7 +203,7 @@
     </section>
     <section id="services" class="fs-band"><div class="container fs-split">
       <div><p class="fs-kicker">Services</p><h2>Web design, digital marketing and business automation</h2>
-        <p>Hire me for a single service or bring your website, marketing and sales tools together. I can work with your current setup or build what’s missing.</p>
+        <p>I connect your website with third-party software, automate workflows and track the customer journey from first visit to sale. You can hire me for a single service or bring it all together.</p>
         <a class="fs-link" href="/capabilities">Explore all services →</a>
       </div>
       <div class="fs-list">
@@ -201,6 +212,7 @@
 <a href="/google-ads"><strong>Google Ads management</strong><span>Attract customers with targeted ads and see which campaigns generate inquiries.</span><b aria-hidden="true">→</b></a>
 <a href="/crm-integration"><strong>CRM integration</strong><span>Bring contacts, conversations and sales activity together in one place.</span><b aria-hidden="true">→</b></a>
 <a href="/workflow-automation"><strong>Workflow automation</strong><span>Reduce manual data entry, follow up faster and keep your business software in sync.</span><b aria-hidden="true">→</b></a>
+<a href="/capabilities#technology"><strong>Business technology consulting</strong><span>Have a technology need you don’t see listed? Tell me what you want to accomplish.</span><b aria-hidden="true">→</b></a>
 </div>
     </div></section>
     <section class="fs-band fs-dark" id="about"><div class="container fs-split">
@@ -220,7 +232,7 @@
     </div></section>
     <section class="fs-band" id="faq"><div class="container fs-split">
       <h2>Common questions</h2>
-      <div><details><summary>Can we work together remotely?</summary><p>We can work together remotely from the initial conversation through launch and ongoing support. In-person meetings are also available by appointment.</p></details><details><summary>Can you improve my existing website?</summary><p>Yes. I can update individual pages, make your site easier to use, improve search visibility or connect your booking and sales tools. I’ll explain when a redesign would be a better investment.</p></details><details><summary>Do I have to sign up for ongoing services?</summary><p>No. You can request a quote for a single project. Ongoing support is available for services that benefit from regular attention.</p></details><details><summary>How do I get a quote?</summary><p>Send me a short description of what you need, a website link if you have one and any target date. I’ll follow up with questions and give you the scope, timeline and price before you commit.</p></details></div>
+      <div><details><summary>Can you help with something I don’t see listed?</summary><p>Yes. Describe what you’re trying to do in your own words. I’ll let you know whether I can help, what your options are and what it would cost. <a class="fs-link" href="/?service=technology#review">Ask about a technology need →</a></p></details><details><summary>Can we work together remotely?</summary><p>Yes. We can work remotely from the first conversation through launch and ongoing support. Local meetings are available by appointment.</p></details><details><summary>Can you improve my existing website?</summary><p>Yes. I can update individual pages, make your site easier to use, improve search visibility or connect your booking and sales tools. I’ll explain when a redesign would be a better investment.</p></details><details><summary>Do I have to sign up for ongoing services?</summary><p>No. You can request a quote for a single project. Ongoing support is available for services that benefit from regular attention.</p></details><details><summary>How do I get a quote?</summary><p>Send me a short description of what you need, a website link if you have one and any target date. I’ll follow up with questions and give you the scope, timeline and price before you commit.</p></details></div>
     </div></section>
     <section class="section section-white" id="review">
       <div class="container">
@@ -234,7 +246,7 @@
 
           <form class="review-form" id="review-form" name="fgs-inquiry" tabindex="-1" aria-label="Business inquiry" action="https://api.web3forms.com/submit" method="post" data-inquiry-provider="web3forms" data-inquiry-enabled="true" data-inquiry-transport="ajax-only" aria-describedby="inquiry-note">
             <p hidden><label>Leave this field empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-            <p class="inquiry-intro" id="inquiry-note">Share a little context. Fields marked <span aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required. Your website and service preference are optional.</p>
+            <p class="inquiry-intro" id="inquiry-note">Fields marked <span aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required. Choose “Other technology needs” for a service you don’t see listed.</p>
             <p class="interest-context" id="interest-context" hidden></p>
             <fieldset class="inquiry-fields" disabled data-nojs-disabled="true">
               <legend class="sr-only">Tell Joe about your business</legend>
@@ -243,9 +255,9 @@
                 <div class="field"><label for="email">Work email <span aria-hidden="true">*</span></label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="200" required></div>
                 <div class="field"><label for="business">Business name <span aria-hidden="true">*</span></label><input id="business" name="business" type="text" autocomplete="organization" maxlength="150" required></div>
                 <div class="field"><label for="website">Website <span class="optional-label">(optional)</span></label><input id="website" name="website" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="300" placeholder="yourbusiness.com"></div>
-                <div class="field field-full"><label for="service-interest">Type of engagement <span class="optional-label">(optional)</span></label><select id="service-interest" name="service_interest"><option value="Not sure yet">Help me choose a starting point</option><option>Growth Systems Review</option><option>Build &amp; Fix Sprint</option><option>Ongoing Growth Support</option></select></div>
-                <div class="field field-full"><label for="challenge">What do you want help with? <span aria-hidden="true">*</span></label><select id="challenge" name="challenge" required><option value="" selected disabled>Choose a service</option><option data-choice="web-design">Web design &amp; software development</option><option data-choice="local-seo">Local SEO &amp; AI search</option><option data-choice="google-ads">Google Ads management</option><option data-choice="crm-integration">CRM integration</option><option data-choice="workflow-automation">Workflow automation</option><option>Analytics and reporting</option><option>Software development</option><option>Several services</option><option>I am not sure yet</option></select></div>
-                <div class="field field-full"><label for="message">Tell me about your needs <span aria-hidden="true">*</span></label><textarea id="message" name="message" minlength="20" maxlength="2000" aria-describedby="message-help message-count" placeholder="What would you like to accomplish? Include any timing or budget preferences." required></textarea><div class="field-meta"><span id="message-help">A sentence or two is enough (20–2,000 characters).</span><span class="character-count" id="message-count">0 / 2000</span></div></div>
+                <div class="field field-full"><label for="service-interest">Project type <span class="optional-label">(optional)</span></label><select id="service-interest" name="service_interest"><option value="Not sure yet">Help me choose</option><option value="Growth Systems Review">Website or marketing review</option><option value="Build &amp; Fix Sprint">One-time project</option><option value="Ongoing Growth Support">Ongoing support</option></select></div>
+                <div class="field field-full"><label for="challenge">What do you want help with? <span aria-hidden="true">*</span></label><select id="challenge" name="challenge" required><option value="" selected disabled>Choose a service</option><option data-choice="web-design" value="Website design and development">Web design</option><option data-choice="local-seo">Local SEO &amp; AI search</option><option data-choice="google-ads">Google Ads management</option><option data-choice="crm-integration">CRM integration</option><option data-choice="workflow-automation">Workflow automation</option><option>Analytics and reporting</option><option data-choice="software" value="Custom software development">Custom software</option><option value="Business analysis and planning">Business planning</option><option data-choice="technology" value="Business technology consulting">Other technology needs</option><option>Several services</option><option>I am not sure yet</option></select></div>
+                <div class="field field-full"><label for="message">Tell me about your needs <span aria-hidden="true">*</span></label><textarea id="message" name="message" minlength="20" maxlength="2000" aria-describedby="message-help message-count" placeholder="What would you like to accomplish?" required></textarea><div class="field-meta"><span id="message-help">A sentence or two is enough (20–2,000 characters).</span><span class="character-count" id="message-count">0 / 2000</span></div></div>
               </div>
             </fieldset>
             <div id="inquiry-captcha-group" aria-describedby="captcha-help">
@@ -303,7 +315,7 @@
   <a class="mobile-cta-bar" id="mobile-cta" href="#review-form">Request a quote <span aria-hidden="true">&nbsp;→</span></a>
 
   <script src="assets/home.js?v=20261217-2" defer></script>
-  <script src="/assets/inquiry-web3forms.js"></script>
+  <script src="/assets/inquiry-web3forms.js?v=20261217-3"></script>
   <script src="/assets/inquiry-config.js"></script>
   <script>window.fgsInquiryCaptchaReady = function () {};</script>
   <script>FGSWeb3Forms.init(window, window.FGS_INQUIRY_CONFIG);</script>
