@@ -50,46 +50,6 @@
     one('.fs-switch').hidden = false;
   }
 
-  const launch = document.querySelector('[data-launch]');
-  if (launch) {
-    const checks = [...launch.querySelectorAll('input')];
-    const status = launch.querySelector('output');
-    const tally = () => {
-      const n = checks.filter(item => item.checked).length;
-      status.textContent = n + ' of ' + checks.length + ' verified. ' +
-        (n === checks.length ? 'Keep the backup and your test results with the handoff notes.' :
-          'Check the remaining items with your developer.');
-    };
-    launch.addEventListener('change', tally);
-    tally();
-    status.hidden = false;
-  }
-
-  const local = document.querySelector('[data-local]');
-  if (local) {
-    const status = local.querySelector('output');
-    const compare = () => {
-      const [first, second] = [...local.querySelectorAll('select')].map(item => item.value);
-      let note = 'Choose a result for both locations to see what to check next.';
-      if (first && second) {
-        if (first === 'none' || second === 'none') {
-          note = 'A missing map tells us little about your position. Try a more specific service search and check the regular website links separately.';
-        } else if (first !== second) {
-          const place = first === 'in' ? 'Oceanside' : 'Carlsbad';
-          note = 'You appeared in ' + place + ' only. Compare the businesses shown in each city and repeat the check from the same places. Distance can change the results.';
-        } else if (first === 'in') {
-          note = 'You appeared in both places. Open the listing on a phone and check the link, phone number and request form for the service you searched.';
-        } else {
-          note = 'Start with the business category and service details. Check that the website has a page answering this search, then compare the result with a search for your business name.';
-        }
-      }
-      status.textContent = note;
-    };
-    local.addEventListener('change', compare);
-    compare();
-    status.hidden = false;
-  }
-
   const calc = document.querySelector('[data-math]');
   if (calc) {
     const [profit, rate] = calc.querySelectorAll('input');
