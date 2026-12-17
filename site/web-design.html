@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="/assets/brand/website/fgs-brand-v3.css">
   <link rel="stylesheet" href="/assets/brand/website/site-brand-v4.css?v=20261120-compact-header">
   <script defer src="/assets/fgs-review-bridge.js?v=d8293ba5c04f" data-review-origin="https://sitereview.fernandezgrowthsystems.com"></script>
-  <link rel="stylesheet" href="/assets/fgs-services.css">
+  <link rel="stylesheet" href="/assets/fgs-services.css?v=2">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -89,7 +89,7 @@
       "@type": "Service",
       "@id": "https://www.fernandezgrowthsystems.com/web-design#service",
       "url": "https://www.fernandezgrowthsystems.com/web-design",
-      "name": "Web design & development",
+      "name": "Website design & development",
       "description": "Custom website design, redesigns, e-commerce and website repairs for businesses across San Diego County. Contact Joe Fernandez for a project quote.",
       "provider": {
         "@id": "https://www.fernandezgrowthsystems.com/#business"
@@ -97,7 +97,8 @@
       "areaServed": {
         "@type": "AdministrativeArea",
         "name": "San Diego County, California"
-      }
+      },
+      "serviceType": "Website design & development"
     },
     {
       "@type": "BreadcrumbList",
@@ -111,7 +112,7 @@
         {
           "@type": "ListItem",
           "position": 2,
-          "name": "Web design & development",
+          "name": "Website design & development",
           "item": "https://www.fernandezgrowthsystems.com/web-design"
         }
       ]
@@ -132,11 +133,10 @@
 
       <nav class="site-nav" id="site-nav" aria-label="Main navigation">
         <a class="nav-link" href="/#services">Services</a>
-        <a class="nav-link" href="/#engagements">Project options</a>
-        <a class="nav-link" href="/#approach">Demo</a>
         <a class="nav-link" href="/#about">About Joe</a>
+        <a class="nav-link" href="/#engagements">Project options</a>
         <a class="nav-link" href="/#faq">FAQ</a>
-        <a class="button header-cta" href="/#review">Talk to Joe</a>
+        <a class="button header-cta" href="/?service=web-design#review">Request a quote</a>
       </nav>
     </div>
 
@@ -144,26 +144,44 @@
   <main id="main" tabindex="-1">
   <section class="fs-hero fs-sub"><div class="container">
     <nav aria-label="Breadcrumb"><a href="/">Home</a> &nbsp; / &nbsp; <a href="/#services">Services</a></nav>
-    <p class="fs-kicker">Website design &amp; development</p>
-    <h1>A website built around how your customers buy.</h1><p class="fs-lead">I design, build and improve websites for businesses across San Diego County. Whether you need a new site, a redesign or help with an existing one, I’ll make it easy for customers to explore your services, request a quote, book an appointment or buy online.</p>
-    <div class="fs-actions"><a class="button" href="/#review">Request a website quote →</a><a href="#details" class="fs-link">Website services</a></div>
-    </div></section>
-    <section class="fs-band" id="details"><div class="container">
-      <p class="fs-kicker">Website services</p><h2>What can I help you build?</h2>
-      <div class="fs-projects">
-        <article><h3>Custom websites</h3><p>Give visitors a clear introduction to your business. I design your pages, organize your content and build a site that works on phones, tablets and computers.</p></article>
-        <article><h3>Redesigns &amp; repairs</h3><p>Keep the parts of your site that work. I can improve navigation, speed up slow pages, fix broken forms or redesign your site while preserving important search traffic and links.</p></article>
-        <article><h3>Online sales &amp; bookings</h3><p>Let customers schedule a visit, pay for an order or request a custom quote. I connect your website to the tools your team already uses to manage those requests.</p></article>
-      </div>
-    </div></section>
-    <section class="fs-band fs-pale" id="checklist"><div class="container fs-split">
-      <div><p class="fs-kicker">Project pricing</p><h2>How much will my website cost?</h2></div>
-      <div><p>Pricing depends on the number of pages, how much content you need and features such as a store, booking system or customer portal. A repair can often be quoted separately from a redesign.</p><p>Send me your current website if you have one and tell me what you’d like customers to do online. I’ll give you a proposal with the work, timeline and price, including any ongoing software or hosting costs.</p><a class="fs-link" href="/#review">Get a website quote →</a></div>
-    </div></section>
-    <section class="fs-band"><div class="container fs-split">
-      <div><h2>Your site stays in your hands.</h2><p>You keep control of your domain, hosting and website accounts. I test your key pages and forms before launch and show you how to make everyday updates.</p><a class="button" href="/#review">Discuss your website →</a></div>
-<div><h3>Related services</h3><div class="fs-list"><a href="/local-seo"><strong>Local SEO &amp; Google Maps</strong><span>Help customers find the right service in Google Search and Maps.</span><b aria-hidden="true">↗</b></a><a href="/google-ads"><strong>Google Ads &amp; tracking</strong><span>See which search ads bring in qualified calls and requests.</span><b aria-hidden="true">↗</b></a><a href="/crm-integration"><strong>CRM integration</strong><span>Put inquiries in the right customer record and assign the follow-up.</span><b aria-hidden="true">↗</b></a><a href="/workflow-automation"><strong>Workflow automation</strong><span>Automate repeat tasks and make sure someone sees any failures.</span><b aria-hidden="true">↗</b></a></div></div></div></section>
-    </main>
+    <p class="fs-kicker">Web design &amp; development</p>
+    <h1>A website that makes it easy to do business with you.</h1>
+    <p class="fs-lead">I design and build websites that explain what you offer and give customers a clear way to request a quote, book an appointment or buy online. I also redesign and repair existing sites.</p>
+    <div class="fs-actions"><a class="button" href="/?service=web-design#review">Get a website quote <span aria-hidden="true">→</span></a><a href="#pricing" class="fs-link">Pricing &amp; questions</a></div>
+  </div></section>
+  <section class="fs-band" id="details"><div class="container">
+    <p class="fs-kicker">Website services</p><h2>A new site, a redesign or a specific fix.</h2>
+    <div class="fs-projects">
+      <article><h3>Custom website design</h3><p>Give customers a clear reason to choose your business. I design your pages around your brand, write service content and build a site that works across phones, tablets and computers.</p></article>
+<article><h3>Redesigns &amp; repairs</h3><p>Improve the site you already own. I update layouts, simplify navigation, speed up slow pages and fix problems with forms, links and mobile displays.</p></article>
+<article><h3>Online stores &amp; bookings</h3><p>Let customers place orders, pay online and schedule appointments. I connect your site with the software you use to manage orders, calendars and customer information.</p></article>
+    </div>
+  </div></section>
+  <section class="fs-band fs-dark"><div class="container fs-split">
+    <div><p class="fs-kicker">Website ownership</p><h2>A site you can manage after launch.</h2></div>
+    <div><p>You keep control of your domain, hosting and website accounts. I show you how to edit your pages and provide written instructions for common updates.</p><p>When replacing an existing site, I plan redirects for important pages, preserve your email settings and verify that forms and checkout work after the move. Ongoing support is available if you want me to handle future changes.</p></div>
+  </div></section>
+  <section class="fs-band" id="pricing"><div class="container fs-split">
+    <div><p class="fs-kicker">Pricing</p><h2>How much does a website cost?</h2><p>The price depends on how many pages you need, whether you have content ready and which features the site needs. I’ll outline the design, development, timeline and price in a proposal. You’ll see any ongoing hosting or software costs separately.</p>
+      <a class="button" href="/?service=web-design#review">Get a website quote <span aria-hidden="true">→</span></a>
+    </div>
+    <div><h3>Common questions</h3>
+      <details><summary>Do I need a full redesign?</summary><p>A specific repair may be enough. I can quote a focused update when the rest of your website still serves your business.</p></details>
+<details><summary>Is search engine optimization included?</summary><p>New builds include a clear page structure, page titles, descriptions and an XML sitemap. I quote ongoing local SEO and additional content separately.</p></details>
+<details><summary>Where do you work?</summary><p>I work with businesses throughout San Diego County and offer remote consultations. We can meet at your business by appointment.</p></details>
+<details><summary>How do I get a website quote?</summary><p>Tell me what you sell, what you’d like visitors to do and whether you have a website now. Include a link if you have one and any deadline you’re working toward.</p></details>
+    </div>
+  </div></section>
+  <section class="fs-band fs-pale fs-related"><div class="container fs-split">
+    <div><h2>Related services</h2><p>Work directly with Joe Fernandez. Remote consultations and in-person appointments throughout San Diego County are available.</p></div>
+    <div class="fs-list fs-brief">
+<a href="/local-seo"><strong>Local SEO &amp; AI search</strong><b aria-hidden="true">→</b></a>
+<a href="/google-ads"><strong>Google Ads management</strong><b aria-hidden="true">→</b></a>
+<a href="/crm-integration"><strong>CRM integration</strong><b aria-hidden="true">→</b></a>
+<a href="/workflow-automation"><strong>Workflow automation</strong><b aria-hidden="true">→</b></a>
+</div>
+  </div></section>
+</main>
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
@@ -174,10 +192,13 @@
         <nav class="footer-nav" aria-label="Footer">
           <div class="footer-column">
             <h2 class="footer-heading">Services</h2>
-            <div class="footer-service-links"><a href="/capabilities">Capabilities</a>
-              <a href="/growth-systems-review">Growth Systems Review</a>
-              <a href="/build-fix-sprint">Build &amp; Fix Sprint</a>
-              <a href="/ongoing-growth-support">Ongoing Growth Support</a>
+            <div class="footer-service-links">
+              <a href="/web-design" aria-current="page">Website design &amp; development</a>
+              <a href="/local-seo">Local SEO &amp; AI search</a>
+              <a href="/google-ads">Google Ads management</a>
+              <a href="/crm-integration">CRM integration</a>
+              <a href="/workflow-automation">Workflow automation</a>
+              <a href="/capabilities">All capabilities</a>
             </div>
           </div>
           <div class="footer-column">
@@ -186,7 +207,7 @@
               <a href="/#about">About Joe</a>
               <a href="/#faq">FAQ</a>
               <a href="/inquiry-privacy">Inquiry privacy</a>
-              <a href="/#review">Talk to Joe</a>
+              <a href="/#review">Request a quote</a>
             </div>
           </div>
         </nav>

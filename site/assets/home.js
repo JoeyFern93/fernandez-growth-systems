@@ -14,7 +14,13 @@
       const reviewSection = document.getElementById('review');
       const backToTop = document.getElementById('back-to-top');
       const mobileCta = document.getElementById('mobile-cta');
-      const demo = document.querySelector('[data-inquiry-demo]');
+      // Only select an existing service. Never display arbitrary URL values.
+      const challenge = document.getElementById('challenge');
+      const requested = new URLSearchParams(window.location.search).get('service');
+      if (challenge && requested && !challenge.value) {
+        const selected = Array.from(challenge.options).find(option => option.dataset.choice === requested);
+        if (selected) challenge.value = selected.value;
+      }
       const progressBar = document.getElementById('scroll-progress-bar');
       const year = document.getElementById('year');
       let scrollTicking = false;
@@ -83,9 +89,7 @@
           reviewLink.removeAttribute('aria-current');
         }
 
-        const demoRect = demo && demo.getBoundingClientRect();
-        const demoVisible = demoRect && demoRect.bottom > 0 && demoRect.top < window.innerHeight;
-        const showMobileCta = mobileLayout && !demoVisible &&
+        const showMobileCta = mobileLayout &&
           scrollTop > 620 &&
           reviewRect.top > window.innerHeight * 0.72;
         mobileCta.classList.toggle('is-visible', showMobileCta);

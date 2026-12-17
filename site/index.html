@@ -47,7 +47,7 @@
   <link rel="stylesheet" href="assets/brand/website/fgs-brand-v3.css">
   <link rel="stylesheet" href="assets/brand/website/site-brand-v4.css?v=20261120-compact-header">
   <script defer src="/assets/fgs-review-bridge.js?v=d8293ba5c04f" data-review-origin="https://sitereview.fernandezgrowthsystems.com"></script>
-  <link rel="stylesheet" href="/assets/fgs-services.css">
+  <link rel="stylesheet" href="/assets/fgs-services.css?v=2">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -89,8 +89,9 @@
             "itemOffered": {
               "@type": "Service",
               "@id": "https://www.fernandezgrowthsystems.com/web-design#service",
-              "name": "Web design & development",
-              "url": "https://www.fernandezgrowthsystems.com/web-design"
+              "name": "Website design & development",
+              "url": "https://www.fernandezgrowthsystems.com/web-design",
+              "serviceType": "Website design & development"
             }
           },
           {
@@ -98,8 +99,9 @@
             "itemOffered": {
               "@type": "Service",
               "@id": "https://www.fernandezgrowthsystems.com/local-seo#service",
-              "name": "Local SEO & Google Maps",
-              "url": "https://www.fernandezgrowthsystems.com/local-seo"
+              "name": "Local SEO & AI search",
+              "url": "https://www.fernandezgrowthsystems.com/local-seo",
+              "serviceType": "Local SEO & AI search"
             }
           },
           {
@@ -107,8 +109,9 @@
             "itemOffered": {
               "@type": "Service",
               "@id": "https://www.fernandezgrowthsystems.com/google-ads#service",
-              "name": "Google Ads & tracking",
-              "url": "https://www.fernandezgrowthsystems.com/google-ads"
+              "name": "Google Ads management",
+              "url": "https://www.fernandezgrowthsystems.com/google-ads",
+              "serviceType": "Google Ads management"
             }
           },
           {
@@ -117,7 +120,8 @@
               "@type": "Service",
               "@id": "https://www.fernandezgrowthsystems.com/crm-integration#service",
               "name": "CRM integration",
-              "url": "https://www.fernandezgrowthsystems.com/crm-integration"
+              "url": "https://www.fernandezgrowthsystems.com/crm-integration",
+              "serviceType": "CRM integration"
             }
           },
           {
@@ -126,7 +130,8 @@
               "@type": "Service",
               "@id": "https://www.fernandezgrowthsystems.com/workflow-automation#service",
               "name": "Workflow automation",
-              "url": "https://www.fernandezgrowthsystems.com/workflow-automation"
+              "url": "https://www.fernandezgrowthsystems.com/workflow-automation",
+              "serviceType": "Workflow automation"
             }
           }
         ]
@@ -161,11 +166,10 @@
 
       <nav class="site-nav" id="site-nav" aria-label="Main navigation">
         <a class="nav-link" href="#services">Services</a>
-        <a class="nav-link" href="#engagements">Project options</a>
-        <a class="nav-link" href="#approach">Demo</a>
         <a class="nav-link" href="#about">About Joe</a>
+        <a class="nav-link" href="#engagements">Project options</a>
         <a class="nav-link" href="#faq">FAQ</a>
-        <a class="button header-cta" href="#review">Talk to Joe</a>
+        <a class="button header-cta" href="#review">Request a quote</a>
       </nav>
     </div>
     <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
@@ -177,8 +181,8 @@
         <div>
           <p class="fs-kicker">Fernandez Growth Systems</p>
           <h1>Web design and local SEO that help customers <em>choose you.</em></h1>
-          <p class="fs-lead">I’m Joe Fernandez. I build websites that explain what you do, help people find you on Google and get their requests to the right person on your team.</p>
-          <div class="fs-actions"><a class="button" href="#review">Talk to Joe <span aria-hidden="true">→</span></a><a class="fs-link" href="#services">Explore services</a></div>
+          <p class="fs-lead">I’m Joe Fernandez. I build websites, improve your visibility in search and manage online advertising. I also connect your sales tools so your team can respond faster and see which marketing brings in customers.</p>
+          <div class="fs-actions"><a class="button" href="#review">Request a quote <span aria-hidden="true">→</span></a><a class="fs-link" href="#services">Explore services</a></div>
         </div>
         <figure class="fs-photo">
           <img src="/assets/joe-fernandez.png" width="1254" height="1254" fetchpriority="high" alt="Joe Fernandez, founder of Fernandez Growth Systems">
@@ -187,64 +191,45 @@
       </div>
     </section>
     <section id="services" class="fs-band"><div class="container fs-split">
-      <div><p class="fs-kicker">Services</p><h2>What do you want to improve?</h2>
-      <p>Sometimes a new site makes sense. Sometimes the page people need is already there, three clicks too deep in your menu.</p>
-      <a class="fs-link" href="/capabilities">All capabilities →</a></div>
-      <div class="fs-list"><a href="/web-design"><strong>Web design &amp; development</strong><span>Make it easy to ask for a quote, book an appointment or buy online.</span><b aria-hidden="true">↗</b></a><a href="/local-seo"><strong>Local SEO &amp; Google Maps</strong><span>Help customers find the right service in Google Search and Maps.</span><b aria-hidden="true">↗</b></a><a href="/google-ads"><strong>Google Ads &amp; tracking</strong><span>See which search ads bring in qualified calls and requests.</span><b aria-hidden="true">↗</b></a><a href="/crm-integration"><strong>CRM integration</strong><span>Put inquiries in the right customer record and assign the follow-up.</span><b aria-hidden="true">↗</b></a><a href="/workflow-automation"><strong>Workflow automation</strong><span>Automate repeat tasks and make sure someone sees any failures.</span><b aria-hidden="true">↗</b></a></div>
-    </div></section>
-    <section class="fs-band fs-dark" id="approach"><div class="container fs-split">
-      <div><p class="fs-kicker">Try it yourself</p><h2>Where does a quote request go?</h2>
-      <p>A customer sees “Thank you.” That tells you very little about what reached your team.</p>
-      <p>Here’s a sample of how I test a form. Try submitting twice or taking the customer database offline. Watch what happens to the callback task.</p>
-      <a class="fs-link" href="/workflow-automation">How I build automations →</a></div><div class="fs-demo" data-inquiry-demo>
-      <div class="fs-tool-label"><span>Interactive example</span><span>Sample data only</span></div>
-      <h3>Request for a patio estimate</h3>
-      <p>Choose a situation to see what the sales team would receive. This runs on your device.</p>
-      <div class="fs-switch" role="group" aria-label="Choose a sample situation" hidden>
-        <button type="button" aria-pressed="true" data-test="new">New request</button>
-        <button type="button" aria-pressed="false" data-test="repeat">Double click</button>
-        <button type="button" aria-pressed="false" data-test="down">CRM offline</button>
+      <div><p class="fs-kicker">Services</p><h2>Web design, digital marketing and business automation</h2>
+        <p>Hire me for a single service or bring your website, marketing and sales tools together. I can work with your current setup or build what’s missing.</p>
+        <a class="fs-link" href="/capabilities">Explore all services →</a>
       </div>
-      <div class="fs-output" aria-live="polite" aria-atomic="true">
-        <dl><div><dt>Form submissions</dt><dd data-posted>1</dd></div>
-        <div><dt>New sales tasks</dt><dd data-saved>1</dd></div>
-        <div><dt>Waiting to sync</dt><dd data-pending>0</dd></div></dl>
-        <p data-note>Sales gets one callback task with the request, contact details and original source.</p>
+      <div class="fs-list">
+<a href="/web-design"><strong>Website design &amp; development</strong><span>Give customers an easy way to request a quote, book an appointment or buy online.</span><b aria-hidden="true">→</b></a>
+<a href="/local-seo"><strong>Local SEO &amp; AI search</strong><span>Reach people searching for your services on Google, Maps and AI search tools.</span><b aria-hidden="true">→</b></a>
+<a href="/google-ads"><strong>Google Ads management</strong><span>Attract customers with targeted ads and see which campaigns generate inquiries.</span><b aria-hidden="true">→</b></a>
+<a href="/crm-integration"><strong>CRM integration</strong><span>Bring contacts, conversations and sales activity together in one place.</span><b aria-hidden="true">→</b></a>
+<a href="/workflow-automation"><strong>Workflow automation</strong><span>Reduce manual data entry, follow up faster and keep your business software in sync.</span><b aria-hidden="true">→</b></a>
+</div>
+    </div></section>
+    <section class="fs-band fs-dark" id="about"><div class="container fs-split">
+      <div><p class="fs-kicker" id="work">About Joe Fernandez</p><h2>Work directly with the person building your site and managing your marketing.</h2></div>
+      <div id="approach"><p>I’m Joe, founder of Fernandez Growth Systems. I handle the design, development and marketing work myself. You can talk to me directly about your priorities, your budget and what’s bringing in business.</p>
+        <p>I can make changes to your site, manage your campaigns and connect the results to your sales records. You keep control of your accounts, website and data.</p>
+        <a class="fs-link" href="#review">Talk to me about your business →</a>
       </div>
-      <button type="button" data-retry hidden>Reconnect and retry</button>
-    </div>
     </div></section>
-    <section class="fs-band" id="about"><div class="container fs-split">
-      <div><p id="work" class="fs-kicker">About Joe</p><h2>You work with the person doing the work.</h2></div>
-      <div><p>Before starting Fernandez Growth Systems, I spent more than five years at a digital agency working with clients, designers and developers on web and mobile projects.</p>
-      <p>I work with businesses throughout San Diego County. I can sit down with you, look at the page or process that’s giving you trouble, make the change and walk you through how I tested it.</p>
-      <p>You keep your accounts and data. I document what changed and show you how to use it.</p><a class="fs-link" href="#review">Tell me about your business →</a></div>
+    <section class="fs-band fs-pale" id="engagements"><div class="container">
+      <p class="fs-kicker">Project options</p><h2 id="fit">Choose the support you need.</h2>
+      <div class="fs-projects">
+        <article><h3>Website &amp; marketing review</h3><p>Find out where your website or marketing could be performing better. Get a prioritized list of improvements and a walkthrough of the findings.</p><a class="fs-link" href="/growth-systems-review">Review options →</a></article>
+        <article><h3>One-time project</h3><p>Get a website built, a campaign launched or your software connected. We agree on the work, price and timing before I start.</p><a class="fs-link" href="/build-fix-sprint">Project details →</a></article>
+        <article><h3>Ongoing support</h3><p>Keep your website current, manage advertising and improve search visibility with regular reporting and direct access to me.</p><a class="fs-link" href="/ongoing-growth-support">Support options →</a></article>
+      </div>
     </div></section>
-    <section class="fs-band fs-pale" id="engagements"><div class="container"><p class="fs-kicker">Working together</p><h2 id="fit">How much help do you need?</h2>
-      <div class="fs-projects"><article><h3>Find the issue</h3><p>If you’re unsure where to start, I trace the problem and give you a short list of priorities.</p><a class="fs-link" href="/growth-systems-review">Growth Systems Review →</a></article>
-      <article><h3>Fix a defined problem</h3><p>If the scope is clear, we can agree on the work and the tests that will tell us it’s done.</p><a class="fs-link" href="/build-fix-sprint">Build &amp; Fix Sprint →</a></article>
-      <article><h3>Keep improving</h3><p>For recurring work, we can review results together and decide what’s worth doing next.</p><a class="fs-link" href="/ongoing-growth-support">Ongoing Growth Support →</a></article></div>
+    <section class="fs-band" id="faq"><div class="container fs-split">
+      <h2>Common questions</h2>
+      <div><details><summary>Where do you work with clients?</summary><p>I serve businesses throughout San Diego County and can meet at your business by appointment. I also work remotely.</p></details><details><summary>Can you improve my existing website?</summary><p>Yes. I can update individual pages, make your site easier to use, improve search visibility or connect your booking and sales tools. I’ll explain when a redesign would be a better investment.</p></details><details><summary>Do I have to sign up for ongoing services?</summary><p>No. You can request a quote for a single project. Ongoing support is available for services that benefit from regular attention.</p></details><details><summary>How do I get a quote?</summary><p>Send me a short description of what you need, a website link if you have one and any target date. I’ll follow up with questions and give you the scope, timeline and price before you commit.</p></details></div>
     </div></section>
-    <section class="fs-band" id="faq"><div class="container fs-split"><div><p class="fs-kicker">Common questions</p><h2>Before we start</h2></div>
-      <div><details><summary>Can we meet in person?</summary><p>I meet with clients throughout San Diego County by appointment. We can also work together remotely.</p></details><details><summary>Can you work with my current website?</summary><p>Yes. I check what you already have and what needs to change. A broken form or confusing menu can often be fixed on the existing site.</p></details><details><summary>How much will it cost?</summary><p>Send me the site, what you want to change and what is happening now. We’ll agree on scope, cost and how we’ll check the result before paid work starts.</p></details><details><summary>How will we know it worked?</summary><p>We agree on the outcome first. A repair might require a verified request in your sales inbox. For search or ads we can compare qualified inquiries and booked work over time.</p></details></div></div>
-    </section>
     <section class="section section-white" id="review">
       <div class="container">
         <div class="contact-shell">
           <div>
-            <span class="eyebrow">Talk to Joe</span>
-            <h2>What needs to work better?</h2>
-            <p class="lede">Tell me what you’d like a customer to be able to do and what happens today.</p>
-            <p class="contact-trust-line">Directly with Joe · Clear scope before paid work</p>
-
-            <div class="next-steps" aria-labelledby="next-steps-title">
-              <p class="next-steps-label" id="next-steps-title">What happens next</p>
-              <ol>
-                <li>Send me the page or describe the problem.</li>
-                <li>I’ll look it over and follow up with any questions.</li>
-                <li>We’ll agree on the work and price before anything billable starts.</li>
-              </ol>
-            </div>
+            <span class="eyebrow">Talk to Joe Fernandez</span>
+            <h2 id="quote-heading">Request a quote</h2>
+            <p class="lede">Tell me what you need and when you’d like to get started. If you’re unsure which service fits, describe what you want to accomplish.</p>
+            <p class="contact-trust-line">I’ll follow up personally to discuss your goals and confirm the scope, price and timing before any paid work begins.</p>
           </div>
 
           <form class="review-form" id="review-form" name="fgs-inquiry" tabindex="-1" aria-label="Business inquiry" action="https://api.web3forms.com/submit" method="post" data-inquiry-provider="web3forms" data-inquiry-enabled="true" data-inquiry-transport="ajax-only" aria-describedby="inquiry-note">
@@ -258,9 +243,9 @@
                 <div class="field"><label for="email">Work email <span aria-hidden="true">*</span></label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="200" required></div>
                 <div class="field"><label for="business">Business name <span aria-hidden="true">*</span></label><input id="business" name="business" type="text" autocomplete="organization" maxlength="150" required></div>
                 <div class="field"><label for="website">Website <span class="optional-label">(optional)</span></label><input id="website" name="website" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="300" placeholder="yourbusiness.com"></div>
-                <div class="field field-full"><label for="service-interest">What are you interested in? <span class="optional-label">(optional)</span></label><select id="service-interest" name="service_interest"><option value="Not sure yet">Help me choose a starting point</option><option>Growth Systems Review</option><option>Build &amp; Fix Sprint</option><option>Ongoing Growth Support</option></select></div>
-                <div class="field field-full"><label for="challenge">What do you want help with? <span aria-hidden="true">*</span></label><select id="challenge" name="challenge" required><option value="" selected disabled>Select the closest answer</option><option>Website design or development</option><option>SEO or paid advertising</option><option>Analytics or reporting</option><option>CRM or workflow automation</option><option>Too many vendors and no clear owner</option><option>I am not sure yet</option></select></div>
-                <div class="field field-full"><label for="message">What would you like to improve? <span aria-hidden="true">*</span></label><textarea id="message" name="message" minlength="20" maxlength="2000" aria-describedby="message-help message-count" placeholder="What is happening now, and what would you like to work better?" required></textarea><div class="field-meta"><span id="message-help">A sentence or two is enough (20–2,000 characters).</span><span class="character-count" id="message-count">0 / 2000</span></div></div>
+                <div class="field field-full"><label for="service-interest">Type of engagement <span class="optional-label">(optional)</span></label><select id="service-interest" name="service_interest"><option value="Not sure yet">Help me choose a starting point</option><option>Growth Systems Review</option><option>Build &amp; Fix Sprint</option><option>Ongoing Growth Support</option></select></div>
+                <div class="field field-full"><label for="challenge">What do you want help with? <span aria-hidden="true">*</span></label><select id="challenge" name="challenge" required><option value="" selected disabled>Choose a service</option><option data-choice="web-design">Website design &amp; development</option><option data-choice="local-seo">Local SEO &amp; AI search</option><option data-choice="google-ads">Google Ads management</option><option data-choice="crm-integration">CRM integration</option><option data-choice="workflow-automation">Workflow automation</option><option>Analytics and reporting</option><option>Software development</option><option>Several services</option><option>I am not sure yet</option></select></div>
+                <div class="field field-full"><label for="message">Tell me about your needs <span aria-hidden="true">*</span></label><textarea id="message" name="message" minlength="20" maxlength="2000" aria-describedby="message-help message-count" placeholder="What would you like to accomplish? Include any timing or budget preferences." required></textarea><div class="field-meta"><span id="message-help">A sentence or two is enough (20–2,000 characters).</span><span class="character-count" id="message-count">0 / 2000</span></div></div>
               </div>
             </fieldset>
             <div id="inquiry-captcha-group" aria-describedby="captcha-help">
@@ -283,16 +268,18 @@
       <div class="footer-grid">
         <div class="footer-identity">
           <div class="footer-brand"><img src="assets/brand/logos/FGS-Logo-White-Transparent-v4.png" width="1839" height="855" alt="Fernandez Growth Systems" loading="lazy" decoding="async"></div>
-          <p class="footer-sub">Joe Fernandez · Web design, digital marketing, and business automation.</p>
+          <p class="footer-sub">Joe Fernandez · Web design, digital marketing and business automation.</p>
         </div>
         <nav class="footer-nav" aria-label="Footer">
           <div class="footer-column">
             <h2 class="footer-heading">Services</h2>
             <div class="footer-service-links">
-              <a href="/capabilities">Capabilities</a>
-              <a href="/growth-systems-review">Growth Systems Review</a>
-              <a href="/build-fix-sprint">Build &amp; Fix Sprint</a>
-              <a href="/ongoing-growth-support">Ongoing Growth Support</a>
+              <a href="/web-design">Website design &amp; development</a>
+              <a href="/local-seo">Local SEO &amp; AI search</a>
+              <a href="/google-ads">Google Ads management</a>
+              <a href="/crm-integration">CRM integration</a>
+              <a href="/workflow-automation">Workflow automation</a>
+              <a href="/capabilities">All capabilities</a>
             </div>
           </div>
           <div class="footer-column">
@@ -301,7 +288,7 @@
               <a href="#about">About Joe</a>
               <a href="#faq">FAQ</a>
               <a href="/inquiry-privacy">Inquiry privacy</a>
-              <a href="#review">Talk to Joe</a>
+              <a href="#review">Request a quote</a>
             </div>
           </div>
         </nav>
@@ -313,15 +300,15 @@
     </div>
   </footer>
 
-  <a class="mobile-cta-bar" id="mobile-cta" href="#review-form">Talk to Joe <span aria-hidden="true">&nbsp;→</span></a>
+  <a class="mobile-cta-bar" id="mobile-cta" href="#review-form">Request a quote <span aria-hidden="true">&nbsp;→</span></a>
 
-  <script src="assets/home.js?v=20261217" defer></script>
+  <script src="assets/home.js?v=20261217-2" defer></script>
   <script src="/assets/inquiry-web3forms.js"></script>
   <script src="/assets/inquiry-config.js"></script>
   <script>window.fgsInquiryCaptchaReady = function () {};</script>
   <script>FGSWeb3Forms.init(window, window.FGS_INQUIRY_CONFIG);</script>
   <script src="https://js.hcaptcha.com/1/api.js?onload=fgsInquiryCaptchaReady&amp;render=explicit&amp;recaptchacompat=off" async defer></script>
 
-  <script src="/assets/fgs-examples.js" defer></script>
+
 </body>
 </html>

@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="/assets/brand/website/fgs-brand-v3.css">
   <link rel="stylesheet" href="/assets/brand/website/site-brand-v4.css?v=20261120-compact-header">
   <script defer src="/assets/fgs-review-bridge.js?v=d8293ba5c04f" data-review-origin="https://sitereview.fernandezgrowthsystems.com"></script>
-  <link rel="stylesheet" href="/assets/fgs-services.css">
+  <link rel="stylesheet" href="/assets/fgs-services.css?v=2">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -97,7 +97,8 @@
       "areaServed": {
         "@type": "AdministrativeArea",
         "name": "San Diego County, California"
-      }
+      },
+      "serviceType": "CRM integration"
     },
     {
       "@type": "BreadcrumbList",
@@ -132,11 +133,10 @@
 
       <nav class="site-nav" id="site-nav" aria-label="Main navigation">
         <a class="nav-link" href="/#services">Services</a>
-        <a class="nav-link" href="/#engagements">Project options</a>
-        <a class="nav-link" href="/#approach">Demo</a>
         <a class="nav-link" href="/#about">About Joe</a>
+        <a class="nav-link" href="/#engagements">Project options</a>
         <a class="nav-link" href="/#faq">FAQ</a>
-        <a class="button header-cta" href="/#review">Talk to Joe</a>
+        <a class="button header-cta" href="/?service=crm-integration#review">Request a quote</a>
       </nav>
     </div>
 
@@ -144,38 +144,43 @@
   <main id="main" tabindex="-1">
   <section class="fs-hero fs-sub"><div class="container">
     <nav aria-label="Breadcrumb"><a href="/">Home</a> &nbsp; / &nbsp; <a href="/#services">Services</a></nav>
-    <p class="fs-kicker">CRM integration</p>
-    <h1>Give your team the full story when a customer calls back.</h1><p class="fs-lead">I connect your website, inbox and customer database so your team can see the original request, the last reply and who is responsible for the next conversation.</p>
-    <div class="fs-actions"><a class="button" href="/#review">Talk to Joe →</a><a href="#demo" class="fs-link">Try a sample inquiry</a></div>
-    </div></section>
-    <section class="fs-band" id="details"><div class="container">
-    <div class="fs-split"><h2>One person, two separate requests</h2><p>Someone who asked for a kitchen estimate last year now wants a bathroom estimate. Matching an email address can help us find the person. It should preserve the details of the kitchen project.</p></div>
-    <div class="fs-projects"><article><small>01</small><h3>Map the fields</h3><p>I compare the form, existing customer records and sales stages. We decide which fields to preserve and when to ask someone to review a match.</p></article><article><small>02</small><h3>Run a small import</h3><p>I check a copy of sample records for missing values, duplicate contacts, consent settings and account ownership before an approved migration.</p></article><article><small>03</small><h3>Reconcile the records</h3><p>I compare record counts and spot-check notes, open deals and follow-up tasks. I document any exceptions and a recovery plan.</p></article></div></div></section>
-    <section class="fs-band fs-dark" id="demo"><div class="container fs-split"><div><p class="fs-kicker">Try it yourself</p><h2>One contact can have more than one project.</h2><p>I match the contact and the request separately. A second project needs a new task. A second click on the same project should leave the first task alone. Try “Double click” to see the difference.</p></div><div class="fs-demo" data-inquiry-demo>
-      <div class="fs-tool-label"><span>Interactive example</span><span>Sample data only</span></div>
-      <h3>Request for a patio estimate</h3>
-      <p>Choose a situation to see what the sales team would receive. This runs on your device.</p>
-      <div class="fs-switch" role="group" aria-label="Choose a sample situation" hidden>
-        <button type="button" aria-pressed="true" data-test="new">New request</button>
-        <button type="button" aria-pressed="false" data-test="repeat">Double click</button>
-        <button type="button" aria-pressed="false" data-test="down">CRM offline</button>
-      </div>
-      <div class="fs-output" aria-live="polite" aria-atomic="true">
-        <dl><div><dt>Form submissions</dt><dd data-posted>1</dd></div>
-        <div><dt>New sales tasks</dt><dd data-saved>1</dd></div>
-        <div><dt>Waiting to sync</dt><dd data-pending>0</dd></div></dl>
-        <p data-note>Sales gets one callback task with the request, contact details and original source.</p>
-      </div>
-      <button type="button" data-retry hidden>Reconnect and retry</button>
-    </div></div></section>
-    <section class="fs-band fs-pale"><div class="container fs-split">
-    <div><p class="fs-kicker">Scope &amp; pricing</p><h2>Get a quote for your business.</h2><p>Tell me what you want to improve and which tools you use today. I’ll outline the work, expected timing and costs before you decide.</p><a class="fs-link" href="/#review">Request a quote →</a></div>
-    <div><h3>What you’ll have at the end</h3><p>A field map, migration checks, an exception list and instructions for the people who manage the records.</p><details><summary>Can we use our existing CRM?</summary><p>Often. I check its form support, API access and subscription limits before recommending a change.</p></details></div>
-    </div></section>
-    <section class="fs-band"><div class="container fs-split">
-    <div><p class="fs-kicker">Work directly with Joe</p><h2>Tell me what you’re trying to change.</h2><p>I work remotely and meet by appointment throughout San Diego County.</p><a class="button" href="/#review">Discuss your project →</a></div>
-    <div><h3>Related services</h3><div class="fs-list"><a href="/web-design"><strong>Web design &amp; development</strong><span>Make it easy to ask for a quote, book an appointment or buy online.</span><b aria-hidden="true">↗</b></a><a href="/local-seo"><strong>Local SEO &amp; Google Maps</strong><span>Help customers find the right service in Google Search and Maps.</span><b aria-hidden="true">↗</b></a><a href="/google-ads"><strong>Google Ads &amp; tracking</strong><span>See which search ads bring in qualified calls and requests.</span><b aria-hidden="true">↗</b></a><a href="/workflow-automation"><strong>Workflow automation</strong><span>Automate repeat tasks and make sure someone sees any failures.</span><b aria-hidden="true">↗</b></a></div></div></div></section>
-    </main>
+    <p class="fs-kicker">CRM integration &amp; setup</p>
+    <h1>Give your team one place to manage customer relationships.</h1>
+    <p class="fs-lead">I connect your website, email and sales tools to your customer relationship management system (CRM). Your team can see what each customer requested, who’s handling it and when to follow up.</p>
+    <div class="fs-actions"><a class="button" href="/?service=crm-integration#review">Get a CRM quote <span aria-hidden="true">→</span></a><a href="#pricing" class="fs-link">Pricing &amp; questions</a></div>
+  </div></section>
+  <section class="fs-band" id="details"><div class="container">
+    <p class="fs-kicker">CRM services</p><h2>Keep your customer information organized.</h2>
+    <div class="fs-projects">
+      <article><h3>CRM setup</h3><p>Get a sales pipeline that fits how your business works. I set up contact records, sales stages, permissions and reminders for your team.</p></article>
+<article><h3>Website &amp; software integration</h3><p>Bring new inquiries, appointments and order details into your CRM automatically. Your team can spend more time responding and less time retyping information.</p></article>
+<article><h3>Data migration</h3><p>Keep the history your staff relies on when you change systems. I organize records, check for duplicates and verify that important notes, preferences and open opportunities transfer correctly.</p></article>
+    </div>
+  </div></section>
+  <section class="fs-band fs-dark"><div class="container fs-split">
+    <div><p class="fs-kicker">Sales reporting</p><h2>See which inquiries turn into customers.</h2></div>
+    <div><p>A contact list alone can’t tell you which marketing efforts pay for themselves. I connect the source of an inquiry to its progress through your sales process.</p><p>Your reports can show open opportunities, overdue follow-ups and completed sales by source. I can also build views for individual team members so they know which conversations need attention.</p></div>
+  </div></section>
+  <section class="fs-band" id="pricing"><div class="container fs-split">
+    <div><p class="fs-kicker">Pricing</p><h2>What affects the cost of CRM integration?</h2><p>Pricing depends on the systems involved, the condition and volume of your records and the custom connections you need. I’ll identify any subscription or access requirements and include them in your proposal.</p>
+      <a class="button" href="/?service=crm-integration#review">Get a CRM quote <span aria-hidden="true">→</span></a>
+    </div>
+    <div><h3>Common questions</h3>
+      <details><summary>Can you work with our existing CRM?</summary><p>Yes. I check what your current software supports before recommending a replacement or additional subscription.</p></details>
+<details><summary>Can you connect just one form or system?</summary><p>Yes. A single connection can be a standalone project. We can add other integrations as your business needs them.</p></details>
+<details><summary>Will my team know how to use it?</summary><p>I include a walkthrough and written instructions for the features and connections I set up.</p></details>
+    </div>
+  </div></section>
+  <section class="fs-band fs-pale fs-related"><div class="container fs-split">
+    <div><h2>Related services</h2><p>Work directly with Joe Fernandez. Remote consultations and in-person appointments throughout San Diego County are available.</p></div>
+    <div class="fs-list fs-brief">
+<a href="/web-design"><strong>Website design &amp; development</strong><b aria-hidden="true">→</b></a>
+<a href="/local-seo"><strong>Local SEO &amp; AI search</strong><b aria-hidden="true">→</b></a>
+<a href="/google-ads"><strong>Google Ads management</strong><b aria-hidden="true">→</b></a>
+<a href="/workflow-automation"><strong>Workflow automation</strong><b aria-hidden="true">→</b></a>
+</div>
+  </div></section>
+</main>
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
@@ -186,10 +191,13 @@
         <nav class="footer-nav" aria-label="Footer">
           <div class="footer-column">
             <h2 class="footer-heading">Services</h2>
-            <div class="footer-service-links"><a href="/capabilities">Capabilities</a>
-              <a href="/growth-systems-review">Growth Systems Review</a>
-              <a href="/build-fix-sprint">Build &amp; Fix Sprint</a>
-              <a href="/ongoing-growth-support">Ongoing Growth Support</a>
+            <div class="footer-service-links">
+              <a href="/web-design">Website design &amp; development</a>
+              <a href="/local-seo">Local SEO &amp; AI search</a>
+              <a href="/google-ads">Google Ads management</a>
+              <a href="/crm-integration" aria-current="page">CRM integration</a>
+              <a href="/workflow-automation">Workflow automation</a>
+              <a href="/capabilities">All capabilities</a>
             </div>
           </div>
           <div class="footer-column">
@@ -198,7 +206,7 @@
               <a href="/#about">About Joe</a>
               <a href="/#faq">FAQ</a>
               <a href="/inquiry-privacy">Inquiry privacy</a>
-              <a href="/#review">Talk to Joe</a>
+              <a href="/#review">Request a quote</a>
             </div>
           </div>
         </nav>
@@ -209,6 +217,6 @@
     </div>
   </footer>
   <script src="/assets/service.js?v=20261120-mobile"></script>
-  <script src="/assets/fgs-examples.js" defer></script>
+
 </body>
 </html>
