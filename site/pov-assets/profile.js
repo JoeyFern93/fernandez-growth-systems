@@ -9,8 +9,9 @@ export function joints(v,s){
  const running=k==='run'||k==='circle',landing=k==='land'||k==='finish';
  const back=s.event===1,mat=back?.163:s.event===2?.118:k==='round'&&s.ro?.235*smooth(.71,1,u):k==='entry'?.235:landing?.12:0;
  const squat=landing?clamp((1.70-v.eye[1])/.18):k==='punch'?sin(PI*u):0;
- const head=add(v.eye,z,-.068),neck=add(head,y,-.145);
- const chest=add(neck,y,-.04),pelvis=b.hip||add(add(chest,y,-.495),z,-.055*squat);
+ const chest=b.chest||(b.free?add(b.hip,y,.46):add(add(v.eye,z,-.068),y,-.185));
+ const neck=add(chest,y,.04),head=add(neck,y,.145);
+ const pelvis=b.hip||add(add(chest,y,-.495),z,-.055*squat);
  const arms=[],legs=[];
  for(let j=0;j<2;j++){
    const d=2*j-1,h=v.hands[j],shoulder=add(chest,r,d*.163);
@@ -37,7 +38,7 @@ export function joints(v,s){
    }else{
       const stride=running?b.run:0,phase=d*sin(b.cycle),recover=d*cos(b.cycle);
       const split=(k==='front'||k==='round')?sin(PI*u)**2*(1-smooth(.42,.8,u)):0;
-      const tap=back&&['giant','tap','return'].includes(k)?-.20*sin(2*v.angle*rad)*(1-smooth(10,90,Math.abs(v.angle))):0;
+      const tap=back&&!b.manualShape&&['giant','tap','return'].includes(k)?-.20*sin(2*v.angle*rad)*(1-smooth(10,90,Math.abs(v.angle))):0;
       const thigh=(18+phase*52)*rad*stride+d*.5*split+tap;
       const shin=thigh-(18+78*smooth(-.75,.65,recover))*rad*stride;
       knee=add(add(hip,y,-.419*cos(thigh)),z,.419*sin(thigh));
@@ -169,15 +170,33 @@ export function profile(stage,panel,canvas,angleButton,sizeButton,onChange){
    const replayRoom=g.watch?(document.getElementById('transport').offsetHeight+2*pad):0;
    const room=Math.max(0,H-top.offsetTop-top.offsetHeight-2*pad-replayRoom);
    const big=large&&(!g.active||g.paused),short=H<290;
-   let w=Math.min(big?W*.76:Math.min(320,Math.max(121,W*(W<600&&!short?.36:.25))),Math.max(97,(room-(short?24:30))*(big?1.65:2.0)));
+   const shapeOn=g.active&&g.settings.shapeControl==='Manual'&&['giant','tap','return'].includes(v.body.key);
+   let w=Math.min(big?W*.76:Math.min(320,Math.max(121,W*(shapeOn&&!short?(W<600?.45:.32):W<600&&!short?.36:.25))),Math.max(97,(room-(short?24:30))*(big?1.65:2.0)));
+   // A momentary tip can move the angle button directly under a tap.
+   // Keep the middle lane available on both sides of the Bars cue.
+   const reserve=g.active&&g.skill.event===1&&!big;
+   if(reserve)w=Math.min(w,Math.max(98,W*.355));
    if(!big&&W>H*1.35&&zones.length)w=Math.min(w,Math.max(100,W*.155));
    let h=Math.min(room,Math.round(w*(big?.61:.58))+(short?24:30));
    const minY=top.offsetTop+top.offsetHeight+pad;
    function places(){
      const maxY=H-pad-h-replayRoom;
-     return [[W-w-pad,maxY],[pad,maxY],[W-w-pad,minY],[pad,minY],[(W-w)/2,maxY],[(W-w)/2,minY]]
+     const options=[[W-w-pad,maxY],[pad,maxY],[W-w-pad,minY],[pad,minY],[(W-w)/2,maxY],[(W-w)/2,minY]];
+     if(!big&&maxY>minY){
+        for(const y of [.5,.75,.25].map(q=>minY+(maxY-minY)*q))options.push([W-w-pad,y],[pad,y]);
+     }
+     return options
    }
    const boxes=zones.map(t=>[t.x,t.y,t.d*.57,t.d*.57]);
+   if(reserve)boxes.push([W*.5,H*.52,W*.115,H*.32]);
+   for(const id of ['bodyShape','firstLesson']){
+      const el=document.getElementById(id);
+      if(!el||el.hidden||!el.offsetWidth)continue;
+      // The thumb slider has a translateY transform. Its offsetTop alone
+      // describes a different area from the one the player can touch.
+      const rect=el.getBoundingClientRect(),frame=stage.getBoundingClientRect();
+      boxes.push([rect.left-frame.left+rect.width/2,rect.top-frame.top+rect.height/2,rect.width/2+5,rect.height/2+5])
+   }
    for(const id of ['timer','note']){
       const node=document.getElementById(id);if(!node.textContent||!node.offsetWidth)continue;
       boxes.push([W/2,node.offsetTop+node.offsetHeight/2,node.offsetWidth/2+4,node.offsetHeight/2+4])
@@ -185,7 +204,7 @@ export function profile(stage,panel,canvas,angleButton,sizeButton,onChange){
    const penalty=([x,y])=>boxes.reduce((n,[a,b,r,q])=>n+Math.max(0,Math.min(x+w,a+r)-Math.max(x,a-r))*Math.max(0,Math.min(y+h,b+q)-Math.max(y,b-q)),0);
    let best=places().sort((a,b)=>penalty(a)-penalty(b))[0];
    // Reduce the inset only when a finger target, countdown or tip occupies its corner.
-   while(zones.length&&penalty(best)>0&&w>100){
+   while(!big&&boxes.length&&penalty(best)>0&&w>100){
       w=Math.max(98,w*.88);h=Math.min(h,w*.52+22);
       best=places().sort((a,b)=>penalty(a)-penalty(b))[0]
    }
@@ -195,6 +214,11 @@ export function profile(stage,panel,canvas,angleButton,sizeButton,onChange){
    const dpr=Math.min(2,Math.max(devicePixelRatio||1,1.5)),pw=Math.round(cw*dpr),ph=Math.round(ch*dpr);
    if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
    c.setTransform(pw/cw,0,0,ph/ch,0,0);
-   draw(c,v,g.skill,index,cw,ch)
+   draw(c,v,g.skill,index,cw,ch);
+   if(shapeOn&&cw>=120&&ch>=60){
+      const n=v.body.legDrive, name=n>.10?'Hollow':n<-.10?'Arch':'Straight';
+      c.fillStyle='#051420df';c.fillRect(1,ch-19,55,19);
+      c.fillStyle=Math.abs(n)>.10?'#8df5dc':'#eef8ff';c.font='600 11px system-ui';c.fillText(name,5,ch-5)
+   }
  }
 }

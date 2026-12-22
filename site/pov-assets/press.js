@@ -16,11 +16,14 @@ document.addEventListener('pointerup',e=>{
  if(tap?.id!==e.pointerId)return;
  const {button}=tap;tap=null;
  if(button.disabled||document.elementFromPoint(e.clientX,e.clientY)?.closest('button')!==button)return;
- handled={id:e.pointerId,button,time:performance.now()};e.preventDefault();button.click();
+ handled={id:e.pointerId,button,time:performance.now(),x:e.clientX,y:e.clientY};e.preventDefault();button.click();
 },true);
 document.addEventListener('click',e=>{
- if(handled&&e.isTrusted&&e.detail>0&&performance.now()-handled.time<650&&
-    (e.pointerId===handled.id||e.target.closest('button')===handled.button)){
+ // WebKit can retarget the compatibility mouse click to a newly painted
+ // button under the same finger. A new pointerdown always starts a new tap.
+ if(!handled||!e.isTrusted||e.detail===0||performance.now()-handled.time>=650)return;
+ const samePlace=Math.hypot(e.clientX-handled.x,e.clientY-handled.y)<18;
+ if(e.pointerId===handled.id||e.target.closest('button')===handled.button||samePlace){
    e.preventDefault();e.stopImmediatePropagation();handled=null
  }
 },true);

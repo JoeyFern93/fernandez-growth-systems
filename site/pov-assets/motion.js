@@ -16,6 +16,25 @@ function blend(a,b,t){
  if(Math.hypot(...x)<.8)return t>.5?b:a;
  return [x,cross(z,x),z]
 }
+// Interpolate a correction in the athlete's local frame. Its axis stays fixed
+// through preflight even when the athlete and the tabletop are turning.
+function rotationPortion(frame, weight){
+ if(weight<=0)return [X,Y,Z];
+ if(weight>=1)return frame;
+ const m=frame, trace=m[0][0]+m[1][1]+m[2][2], quat=[0,0,0,0];
+ if(trace>0){
+   const s=2*Math.sqrt(trace+1);
+   quat[3]=s/4;
+   for(let i=0;i<3;i++)quat[i]=(m[(i+1)%3][(i+2)%3]-m[(i+2)%3][(i+1)%3])/s;
+ }else{
+   let i=0;for(let n=1;n<3;n++)if(m[n][n]>m[i][i])i=n;
+   const j=(i+1)%3,k=(i+2)%3,s=2*Math.sqrt(1+m[i][i]-m[j][j]-m[k][k]);
+   quat[i]=s/4;quat[j]=(m[i][j]+m[j][i])/s;quat[k]=(m[i][k]+m[k][i])/s;quat[3]=(m[j][k]-m[k][j])/s;
+ }
+ const axis=norm(quat.slice(0,3)), angle=weight*2*Math.atan2(Math.hypot(...quat.slice(0,3)),Math.abs(quat[3]))*(quat[3]<0?-1:1);
+ const c=cos(angle),s=sin(angle);
+ return [X,Y,Z].map((v,i)=>add(add(mul(v,c),mul(cross(axis,v),s)),mul(axis,axis[i]*(1-c))));
+}
 export const names=['Vault','Uneven bars','Floor'];
 const vaults=['Front handspring','Half-on · No twist off','Half-on · Half twist off','Half-on · Full twist off','Tsuk entry · Repulsion drill','Tucked Tsukahara','Yurchenko · Repulsion','Tucked Yurchenko'];
 export const skills=[
@@ -192,18 +211,63 @@ export function sequence(s){
 }
 const giantAngle=u=>360*u-40.5*sin(2*PI*u);
 const snap=(u,slow)=>u-(slow?0:.068)*sin(2*PI*u);
-const floorY=.118;
+// Sagittal rehearsal model. Five paired mass groups approximate the model
+// at each shape. The time integral includes the motion of the limbs relative
+// to the trunk, so one angular impulse completes the entire unassisted flight.
+const mass=[.215,.215,.07,.09,.14,.14,.065,.065]
+const arcs=new Map(), bins=240
+function shape(k,u){
+ const tuck=k==='tuck',layout=k==='layout',q=smooth(.035,.43,u)*(1-smooth(.57,.96,u));
+ const a=layout?0:q*(tuck?2.14:2.10),b=tuck?a-2.19*q:a;
+ const leg=[.415*sin(a),-.415*cos(a)],shin=[.415*sin(b),-.415*cos(b)]
+ const toward=sub(add(leg,mul(shin,tuck?.18:.40)),[0,.46])
+ const wrist=layout?[.625*cos(1.39*q),.46+.625*sin(1.39*q)]:
+    add([0,.46],lerp([.625,0],mul(toward,Math.min(1,.625/Math.hypot(...toward))),q));
+ const pts=[[0,.115],[0,.345],[.035,.635],lerp([0,.46],wrist,.5),mul(leg,.22),mul(leg,.68),
+   add(leg,mul(shin,.29)),add(leg,mul(shin,.84))];
+ const center=pts.reduce((c,p,i)=>add(c,mul(p,mass[i])),[0,0])
+ return {points:pts.map(p=>sub(p,center)),center,q,wrist}
+}
+function trajectory(k){
+ if(arcs.has(k))return arcs.get(k)
+ const lut=[];let A=0,B=0,prev
+ for(let i=0;i<=bins;i++){
+    const s=shape(k,i/bins)
+    if(prev){
+       let inertia=0,relative=0
+       s.points.forEach(([x,y],j)=>{
+          const [a,b]=prev[j],h=(a+x)/2,v=(b+y)/2
+          inertia+=mass[j]*(h*h+v*v)
+          relative+=mass[j]*(v*(x-a)-h*(y-b))
+       })
+       A+=1/inertia;B+=relative/inertia
+    }
+    lut.push({A,B,c:s.center,q:s.q,wrist:s.wrist});prev=s.points
+ }
+ arcs.set(k,lut);return lut
+}
+export function freeFlight(k,u,back,turns=1){
+ const table=trajectory(k),t=clamp(u)*bins,i=Math.min(bins-1,Math.floor(t)),w=t-i
+ const l=table[i],r=table[i+1],f=mix(l.A,r.A,w)/table[bins].A,sign=back?-1:1;
+ const theta=2*PI*turns*f+sign*(table[bins].B*f-mix(l.B,r.B,w))
+ const [x,y]=lerp(l.c,r.c,w),[cx,cy]=table[0].c
+ return {angle:u<=0?0:u>=1?360*turns:theta/D,dx:sign*cx-(sign*x*cos(theta)+y*sin(theta)),
+    dy:cy-(y*cos(theta)-sign*x*sin(theta)),q:mix(l.q,r.q,w),wrist:lerp(l.wrist,r.wrist,w),center:[sign*x,y]}
+}
+// Keep the runway-to-landing clock separate from illustrative flight height.
+export const vaultAirSeconds=.82;
+const floorY=.118, tablePlantZ=18.77;
 export function pose(s,seg,t,opt={}){
  const k=seg.key,u=mix(seg.a??0,seg.b??1,clamp(t)),dir=opt.dir||1,entry=opt.entry||1;
  const side=s.tsuk||s.i>0&&s.i<4&&opt.grip>0;
  const A=s.turn?entry*180:0,B=side?entry*90:A;
  let z=seg.z,y=1.58+(s.event===2?floorY:0),x=0,p=0,a=seg.rev?180*entry:0,head=7;
  let signal=0,flex=0,run=0,cycle=0,circle=-1,stick=0,salute=0,wrap=0,extend=0,grab=0;
- let lock=0,anchor=null,bar=false,hip=null,foldLeg=0,piked=false;
+ let legDrive=0,anchor=null,lock=0,bar=false,hip=null,foldLeg=0,piked=false;
  const ground=s.event===2?floorY:0;
- const table=(i)=>[side?0:(s.turn?-1:1)*.19*i,1.245+(side?-.0100*entry*i:0),18.61-(side?.19*entry*i:0)];
+ const table=(i)=>[side?0:(s.turn?-1:1)*.19*i,1.2534+(side?-.0100*entry*i:0),tablePlantZ-(side?.19*entry*i:0)];
  const railY=s.low?1.73:2.53,railZ=s.low?8.38:10;
- let barCam=null;
+ let barCam=null,free=null;
  const rail=i=>[i*.188,railY-flex,railZ];
  const handHeight=opt.reach??0;
  if(k==='salute'){signal=smooth(.1,.9,u);salute=opt.salute||0;}
@@ -224,7 +288,7 @@ export function pose(s,seg,t,opt={}){
    p=360*u+35.5*sin(2*PI*u);a=entry*(ro?180*smooth(.24,.73,u):back?180:0);
    let focus=smooth(.14,.41,u)*(1-smooth(.60,.87,u));
    const press=smooth(.31,.425,u)*(1-smooth(.58,.70,u));
-   const mat=seg.board?.058:floorY;
+   const mat=seg.board?.046:floorY;
    const end=seg.board?.235:floorY;
    const g=mix(ground,end,smooth(.68,1,u)),h=.88+.21*sin(PI*u);
    const travel=seg.z+d*(u+.048*sin(2*PI*u))-(.66-.092*press)*sin(p*D);
@@ -252,22 +316,22 @@ export function pose(s,seg,t,opt={}){
    if(k==='entry'){
      const lift=smooth(.025,.98,u);
      y=mix(1.815,1.93,lift)+.28*sin(PI*u)-.064*sin(PI*clamp(u/.19));
-     z=mix(16.35,18.61-(side?0:.244),u);
+     z=mix(16.35,tablePlantZ-(side?0:.244),u);
      a=s.ro?A:B*smooth(.24,.92,u);
      p=138*lift;head=mix(23,-61,lift);
      lock=smooth(.55,.97,u);circle=1;extend=1;
    }else{
      const h=k==='support'?u:1;
      p=mix(138,180,h);a=mix(B,A,h);head=mix(-61,-98,h);
-     y=mix(1.93,1.77,h);z=18.61-(side?0:.244)*(1-h);
+     y=mix(1.93,1.77,h);z=tablePlantZ-(side?0:.244)*(1-h);
      lock=1;
      if(k==='leave'){y+=.108*u;z+=.14*u;lock=1-u;wrap=.2*u}
      if(k==='vaultAir'){
        const f=s.tuck?smooth(.11,.32,u)*(1-smooth(.64,.9,u)):0;
        const spin=s.twist*dir*smooth(.035,.88,u);
        a=A+spin;p=180+(s.tuck?540:180)*snap(u,!s.tuck);
-       const from=s.twist?18.75:18.61,fromH=s.twist?1.878:1.77;
-       const hipY=mix(fromH+.59,1.0,u)+4.905*seg.seconds**2*u*(1-u);
+       const from=tablePlantZ+(s.twist?.14:0),fromH=s.twist?1.878:1.77;
+       const hipY=mix(fromH+.59,1.0,u)+4.905*vaultAirSeconds**2*u*(1-u);
        y=hipY+(.59+.11*u-.29*f)*cos(p*D);
        z=mix(from,22,u)+(.59-.25*f)*sin(p*D);
        // On a backward exit, extending the neck to the horizon too early
@@ -281,18 +345,22 @@ export function pose(s,seg,t,opt={}){
  if(k==='punch'){y-=.10*sin(PI*u);z+=seg.len*u;head=17-9*u;circle=1;stick=smooth(.04,.99,u)}
  if(['bounce','tuck','pike','layout'].includes(k)){
     const launch=seg.dur;
-    const folded=k==='tuck'||k==='pike',fold=folded?smooth(.04,.31,u)*(1-smooth(.63,.92,u)):0;
-    // Ballistic centre-of-mass proxy. Joint shape changes move the eyes relative to it.
-    // Close to rotate faster, then open before the landing. Never boost COM midflight.
-    p=k==='bounce'?0:360*seg.turns*(u-(k==='tuck'?.082:k==='pike'?.060:.012)*sin(2*PI*u));
-    const r=.70-(k==='tuck'?.30:.18)*fold;
-    y=floorY+.88+4.905*launch*launch*u*(1-u)+r*cos(p*D);
-    z+=seg.len*u+r*sin(p*D);
+    // Half/full twists retain their authored three-axis motion. A planar
+    // momentum model cannot predict the twist around the long axis.
+    if(k!=='bounce'&&!s.twist)free=freeFlight(k,u,seg.rev,seg.turns)
+    const folded=k==='tuck'||k==='pike',fold=folded?(free?free.q:smooth(.04,.31,u)*(1-smooth(.63,.92,u))):0;
+    p=free?free.angle:k==='bounce'?0:360*seg.turns*(u-(k==='tuck'?.082:.012)*sin(2*PI*u));
+    const r=.70-(free?0:k==='tuck'?.30:.18)*fold;
+    const height=floorY+.88+4.905*launch*launch*u*(1-u)+(free?.dy||0);
+    z+=seg.len*u+(free?.dx||0);
+    if(free)hip=[0,height,z];
+    y=height+r*cos(p*D);
+    z+=r*sin(p*D);
     head=8+(k==='pike'?31:k==='tuck'?20:0)*fold+14*sin(PI*smooth(.62,.98,u));
     foldLeg=fold;piked=k==='pike';stick=1-smooth(.02,.2,u)+smooth(.73,.96,u);
     const twist=s.twist||0;
     a+=twist*dir*smooth(.20,.82,u);
-    wrap=twist?smooth(.20,.34,u)*(1-smooth(.64,.84,u)):fold;
+    wrap=twist?smooth(.20,.34,u)*(1-smooth(.64,.84,u)):free?0:fold;
     extend=k==='layout'?(1-stick)*(1-wrap):0;
  }
  if(k==='land'||k==='finish'){
@@ -318,6 +386,10 @@ export function pose(s,seg,t,opt={}){
      flex=k==='giant'?.05*g**4*(seg.launch?1-smooth(.53,.63,u):1):
        k==='hang'?.027*ease(u):k==='tap'||k==='return'?.035*g**4*(seg.launch?1-smooth(.64,1,u):1):0;
      p=180-th;head=-74;
+     if(['giant','tap','return'].includes(k)&&opt.shapeControl==='Manual'){
+       const fade=seg.launch?1-smooth(k==='giant'?.36:.32,.48,u):1;
+       legDrive=Math.max(-1,Math.min(1,Number(opt.shape)||0))*fade
+     }
      // Vary the sightline as the rail passes overhead. Keep both hands in view at cues.
      if(k==='giant'||k==='tap'||k==='return')look-=4*g**4*(seg.launch?1-smooth(.5,.63,u):1);
      a=k==='hang'?180*dir:k==='fly'?180*dir*smooth(.17,.76,u):0;
@@ -408,13 +480,25 @@ export function pose(s,seg,t,opt={}){
     const dy=.90+Math.max(0,y-.38)**2/2.08-y;
     viewEye=[x,y+dy,z]
  }
+ if(seg.board){
+    // The same eye path spans plant, support and backward board arrival.
+    // Rotate about the viewing axis while spotting the mat. Blending between
+    // opposed head and wrist axes produced a whip pan on the way out.
+    const t=ease(u),dip=sin(PI*u)**2;
+    viewEye=[x,mix(mix(1.58,1.815,t),.98,dip),seg.z+seg.len*u];
+    if(opt.stable)cam=aim(0,entry*180*t,10+66*dip);
+    else{
+       const roll=-entry*PI*smooth(.14,.86,u),c=cos(roll),r=sin(roll);
+       cam=mat(pitch(mix(17,157,t)+3*dip),[[c,r,0],[-r,c,0],Z])
+    }
+ }
  // Spot the support from the athlete's eyes. Hand anchors define screen right
  // during inversion, including quarter entries where the hands are staggered.
  if(bar&&(k==='fly'||k==='hang')&&!opt.stable){
    const f=norm(sub(rail(0),eye)),up=norm(cross(f,[-1,0,0]));
    cam=blend(cam,[cross(up,f),up,f],k==='hang'?1:smooth(.885,.975,u));
  }
- if(anchor&&!bar){
+ if(anchor&&!bar&&!seg.board&&(opt.stable||k!=='front'&&k!=='back')){
    let q=lock;
    if(k==='entry')q=smooth(.42,.94,u);
    if(k==='round'||k==='front'||k==='back')q=smooth(.21,.41,u)*(1-smooth(.59,.78,u));
@@ -430,21 +514,71 @@ export function pose(s,seg,t,opt={}){
       const axis=yaw(mix(90*entry,A,turn))[0];
       const headUp=norm(cross(f,axis));base=[cross(headUp,f),headUp,f]
    }
-   cam=blend(cam,base,q);
+   if(k==='entry'){
+      const facing=s.ro?A:B;
+      const atPlant=opt.stable?aim(0,facing,76):aim(138,facing,-61);
+      const plantEye=[0,1.93,tablePlantZ-(side?0:.244)];
+      const gaze=norm(sub(lerp(left,right,.5),plantEye)),top=norm(cross(gaze,sub(right,left)));
+      const inverse=[X,Y,Z].map((_,i)=>atPlant.map(v=>v[i]));
+      const adjustment=mat(inverse,[cross(top,gaze),top,gaze]);
+      cam=mat(cam,rotationPortion(adjustment,q));
+      // Finish looking at the actual approaching hand targets.
+      cam=blend(cam,base,smooth(.78,1,u));
+   }else cam=blend(cam,base,q);
  }
- const world=r=>add(eye,rot(cam,r));
+ // Carry a signed turn through floor support. Late vector blends used to
+ // reverse on entry and accelerate through the short path near release.
+ if(!opt.stable&&(k==='back'||k==='front')){
+   const back=k==='back',sign=back?-1:1;
+   // Signed cubic Hermite in the sagittal plane. Match the camera's rate
+   // at vertical to forward travel over the support point, without rewinding.
+   const mid=back?-270:90;
+   const start=u<.5?(back?8:17):mid, end=u<.5?mid:(back?-352:368);
+   const f=u<.5?2*u:2*u-1;
+   const tangent=sign*.5*seg.len*(1-.096*PI)/(.46-.018)/D;
+   const angle=mix(start,end,ease(f))+f*(1-f)*tangent*(u<.5?-f:1-f);
+   cam=aim(0,back?180*entry:0,angle);
+ }
+ const world=r=>add(seg.board?viewEye:eye,rot(cam,r));
  // Reconstruct paired thigh, shin and toe positions in the rotating torso frame.
  // Use hip and knee flexion for tuck. In pike the leg stays long past the knee.
  const torso=mat(pitch(p),yaw(a)),limbs=[];
- if(foldLeg>0){
-    const hipAngle=(piked?116:128)*D*foldLeg,legAngle=hipAngle-(piked?1:128)*D*foldLeg;
+ if(free||foldLeg>0||opt.shapeControl==='Manual'&&['giant','tap','return'].includes(k)){
+    const hipAngle=free?(piked?2.10:2.14)*foldLeg:(piked?116:128)*D*foldLeg+.285*legDrive;
+    const legAngle=hipAngle-(free?(piked?0:2.19):(piked?1:128)*D)*foldLeg;
     for(const i of [-1,1]){
-       const hip=add(eye,rot(torso,[i*.091,-.655+.085*Math.min(1,foldLeg),-.058]));
-       const knee=add(hip,rot(torso,[0,-.416*cos(hipAngle),.416*sin(hipAngle)]));
-       const ankle=add(knee,rot(torso,[0,-.409*cos(legAngle),.409*sin(legAngle)]));
-       const toe=add(ankle,rot(torso,[0,-.164*cos(legAngle+.29),.164*sin(legAngle+.29)]));
-       limbs.push({hip,knee,ankle,toe})
+       const socket=free?add(hip,mul(torso[0],i*.091)):add(eye,rot(torso,[i*.091,-.655+.085*Math.min(1,foldLeg),-.058]));
+       const knee=add(socket,rot(torso,[0,-.415*cos(hipAngle),.415*sin(hipAngle)]));
+       const ankle=add(knee,rot(torso,[0,-.415*cos(legAngle),.415*sin(legAngle)]));
+       let toe=add(ankle,rot(torso,[0,-.164*cos(legAngle+.29),.164*sin(legAngle+.29)]));
+       if(free){
+          const point=smooth(0,.14,u)*(1-smooth(.85,1,u))
+          toe=lerp(add(ankle,rot(torso,[0,-.03,.14])),toe,point)
+          toe[1]=Math.max(floorY+.02,toe[1])
+       }
+       limbs.push({hip:socket,knee,ankle,toe})
     }
+ }
+ // During support the camera can be set back for visibility. Solve the
+ // shoulder line independently and use that same frame in the profile.
+ let chest=null
+ const reachTarget=anchor&&!bar
+ const tableReach=['entry','support','leave','vaultAir'].includes(k)
+ const align=!reachTarget?0:tableReach ? (k==='entry'?smooth(.59,.965,u):
+    k==='vaultAir'?(s.twist?0:1-smooth(0,.165,u)):k==='leave'?1-smooth(0,.98,u):1):
+    smooth(.17,.36,u)*(1-smooth(.65,.86,u))
+ if(align>0){
+    const natural=add(add(eye,mul(torso[1],-.185)),mul(torso[2],-.068))
+    const pair=[anchor(-1),anchor(1)]
+    const mid=lerp(...pair,.5),out=norm(sub(natural,mid))
+    let length=Math.hypot(...sub(natural,mid))
+    for(const i of [-1,1]){
+       const diff=sub(add(mid,mul(torso[0],i*.163)),pair[i<0?0:1])
+       const along=diff.reduce((a,n,j)=>a+n*out[j],0)
+       length=Math.min(length,Math.sqrt(Math.max(0,.632**2-Math.hypot(...diff)**2+along**2))-along)
+    }
+    const fit=tableReach&&k==='entry'?smooth(.805,.965,u):align;
+    chest=lerp(natural,add(mid,mul(out,length)),fit)
  }
  const hands=[-1,1].map(i=>{
    let pos=[i*.195,-.174+.335*salute,.48],el=[i*.27,-.46,.085],m=mat(cam,mat(yaw(-12*i),pitch(-32-22*salute)));
@@ -471,7 +605,20 @@ export function pose(s,seg,t,opt={}){
    el=lerp(el,[i*.23,-.163,.31],stick);
    m=blend(m,mat(cam,pitch(-3)),stick);
    let shoulder=world([i*.224,-.202,-.072]),palm=world(pos),elbow=world(el),target;
-   if(foldLeg&&k!=='kip'){
+   if(free){
+      const [forward,h]=free.wrist;
+      const upper=add(hip,mul(torso[1],.46));
+      const reach=add(hip,rot(torso,[0,h,forward]));
+      const bow=Math.sqrt(Math.max(0,.3125**2-(forward**2+(h-.46)**2)*.25));
+      shoulder=add(upper,mul(torso[0],i*.172));
+      const target=add(reach,mul(torso[0],i*(.172-.026*free.q)));
+      const joint=add(lerp(upper,reach,.5),rot(torso,[i*(.172+.78*bow),-.004-.37*bow,0]));
+      // Ease the existing finish pose at the edges. The hands stay with
+      // their own shin for a tuck and reach down straight legs for pike.
+      const w=smooth(0,.13,u)*(1-smooth(.85,1,u))
+      palm=lerp(palm,target,w);elbow=lerp(elbow,joint,w)
+      m=blend(m,mat(torso,mat(yaw(-i*32),pitch(k==='layout'?-78:piked?-4:33))),w*free.q)
+   }else if(foldLeg&&k!=='kip'){
       const leg=limbs[i===-1?0:1];
       const grip=add(lerp(leg.knee,leg.ankle,piked?.44:.18),rot(torso,[i*.066,0,.046]));
       palm=lerp(palm,grip,foldLeg*(s.twist?1-wrap:1));
@@ -490,8 +637,17 @@ export function pose(s,seg,t,opt={}){
       m=blend(m,targetM,weight);
       elbow=lerp(elbow,add(lerp(shoulder,palm,.49),rot(cam,[i*.04,-.035,0])),weight);
    }
+   if(chest){
+      shoulder=lerp(shoulder,add(chest,mul(torso[0],i*.163)),align)
+      const line=sub(palm,shoulder),distance=Math.hypot(...line)
+      if(distance>.666&&lock<1)palm=lerp(palm,add(shoulder,mul(line,.666/distance)),smooth(0,.085,align))
+      const reach=Math.hypot(...sub(palm,shoulder))
+      const bend=Math.sqrt(Math.max(0,.333**2-.25*reach**2));
+      const joint=add(lerp(shoulder,palm,.49),rot(torso,[i*bend*.75,0,-bend*.55]))
+      elbow=lerp(elbow,joint,align)
+   }
    return {p:palm,m,elbow,shoulder,target,closed:grab>.5||wrap>.5||run>.45&&circle<0}
  });
  return {eye,viewEye,cam,hands,limbs,signal,flex,angle:p,turn:a,lock,railY,railZ,
-   body:{torso,hip,foldLeg,piked,stick,extend,wrap,run,cycle,circle,salute,u,key:k,ground,grab}}
+   body:{torso,hip,free,chest,align,manualShape:opt.shapeControl==="Manual",legDrive,foldLeg,piked,stick,extend,wrap,run,cycle,circle,salute,u,key:k,ground,grab}}
 }

@@ -1,9 +1,16 @@
 /* Each app fits the part of the screen the browser actually displays. */
 html,body {margin:0;overflow:hidden}
 main.practice-shell {position:absolute;top:var(--practice-top,0);left:var(--practice-left,0);
-  width:var(--practice-width,100%);height:var(--practice-height,100dvh);max-width:none;min-height:0;
+  width:var(--practice-width,100%);height:var(--practice-height,100dvh);max-width:100%;max-height:100dvh;min-height:0;
   display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
 .practice-shell #stage {min-width:0;min-height:0}
+/* Keep the loading status and retry available while modules and geometry load.
+   The first render sets data-practice after the controls have handlers. */
+html:not([data-practice]) .practice-shell #stage,
+html:not([data-practice]) .practice-shell header :is(#info,#settings,nav,#home) {
+  visibility:hidden;
+  pointer-events:none;
+}
 .practice-shell header {flex-wrap:wrap;gap:6px}
 .practice-shell header nav {position:static;transform:none;order:1;flex:1 0 100%;display:flex;justify-content:stretch;padding:2px}
 .practice-shell header nav button {flex:1;min-height:35px}
@@ -18,6 +25,22 @@ main.practice-shell {position:absolute;top:var(--practice-top,0);left:var(--prac
 #firstLesson {position:absolute;z-index:3;top:9px;left:max(8px,env(safe-area-inset-left));max-width:43%;padding:4px 7px;background:#102d40e8;color:#9bf6da;font-size:.79rem;min-height:36px}
 #accepted {pointer-events:none;position:absolute;z-index:2;left:50%;top:25%;transform:translateX(-50%);background:#10382feb;color:#aaf8d5;border-radius:1rem;padding:5px 13px;font-weight:650}
 #accepted:empty {display:none}
+#accepted.timing {background:#332716f2;color:#ffdb93}
+/* Keep the action outside the scrolling options. No setting is behind it. */
+#sheet.settings-panel[open],#sheet.settings-panel #content{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#sheet.settings-panel .dialoghead{flex:none}
+#sheet.settings-panel #content{padding:0}
+#sheet .preferences{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 20px 8px;scroll-padding-block:8px}
+#sheet .preferences .line,#sheet #save{font-size:1rem}
+#sheet #save{width:auto;margin:10px 20px 14px;min-height:44px;flex:none}
+@media(max-width:460px){
+ #sheet .preferences .line{flex-direction:column;align-items:stretch;gap:6px}
+ #sheet .preferences select{max-width:none;width:100%}
+}
+@media(max-height:400px){
+ #sheet.settings-panel .dialoghead{padding-block:5px}
+ #sheet #save{margin-block:6px}
+}
 #installOffer {display:flex;justify-content:flex-end;gap:.45rem;align-items:center;margin:0;font-size:.78rem;color:#b7cbd4}
 #installOffer button {min-height:30px;padding:2px 9px;color:#a5f2d4;border:1px solid #3c6561}
 #installOffer .dismiss-offer {color:#c4cdd5}
@@ -48,3 +71,59 @@ main.practice-shell {position:absolute;top:var(--practice-top,0);left:var(--prac
 @media(max-height:500px){.chapter-label{flex:0 1 auto}.chapter-label span{display:none}.chapter-label select{max-width:110px}#cueTools{gap:3px}#cueTools button{min-height:26px}}
 
 button{touch-action:manipulation}button svg,button svg *{pointer-events:none}
+.cue-focus{padding:14px 16px 10px;border:1px solid #398c7b;border-radius:14px;background:#123e40}
+.cue-focus small{color:var(--mint);font-weight:600}
+#content .cue-focus h3{margin-top:4px;color:white;font-size:1.1rem}
+#content .cue-focus p{font-size:.94rem;line-height:1.4;margin:6px 0 10px}
+#content .cue-focus button{min-height:44px;margin:3px 0}
+#bodyShape{position:absolute;touch-action:none;user-select:none;-webkit-user-select:none;z-index:6;top:52%;transform:translateY(-50%);left:7px;width:62px;height:clamp(110px,33%,200px);border-radius:22px;border:1px solid #7ba2b3;background:#081e30eb;box-shadow:0 4px 14px #04162946;cursor:ns-resize;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 0;box-sizing:border-box;font:600 12px/1.1 system-ui;color:white}
+#bodyShape[hidden]{display:none}#bodyShape span,#bodyShape i,#bodyShape b{pointer-events:none}
+#bodyShape i{position:absolute;top:22%;height:56%;width:3px;border-radius:4px;background:#6a8493}
+#bodyShape b{position:absolute;top:calc(50% + var(--lift,0%));transform:translateY(-50%);width:28px;height:18px;border-radius:12px;background:#e1eff5;box-shadow:0 2px 5px #0005}
+#bodyShape[data-pose=up] b,#bodyShape[data-pose=down] b{background:#81f6d9}
+#bodyShape[data-pose=up] span:first-child,#bodyShape[data-pose=down] span:last-child{color:#81f6d9}
+#bodyShape:focus-visible{outline:3px solid #ffcd78}
+@media(max-height:430px){#bodyShape{height:min(124px,76%);width:56px;top:55%}}
+/* Leave space for the near grip on phones and the tutorial tab in landscape. */
+@media(orientation:portrait){#bodyShape{top:70%;height:clamp(104px,27%,190px);width:clamp(54px,15vw,68px)}}
+@media(orientation:landscape) and (max-height:440px){#bodyShape{top:62%;height:clamp(86px,57%,114px);padding:5px 0}#bodyShape b{height:14px}}
+/* Allow a second finger to mark swing cues outside the thumb track. */
+#bodyShape{isolation:isolate}
+/* A previous landscape measurement must never widen the next portrait layout.
+   The max size above constrains stale pixel values during orientation changes. */
+/* Short displays use the horizontal space for actions, leaving room for the full cue. */
+@media (orientation:landscape) and (max-height:540px){
+  .practice-shell #firstLesson{top:9px;max-width:36%}
+  .practice-shell .instruction{min-width:0;max-height:max(94px,28dvh)}
+  .practice-shell header #home span{min-width:0;display:grid;gap:1px}
+  .practice-shell header #home strong{font-size:15px;line-height:1.16}
+  .practice-shell header nav{order:0;flex:0 0 auto}
+  .practice-shell header nav button{min-height:38px;padding:4px 10px;font-size:14px}
+  .practice-shell header nav button svg{display:none}
+  .practice-shell header:has(nav) #home small{display:none}
+  .practice-shell footer{align-items:center;column-gap:16px;row-gap:4px}
+  .practice-shell #cue{line-height:1.18;font-size:17px;margin:2px 0}
+  .practice-shell #hint{line-height:1.24;font-size:13px;margin:0}
+  .practice-shell #tag{font-size:10px;line-height:1.24}
+  .practice-shell #cueTools button{min-height:38px;font-size:13px;flex:1;padding:4px 6px}
+  .practice-shell #actions button{padding:4px 7px;font-size:14px}
+  .practice-shell #installOffer{bottom:max(100px,31dvh)}
+}
+@media (orientation:landscape) and (min-width:550px) and (max-height:540px){
+  .practice-shell footer{grid-template-columns:minmax(0,1fr) min(38vw,310px)}
+  .practice-shell .instruction{grid-column:1;grid-row:1}
+  .practice-shell :is(#actions,#cueTools){grid-column:2;grid-row:1}
+  .practice-shell footer:has(#actions:not([hidden])):has(#cueTools:not([hidden])) .instruction{grid-row:1/span 2}
+  .practice-shell footer:has(#actions:not([hidden])):has(#cueTools:not([hidden])) #cueTools{grid-row:2}
+}
+@media (orientation:landscape) and (max-height:540px) and (max-width:704px){
+  .practice-shell header nav button{padding-inline:6px;font-size:13px}
+  .practice-shell header{column-gap:5px}
+  .practice-shell header #home small{display:none}
+  .practice-shell header #home strong{font-size:14px}
+  .practice-shell header #home{gap:2px}
+}
+@media (orientation:landscape) and (max-height:540px) and (max-width:589px){
+  .practice-shell header nav{order:1;flex-basis:100%}
+  .practice-shell header nav button{min-height:32px}
+}

@@ -6,7 +6,13 @@ export const flightSeconds=id=>[1.62,1.74,1.92,2.06,1.84,3.24,1.84,3.24][id];
 export const boardSeconds=id=>[1.34,1.48,1.51,1.56,1.62,1.62,2.58,2.58][id];
 export function flightAt(clock,id,dir){
  const u=unit(clock/flightSeconds(id)),amount=[0,0,180,360,0,0,0,0][id];
- return {u,spin:amount*dir*ease((u-.04)/.87)}
+ // Postflight is the same physical path at every practice speed.
+ const tucked=id===5||id===7;
+ const fold=tucked?ease((u-.12)/.22)*(1-ease((u-.61)/.23)):0;
+ const turn=u-(tucked?.065:0)*Math.sin(2*Math.PI*u);
+ // Illustrative free-flight clock in seconds. The interaction clock is longer.
+ const rise=4.905*.82**2*u*(1-u);
+ return {u,spin:amount*dir*ease((u-.04)/.87),fold,turn,rise}
 }
 // Move into the marker from the speed earned by alternating pumps. A cubic
 // with zero terminal velocity never rolls onto the board without the gesture.
