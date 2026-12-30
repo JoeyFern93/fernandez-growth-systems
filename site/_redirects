@@ -1,3 +1,5 @@
+/assets/joe-fernandez.png /#about 302
+
 # Keep existing Replay Studio bookmarks, TV links, and camera invites working.
 # The retired Studio service worker must continue to be served at its original URL.
 /replay-studio /replay/ 301
