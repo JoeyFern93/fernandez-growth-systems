@@ -1,7 +1,7 @@
 // Run with node --test tests/public-copy.test.mjs. Review the meaning of the copy as well.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -40,8 +40,16 @@ test('FGS copy includes titles, labels, metadata, structured data and previews',
     if (['site/index.html','site/web-design.html'].includes(path)) assert.ok(copy.includes(headline), path);
     assert.ok(!copy.includes('fgs-examples.js') && !source.includes('data-inquiry-demo'), path);
   }
-  assert.deepEqual(readFileSync(join(root,'site/assets/joe-fernandez.png')),
-    readFileSync(join(root,'apps/site-review/public/demo/fgs/assets/joe-fernandez.png')));
+});
+
+test('Live pages retain the founder without publishing the portrait', () => {
+  assert.equal(existsSync(join(root, 'site/assets/joe-fernandez.png')), false);
+  for (const path of files('site')) {
+    assert.doesNotMatch(read(path), /joe-fernandez\.png|fs-photo/i, path);
+  }
+  const home = read('site/index.html');
+  assert.match(home, /Joe Fernandez/);
+  assert.match(home, /"jobTitle":\s*"Founder"/);
 });
 
 test('Each quote link names a selectable service, including general technology help', () => {
